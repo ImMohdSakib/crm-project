@@ -181,7 +181,7 @@ public class ClientController {
 
 
 
-    @PostMapping("/delete/{id}")
+    @PostMapping("/delete-from-view/{id}")
     public String deleteClientFromViewPage(@PathVariable Long id) {
 
         clientRepository.deleteById(id);

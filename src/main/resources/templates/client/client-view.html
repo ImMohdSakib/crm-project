@@ -125,7 +125,7 @@
                 </svg>
                 Edit
               </a>
-              <form th:action="@{/client/delete/{id}(id=${clientDto.id})}"
+              <form th:action="@{/client/delete-from-view/{id}(id=${clientDto.id})}"
                     method="post"
                     onsubmit="return confirmDelete(event, this)">
 
