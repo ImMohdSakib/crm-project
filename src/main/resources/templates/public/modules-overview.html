@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkSync CRM — Module Overview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+          --bg:      #0a0e1a;
+          --bg2:     #111827;
+          --border:  rgba(255,255,255,.07);
+          --text:    rgba(255,255,255,.9);
+          --muted:   rgba(255,255,255,.45);
+          --primary: #4361ee;
+          --radius:  16px;
+        }
+
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+        h1,h2,h3,h4,h5 { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* ── BG glow orbs ── */
+        .orb {
+          position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+          filter: blur(100px);
+        }
+        .orb-1 { width:500px;height:500px; background:rgba(67,97,238,.12); top:-120px; left:-120px; animation: drift1 14s ease-in-out infinite alternate; }
+        .orb-2 { width:400px;height:400px; background:rgba(114,9,183,.10); bottom:-80px; right:-80px; animation: drift2 12s ease-in-out infinite alternate; }
+        @keyframes drift1 { to { transform:translate(60px,80px); } }
+        @keyframes drift2 { to { transform:translate(-60px,-80px); } }
+
+        /* ── Hero ── */
+        .hero {
+          position: relative; z-index: 1;
+          padding: 80px 5% 60px;
+          text-align: center;
+          border-bottom: 1px solid var(--border);
+        }
+        .hero-badge {
+          display: inline-flex; align-items: center; gap: 8px;
+          background: rgba(67,97,238,.15); border: 1px solid rgba(67,97,238,.3);
+          color: #7c9eff; padding: 6px 18px; border-radius: 20px;
+          font-size: 12px; font-weight: 700; letter-spacing: .5px;
+          text-transform: uppercase; margin-bottom: 24px;
+        }
+        .hero-badge .dot { width:6px;height:6px;border-radius:50%;background:#4361ee;animation:blink 1.4s infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+        .hero h1 {
+          font-size: clamp(36px, 5.5vw, 64px);
+          font-weight: 900; line-height: 1.1; margin-bottom: 18px;
+        }
+        .hero h1 span {
+          background: linear-gradient(135deg, #4361ee, #7209b7, #a855f7);
+          -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+        .hero-sub {
+          font-size: 17px; color: var(--muted); max-width: 600px;
+          margin: 0 auto 36px; line-height: 1.7;
+        }
+        .hero-stats {
+          display: flex; align-items: center; justify-content: center;
+          gap: 36px; flex-wrap: wrap;
+        }
+        .hs { text-align: center; }
+        .hs-num {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 28px; font-weight: 700;
+        }
+        .hs-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+        /* ── Nav pills ── */
+        .sticky-nav {
+          position: sticky; top: 0; z-index: 50;
+          background: rgba(10,14,26,.85); backdrop-filter: blur(16px);
+          border-bottom: 1px solid var(--border);
+          padding: 14px 5%;
+          display: flex; align-items: center; gap: 10px;
+          overflow-x: auto; scrollbar-width: none;
+        }
+        .sticky-nav::-webkit-scrollbar { display: none; }
+        .nav-pill {
+          flex-shrink: 0;
+          padding: 6px 16px; border-radius: 20px;
+          font-size: 12px; font-weight: 700;
+          border: 1px solid var(--border);
+          color: var(--muted); cursor: pointer;
+          transition: all .2s; text-decoration: none;
+          background: transparent;
+        }
+        .nav-pill:hover { border-color: var(--primary); color: #7c9eff; }
+        .nav-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        /* ── Sections ── */
+        .content { position: relative; z-index: 1; padding: 0 5% 80px; max-width: 1200px; margin: 0 auto; }
+
+        .module-section { padding: 60px 0; border-bottom: 1px solid var(--border); }
+        .module-section:last-child { border-bottom: none; }
+
+        /* section header */
+        .sec-head { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 40px; }
+        .sec-icon {
+          width: 52px; height: 52px; border-radius: 14px;
+          display: flex; align-items: center; justify-content: center;
+          flex-shrink: 0;
+        }
+        .sec-title { font-size: clamp(22px,3vw,30px); font-weight: 900; margin-bottom: 6px; }
+        .sec-sub   { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 560px; }
+
+        /* feature grid */
+        .feat-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+          gap: 16px;
+        }
+        .feat-card {
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          border-radius: var(--radius);
+          padding: 20px;
+          transition: border-color .2s, transform .2s;
+        }
+        .feat-card:hover { border-color: rgba(67,97,238,.35); transform: translateY(-2px); }
+        .feat-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .feat-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
+        .feat-name { font-size: 14px; font-weight: 700; }
+        .feat-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+        /* role badges */
+        .role-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+        .role-badge {
+          padding: 2px 9px; border-radius: 20px;
+          font-size: 10px; font-weight: 800; letter-spacing: .3px;
+        }
+        .rb-admin { background:rgba(67,97,238,.15);color:#7c9eff;border:1px solid rgba(67,97,238,.3); }
+        .rb-emp   { background:rgba(0,171,85,.15);color:#4ade80;border:1px solid rgba(0,171,85,.3); }
+
+        /* endpoint list */
+        .ep-list { margin-top: 20px; }
+        .ep-list h4 { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px; }
+        .ep-item {
+          display: flex; align-items: center; gap: 10px;
+          padding: 7px 10px; border-radius: 8px;
+          background: rgba(255,255,255,.03);
+          margin-bottom: 6px; font-family: 'JetBrains Mono', monospace;
+          font-size: 11px;
+        }
+        .ep-method {
+          padding: 2px 7px; border-radius: 6px;
+          font-size: 9px; font-weight: 800; letter-spacing: .5px; flex-shrink: 0;
+        }
+        .m-get  { background:rgba(0,171,85,.2);color:#4ade80; }
+        .m-post { background:rgba(67,97,238,.2);color:#7c9eff; }
+        .ep-path { color: rgba(255,255,255,.6); }
+        .ep-note { color: var(--muted); font-family: 'Nunito',sans-serif; font-size: 11px; margin-left: auto; }
+
+        /* Entity info */
+        .entity-box {
+          background: rgba(255,255,255,.02); border: 1px solid var(--border);
+          border-radius: 12px; padding: 16px 20px; margin-top: 16px;
+        }
+        .entity-box h4 { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px; }
+        .field-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .field-tag {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 11px; padding: 3px 10px; border-radius: 6px;
+          background: rgba(255,255,255,.05); color: rgba(255,255,255,.6);
+          border: 1px solid rgba(255,255,255,.07);
+        }
+
+        /* reveal animation */
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .55s ease, transform .55s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 4px; }
+
+        @media(max-width:640px) {
+          .sec-head { flex-direction: column; }
+          .hero-stats { gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-badge"><span class="dot"></span> WorkSync CRM — Project Documentation</div>
+    <h1>Complete <span>Module Overview</span></h1>
+    <p class="hero-sub">
+        A comprehensive reference of every module built in the WorkSync CRM system —
+        features, endpoints, entity fields, and role-based access.
+    </p>
+    <div class="hero-stats">
+        <div class="hs"><div class="hs-num" style="color:#4361ee;">13</div><div class="hs-lbl">Modules</div></div>
+        <div style="width:1px;height:36px;background:var(--border);"></div>
+        <div class="hs"><div class="hs-num" style="color:#a855f7;">2</div><div class="hs-lbl">User Roles</div></div>
+        <div style="width:1px;height:36px;background:var(--border);"></div>
+        <div class="hs"><div class="hs-num" style="color:#00ab55;">REST</div><div class="hs-lbl">Architecture</div></div>
+        <div style="width:1px;height:36px;background:var(--border);"></div>
+        <div class="hs"><div class="hs-num" style="color:#f59e0b;">Full</div><div class="hs-lbl">Stack</div></div>
+    </div>
+</section>
+
+<!-- Sticky Nav -->
+<nav class="sticky-nav" id="stickyNav">
+    <a href="#authentication"   class="nav-pill active">Auth</a>
+    <a href="#users"            class="nav-pill">Users</a>
+    <a href="#leads"            class="nav-pill">Leads</a>
+    <a href="#clients"          class="nav-pill">Clients</a>
+    <a href="#projects"         class="nav-pill">Projects</a>
+    <a href="#assignments"      class="nav-pill">Assignments</a>
+    <a href="#attendance"       class="nav-pill">Attendance</a>
+    <a href="#leaves"           class="nav-pill">Leaves</a>
+    <a href="#payroll"          class="nav-pill">Payroll</a>
+    <a href="#complaints"       class="nav-pill">Complaints</a>
+    <a href="#notifications"    class="nav-pill">Notifications</a>
+    <a href="#conversation"     class="nav-pill">Conversation</a>
+    <a href="#public"           class="nav-pill">Public</a>
+</nav>
+
+<div class="content">
+
+    <!-- ══ 1. AUTHENTICATION ══ -->
+    <section class="module-section reveal" id="authentication">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(245,158,11,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 17C12.5523 17 13 16.5523 13 16C13 15.4477 12.5523 15 12 15C11.4477 15 11 15.4477 11 16C11 16.5523 11.4477 17 12 17Z" fill="#f59e0b"/>
+                    <path d="M7 10V7C7 4.23858 9.23858 2 12 2C14.7614 2 17 4.23858 17 7V10" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+                    <path opacity="0.5" d="M5 10H19C19.5523 10 20 10.4477 20 11V20C20 20.5523 19.5523 21 19 21H5C4.44772 21 4 20.5523 4 20V11C4 10.4477 4.44772 10 5 10Z" fill="#f59e0b"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Authentication</h2>
+                <p class="sec-sub">Spring Security based login system with role-based access control. Supports two roles — Admin and Employee — with separate dashboard routing post-login.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#f59e0b;"></div><div class="feat-name">Login / Logout</div></div>
+                <div class="feat-desc">Secure form-based authentication using Spring Security. Sessions are managed server-side. Failed logins redirect back with an error message.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#f59e0b;"></div><div class="feat-name">Role-Based Routing</div></div>
+                <div class="feat-desc">After login, Admins are redirected to the Admin Dashboard and Employees to the Employee Dashboard automatically based on their assigned role.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#f59e0b;"></div><div class="feat-name">Username & Email Availability Check</div></div>
+                <div class="feat-desc">Real-time AJAX validation during registration checks if a username or email is already taken, providing instant feedback before form submission.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#f59e0b;"></div><div class="feat-name">Password Strength Validation</div></div>
+                <div class="feat-desc">Live password strength indicator on registration with requirement checks for length, uppercase, numbers, and special characters.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 2. USER MANAGEMENT ══ -->
+    <section class="module-section reveal" id="users">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(67,97,238,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="#4361ee" stroke-width="1.5"/>
+                    <path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="#4361ee" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">User Management</h2>
+                <p class="sec-sub">Full CRUD for both Admin and Employee users. Includes profile management, avatar upload, active/inactive status toggling, and detailed profile view pages.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#4361ee;"></div><div class="feat-name">Add Admin / Employee</div></div>
+                <div class="feat-desc">Create new users with full details — name, username, email, date of birth, gender, role, and profile photo upload with preview.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#4361ee;"></div><div class="feat-name">User List (DataTable)</div></div>
+                <div class="feat-desc">Paginated JSON-powered DataTable showing all admins or employees with avatar, username, email, gender, DOB, and role badge. Supports search and sort.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#4361ee;"></div><div class="feat-name">Profile View & Edit</div></div>
+                <div class="feat-desc">Detailed profile card with cover strip, avatar, role badge, and all account info. Editable by admin. Employees can update their own profiles and change passwords.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#4361ee;"></div><div class="feat-name">Active / Inactive Toggle</div></div>
+                <div class="feat-desc">iOS-style toggle switch on the profile page allows admins to activate or deactivate any user account instantly via AJAX — no page reload required.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#4361ee;"></div><div class="feat-name">Delete User</div></div>
+                <div class="feat-desc">Permanent user deletion with SweetAlert2 confirmation dialog to prevent accidental removals. Redirects to list with a success notification on completion.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+        </div>
+        <div class="ep-list reveal">
+            <h4>Key Endpoints</h4>
+            <div class="ep-item"><span class="ep-method m-get">GET</span><span class="ep-path">/admin/list</span><span class="ep-note">Admin list page</span></div>
+            <div class="ep-item"><span class="ep-method m-get">GET</span><span class="ep-path">/admin/list-data</span><span class="ep-note">JSON for DataTable</span></div>
+            <div class="ep-item"><span class="ep-method m-get">GET</span><span class="ep-path">/admin/view-user/{id}</span><span class="ep-note">Profile view</span></div>
+            <div class="ep-item"><span class="ep-method m-post">POST</span><span class="ep-path">/admin/toggle-status/{id}</span><span class="ep-note">AJAX activate/deactivate</span></div>
+            <div class="ep-item"><span class="ep-method m-get">GET</span><span class="ep-path">/employees/list</span><span class="ep-note">Employee list page</span></div>
+        </div>
+    </section>
+
+    <!-- ══ 3. LEAD MANAGEMENT ══ -->
+    <section class="module-section reveal" id="leads">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(16,185,129,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="9" cy="7" r="4" stroke="#10b981" stroke-width="1.5"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Lead Management</h2>
+                <p class="sec-sub">Capture, track, and convert leads into clients. Supports follow-up status tracking, lead source management, and direct conversion to client with one click.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#10b981;"></div><div class="feat-name">Add & Edit Leads</div></div>
+                <div class="feat-desc">Create leads with name, contact, email, source, and notes. Edit existing leads at any point in their lifecycle.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#10b981;"></div><div class="feat-name">Follow-up Status Tracking</div></div>
+                <div class="feat-desc">Leads move through statuses: NEW → CONTACTED → FOLLOW_UP → CONVERTED → REJECTED. Each status is color-coded in the list view for quick scanning.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#10b981;"></div><div class="feat-name">Convert to Client</div></div>
+                <div class="feat-desc">One-click conversion of a lead to a client. Automatically creates a client record and updates the lead status to CONVERTED. Prevents duplicate conversion.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#10b981;"></div><div class="feat-name">Lead Statistics</div></div>
+                <div class="feat-desc">Admin dashboard shows live lead counts broken down by status — New, Contacted, Follow-Up, Converted, and Rejected — as donut chart and KPI cards.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 4. CLIENT MANAGEMENT ══ -->
+    <section class="module-section reveal" id="clients">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(20,184,166,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M3 9L12 2L21 9V20C21 21.1046 20.1046 22 19 22H5C3.89543 22 3 21.1046 3 20V9Z" stroke="#14b8a6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Client Management</h2>
+                <p class="sec-sub">Manage all active clients with their contact information, associated projects, and history. Clients can be added manually or converted from leads.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#14b8a6;"></div><div class="feat-name">Client CRUD</div></div>
+                <div class="feat-desc">Full create, read, update, delete operations for client records including company name, contact person, phone, email, and address.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#14b8a6;"></div><div class="feat-name">Lead-to-Client Conversion</div></div>
+                <div class="feat-desc">Clients converted from leads retain a reference to the original lead record. The client list shows which clients originated from the lead pipeline.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#14b8a6;"></div><div class="feat-name">Client Detail View</div></div>
+                <div class="feat-desc">Dedicated view page showing all client information alongside linked projects. Admins can navigate directly to associated project records.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 5. PROJECT MANAGEMENT ══ -->
+    <section class="module-section reveal" id="projects">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(139,92,246,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M3 3H21V21H3V3Z" stroke="#8b5cf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path opacity="0.5" d="M9 3V21M15 3V21M3 9H21M3 15H21" stroke="#8b5cf6" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Project Management</h2>
+                <p class="sec-sub">Organize work into projects linked to clients. Each project contains tasks assigned to employees. Tracks project status, deadlines, and overall progress.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#8b5cf6;"></div><div class="feat-name">Project CRUD</div></div>
+                <div class="feat-desc">Create and manage projects with name, description, client linkage, start date, deadline, budget, and status. Full edit and delete support.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#8b5cf6;"></div><div class="feat-name">Project Detail View</div></div>
+                <div class="feat-desc">Comprehensive view page showing project info, linked client, all assignments under the project, and status timeline. Admins can navigate to each assignment directly.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#8b5cf6;"></div><div class="feat-name">Assignment Linkage</div></div>
+                <div class="feat-desc">Projects serve as containers for assignments. Multiple tasks can be linked to a single project, and the project view aggregates all assignment statuses.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 6. ASSIGNMENT MANAGEMENT ══ -->
+    <section class="module-section reveal" id="assignments">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(59,130,246,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path opacity="0.5" d="M8 9H16M8 13H13" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Assignment Management</h2>
+                <p class="sec-sub">The core task management module. Admins assign tasks to employees with deadlines, priorities, and attachments. Employees update progress and status. Includes a full conversation thread per assignment.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#3b82f6;"></div><div class="feat-name">Create Assignment</div></div>
+                <div class="feat-desc">Admin creates assignments with task description, linked project, assigned employee, priority (HIGH/MEDIUM/LOW), deadline, start date, and file attachments via drag-and-drop upload.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#3b82f6;"></div><div class="feat-name">Progress Tracking</div></div>
+                <div class="feat-desc">Range slider (0-100%) for employees to update task completion. Admins see a color-coded progress bar — red (0-29%), orange (30-59%), blue (60-89%), green (90-100%).</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#3b82f6;"></div><div class="feat-name">Acceptance Workflow</div></div>
+                <div class="feat-desc">Assignments go through an acceptance cycle — PENDING → ACCEPTED → CANCELED. Acceptance timestamp is recorded. Employees confirm tasks before starting work.</div>
+                <div class="role-row"><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#3b82f6;"></div><div class="feat-name">File Attachments</div></div>
+                <div class="feat-desc">Admin can upload files when creating or editing assignments. Employees can view and download attachments. Admin can add new files and remove existing ones on edit.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee (view)</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#3b82f6;"></div><div class="feat-name">Assignment Conversation</div></div>
+                <div class="feat-desc">Each assignment has a dedicated real-time chat thread. Admin and Employee exchange messages without page reload via AJAX. Messages are sorted by time, grouped by date, and each user's avatar is shown.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#3b82f6;"></div><div class="feat-name">Deadline Countdown</div></div>
+                <div class="feat-desc">Employee dashboard shows a live countdown (days / hours / minutes) to the nearest non-completed assignment deadline, updating every minute automatically.</div>
+                <div class="role-row"><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 7. ATTENDANCE MANAGEMENT ══ -->
+    <section class="module-section reveal" id="attendance">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(234,179,8,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="#eab308" stroke-width="1.5"/>
+                    <path d="M12 7V12L15 15" stroke="#eab308" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Attendance Management</h2>
+                <p class="sec-sub">Daily check-in and check-out system with automatic late detection. Tracks working hours, half-day status, and generates per-employee attendance history.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#eab308;"></div><div class="feat-name">Check-In / Check-Out</div></div>
+                <div class="feat-desc">Employees mark attendance via a dedicated page with a live clock. Check-in time is recorded automatically. Check-out calculates total working minutes. Duplicate check-in is prevented.</div>
+                <div class="role-row"><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#eab308;"></div><div class="feat-name">Auto Status Detection</div></div>
+                <div class="feat-desc">Status is automatically assigned: PRESENT (before 10:00 AM), LATE (after 10:00 AM), HALF_DAY (less than 4 hours worked), ABSENT (not checked in).</div>
+                <div class="role-row"><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#eab308;"></div><div class="feat-name">Attendance List (DataTable)</div></div>
+                <div class="feat-desc">Admin sees all employee attendance records. Employees see only their own. JSON-powered DataTable with status badges, check-in/out times, and working duration.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin (all)</span><span class="role-badge rb-emp">Employee (own)</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#eab308;"></div><div class="feat-name">Admin Edit</div></div>
+                <div class="feat-desc">Admin can correct check-in/out times for any employee. On edit, working hours and status are automatically recalculated. Notifications are sent on changes.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#eab308;"></div><div class="feat-name">Payroll Integration</div></div>
+                <div class="feat-desc">Attendance data (present days, late days, half days, total hours) is automatically fetched and used during payroll generation for salary calculation.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 8. LEAVE MANAGEMENT ══ -->
+    <section class="module-section reveal" id="leaves">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(16,185,129,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="1" y="3" width="22" height="20" rx="2.5" stroke="#10b981" stroke-width="1.5"/>
+                    <path d="M1 9H23" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M7 1V5M17 1V5" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M7 16L10.5 19.5L17 13" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Leave Management</h2>
+                <p class="sec-sub">Employees apply for leave with type, date range, and reason. Admins review, approve, or reject requests with optional remarks. Automated notifications throughout the process.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#10b981;"></div><div class="feat-name">Apply for Leave</div></div>
+                <div class="feat-desc">Employees choose from: SICK, CASUAL, ANNUAL, MATERNITY, or UNPAID leave. Select date range with auto day count preview. Add a reason before submitting.</div>
+                <div class="role-row"><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#10b981;"></div><div class="feat-name">Admin Approval Workflow</div></div>
+                <div class="feat-desc">Admin sees all leave requests with stats. Can approve or reject each request from the list with a single click. Optional admin remark is sent to the employee via notification.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#10b981;"></div><div class="feat-name">My Leaves (Employee)</div></div>
+                <div class="feat-desc">Employees view their full leave history with status badges. PENDING requests can be cancelled. Approved/rejected leaves show the admin remark and reviewer name.</div>
+                <div class="role-row"><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#10b981;"></div><div class="feat-name">Leave Detail View</div></div>
+                <div class="feat-desc">Full detail page per request showing dates, reason, status, admin remark, reviewer, and a visual timeline of the approval process from application to final decision.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#10b981;"></div><div class="feat-name">Payroll Integration</div></div>
+                <div class="feat-desc">Approved UNPAID leaves are factored into payroll calculations. Leave days are deducted proportionally from the basic salary during payslip generation.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 9. PAYROLL ══ -->
+    <section class="module-section reveal" id="payroll">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(168,85,247,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Payroll Management</h2>
+                <p class="sec-sub">Automated salary calculation engine. Fetches attendance and leave data to compute gross, deductions (PF, ESI, TDS, unpaid leave, late penalties), and net take-home salary. Generates printable payslips.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#a855f7;"></div><div class="feat-name">Generate Payroll</div></div>
+                <div class="feat-desc">3-step form: select employee + period → enter salary structure → set additional deductions. Live calculator shows gross, deductions, and net salary in real time as you type.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#a855f7;"></div><div class="feat-name">Salary Calculation Engine</div></div>
+                <div class="feat-desc">PF = 12% of Basic. ESI = 0.75% of Gross (if ≤ ₹21,000). Leave Deduction = (Basic ÷ Working Days) × Unpaid Days. Late Deduction = 10% of Per-Day Salary × Late Days. Half-Day = 50% deduction.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Auto</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#a855f7;"></div><div class="feat-name">Payslip View & Print</div></div>
+                <div class="feat-desc">Professional payslip page with attendance summary grid, full earnings/deductions breakdown, net salary banner, and a one-click print button. Also shows payment mode and transaction ID.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee (own)</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#a855f7;"></div><div class="feat-name">Payment Status Tracking</div></div>
+                <div class="feat-desc">Admin marks payslips as PAID with payment mode (Bank/UPI/Cash/Cheque) and optional transaction reference. Employee receives a notification when salary is credited.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#a855f7;"></div><div class="feat-name">Duplicate Prevention</div></div>
+                <div class="feat-desc">System prevents generating a second payroll for the same employee in the same month and year. Attempting to do so returns a clear error message without saving.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Auto</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 10. COMPLAINT MANAGEMENT ══ -->
+    <section class="module-section reveal" id="complaints">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(239,68,68,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 9v4M12 17h.01" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#ef4444" stroke-width="1.5"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Complaint Management</h2>
+                <p class="sec-sub">A transparent grievance system. Employees file complaints with category, priority, and optional anonymity. Admins review, respond, and update the status, with notifications at each step.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#ef4444;"></div><div class="feat-name">File a Complaint</div></div>
+                <div class="feat-desc">Employees submit complaints with a title, category (HR/Technical/Conduct/Other), priority level, description, and an optional anonymous flag to protect identity.</div>
+                <div class="role-row"><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#ef4444;"></div><div class="feat-name">Admin Review & Response</div></div>
+                <div class="feat-desc">Admins view all complaints with filtering. Can update status (PENDING / IN_REVIEW / RESOLVED / REJECTED) and add a written response that is visible to the employee.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin Only</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#ef4444;"></div><div class="feat-name">My Complaints (Employee)</div></div>
+                <div class="feat-desc">Employees track the status of all their submitted complaints. Admin response is shown when available. Status progress is displayed with a timeline indicator.</div>
+                <div class="role-row"><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 11. NOTIFICATIONS ══ -->
+    <section class="module-section reveal" id="notifications">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(6,182,212,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 9.7V9C19 5.134 15.866 2 12 2C8.134 2 5 5.134 5 9v.704C5 10.549 4.75 11.375 4.281 12.078L3.133 13.801C2.083 15.375 2.884 17.514 4.709 18.012C9.483 19.313 14.517 19.313 19.291 18.012C21.116 17.514 21.917 15.375 20.868 13.801L19.719 12.078C19.25 11.375 19 10.549 19 9.704Z" stroke="#06b6d4" stroke-width="1.5"/>
+                    <path d="M7.5 19C8.155 20.748 9.922 22 12 22C14.078 22 15.845 20.748 16.5 19" stroke="#06b6d4" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Notification System</h2>
+                <p class="sec-sub">Automatic in-app notifications triggered by key system events. Delivered to the correct user in real time via header dropdown with unread badge count and polling.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#06b6d4;"></div><div class="feat-name">Automated Triggers</div></div>
+                <div class="feat-desc">Notifications fire automatically for: new assignment, progress update, leave applied, leave status change, payroll generated, salary credited, complaint submitted, complaint responded, conversation message.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#06b6d4;"></div><div class="feat-name">Header Dropdown</div></div>
+                <div class="feat-desc">Bell icon in the header shows unread count badge. Dropdown lists the latest notifications with type icons, message previews, and relative timestamps. Polls every 30 seconds automatically.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#06b6d4;"></div><div class="feat-name">Full Notification Page</div></div>
+                <div class="feat-desc">Dedicated page with all notifications, search, filter by type, sort by date, and mark-as-read functionality. Shows read/unread ratio and allows clearing all at once.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 12. ASSIGNMENT CONVERSATION ══ -->
+    <section class="module-section reveal" id="conversation">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(67,97,238,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#4361ee" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Assignment Conversation</h2>
+                <p class="sec-sub">A real-time chat interface per assignment. Admin and Employee exchange messages without page reload. Messages are sorted chronologically, grouped by date, with user avatars and timestamps.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#4361ee;"></div><div class="feat-name">AJAX Messaging</div></div>
+                <div class="feat-desc">Messages are sent and received via POST AJAX requests with no page refresh. The chat body appends new messages instantly after send. Typing indicator shows while the request is in flight.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#4361ee;"></div><div class="feat-name">Bubble Design</div></div>
+                <div class="feat-desc">Admin messages appear on the right in blue gradient. Employee messages appear on the left in a light background. Each bubble shows the sender name, message text, and formatted timestamp.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#4361ee;"></div><div class="feat-name">User Avatars</div></div>
+                <div class="feat-desc">Each bubble shows the sender's profile photo. If no photo is uploaded, the first letter of the username is used as an initial avatar with a gradient background.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#4361ee;"></div><div class="feat-name">Auto-Notifications</div></div>
+                <div class="feat-desc">When Admin sends a message, the assigned employee receives a notification. When Employee sends, all admins are notified with a link back to the conversation thread.</div>
+                <div class="role-row"><span class="role-badge rb-admin">Admin</span><span class="role-badge rb-emp">Employee</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 13. PUBLIC WEBSITE ══ -->
+    <section class="module-section reveal" id="public">
+        <div class="sec-head">
+            <div class="sec-icon" style="background:rgba(251,146,60,.15);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="#fb923c" stroke-width="1.5"/>
+                    <path d="M3 12h18M12 3C9.5 6 8 9 8 12s1.5 6 4 9M12 3c2.5 3 4 6 4 9s-1.5 6-4 9" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="sec-title">Public Website</h2>
+                <p class="sec-sub">A professional marketing website for WorkSync CRM accessible without login. Four pages with animated sections, scroll reveals, responsive design, and a working contact form.</p>
+            </div>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#fb923c;"></div><div class="feat-name">Home Page</div></div>
+                <div class="feat-desc">Hero section with headline and CTA buttons, dashboard mockup preview, features grid (6 items), how-it-works 3-step section, animated statistics, and a final CTA banner.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#fb923c;"></div><div class="feat-name">About Page</div></div>
+                <div class="feat-desc">Company story and founding year, mission/vision stats, core values grid (Simplicity, Speed, Security, Customer Success), and a team member showcase with role labels.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#fb923c;"></div><div class="feat-name">Services & Pricing</div></div>
+                <div class="feat-desc">6-item service cards listing all CRM modules, three pricing tiers (Starter ₹999 / Professional ₹2,499 / Enterprise Custom), and a FAQ accordion with 4 common questions.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#fb923c;"></div><div class="feat-name">Contact Page</div></div>
+                <div class="feat-desc">Contact form with fields for name, email, phone, company, subject, and message. Office hours table, location info, and a simulated success state after submission.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-card-head"><div class="feat-dot" style="background:#fb923c;"></div><div class="feat-name">Shared Components</div></div>
+                <div class="feat-desc">Fixed transparent navbar with scroll-effect shadow, mobile hamburger menu, scroll-reveal animations on all sections, and a consistent footer across all four pages.</div>
+            </div>
+        </div>
+        <div class="ep-list reveal">
+            <h4>Public Routes (no auth required)</h4>
+            <div class="ep-item"><span class="ep-method m-get">GET</span><span class="ep-path">/</span><span class="ep-note">Home page</span></div>
+            <div class="ep-item"><span class="ep-method m-get">GET</span><span class="ep-path">/about</span><span class="ep-note">About page</span></div>
+            <div class="ep-item"><span class="ep-method m-get">GET</span><span class="ep-path">/services</span><span class="ep-note">Services & Pricing</span></div>
+            <div class="ep-item"><span class="ep-method m-get">GET</span><span class="ep-path">/contact</span><span class="ep-note">Contact page</span></div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Footer -->
+<footer style="position:relative;z-index:1;border-top:1px solid var(--border);padding:32px 5%;text-align:center;color:var(--muted);font-size:13px;">
+    <p>© <span id="fy">2026</span> WorkSync CRM · Developed by <strong style="color:rgba(255,255,255,.7);">Mohd Sakib</strong> · Spring Boot + Thymeleaf + MySQL</p>
+</footer>
+
+<script>
+    document.getElementById('fy').textContent = new Date().getFullYear();
+
+    // ── Scroll reveal ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 60);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── Nav pill active on scroll ──
+    const sections = document.querySelectorAll('.module-section');
+    const pills    = document.querySelectorAll('.nav-pill');
+
+    const secObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          pills.forEach(p => {
+            p.classList.toggle('active', p.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+
+    sections.forEach(s => secObserver.observe(s));
+</script>
+</body>
+</html>

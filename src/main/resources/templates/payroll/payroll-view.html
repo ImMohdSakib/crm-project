@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Payslip</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .fade-up{animation:fadeUp .45s ease both}
+    .d1{animation-delay:.05s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}
+
+    /* Payslip print area */
+    .payslip {
+      background: #fff;
+      border-radius: 18px;
+      border: 1.5px solid #e0e6ed;
+      overflow: hidden;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .dark .payslip { border-color: #1b2e4b; background: #111827; }
+
+    /* Header */
+    .slip-header {
+      background: linear-gradient(135deg, #0f1923 0%, #1a2332 100%);
+      padding: 28px 32px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .slip-header::before {
+      content:''; position:absolute; inset:0;
+      background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.03'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Table inside payslip */
+    .slip-table { width:100%; border-collapse:collapse; }
+    .slip-table th { background:#f8f9ff; padding:10px 14px; font-size:10px; font-weight:800; color:#888; text-transform:uppercase; letter-spacing:.5px; text-align:left; }
+    .dark .slip-table th { background:#1a2332; }
+    .slip-table td { padding:11px 14px; font-size:13px; border-bottom:1px solid #f1f2f3; }
+    .dark .slip-table td { border-color:#1b2e4b; }
+    .slip-table tr:last-child td { border-bottom:none; }
+
+    .salary-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f1f2f3; }
+    .dark .salary-row { border-color:#1b2e4b; }
+    .salary-row:last-child { border-bottom:none; }
+    .sl { font-size:13px; color:#555; font-weight:600; }
+    .dark .sl { color:#aaa; }
+    .sv { font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; }
+    .dark .sv { color:#fff; }
+
+    .net-banner {
+      background: linear-gradient(135deg,#00ab55,#007a3d);
+      padding: 20px 32px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      .main-container, .main-content { display:block !important; }
+      .payslip { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden" :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+    <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+  <div class="main-content flex flex-col min-h-screen">
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+      <div class="max-w-4xl mx-auto">
+
+        <!-- Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 no-print fade-up d1">
+          <a th:href="${isAdmin} ? '/payroll/all' : '/payroll/my-payslips'" class="btn btn-outline-secondary gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back
+          </a>
+          <div class="flex gap-2">
+            <button onclick="window.print()" class="btn btn-outline-primary gap-2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6v-8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Print
+            </button>
+            <!-- Payment status badge -->
+            <span th:if="${payroll.paymentStatus=='PAID'}"
+                  style="background:#00ab5520;color:#00ab55;border:1.5px solid #00ab55;padding:8px 18px;border-radius:10px;font-size:12px;font-weight:800;">
+              ✓ SALARY PAID
+            </span>
+            <span th:unless="${payroll.paymentStatus=='PAID'}"
+                  style="background:#e2a03f20;color:#e2a03f;border:1.5px solid #e2a03f;padding:8px 18px;border-radius:10px;font-size:12px;font-weight:800;">
+              ⏱ PENDING
+            </span>
+          </div>
+        </div>
+
+        <!-- ══ PAYSLIP ══ -->
+        <div class="payslip fade-up d2">
+
+          <!-- Header -->
+          <div class="slip-header">
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p style="font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;">PAYSLIP</p>
+                <h3 style="font-size:22px;font-weight:900;letter-spacing:1px;font-family:'JetBrains Mono',monospace;">
+                  <span th:text="${payroll.month}">MONTH</span> <span th:text="${payroll.year}">2026</span>
+                </h3>
+                <p style="font-size:12px;color:rgba(255,255,255,.5);margin-top:4px;">
+                  Mohd Sakib CRM · Payroll ID #<span th:text="${payroll.id}">1</span>
+                </p>
+              </div>
+              <div style="text-align:right;">
+                <p style="font-size:11px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;">Employee</p>
+                <p style="font-size:18px;font-weight:800;" th:text="${payroll.employeeName}">Name</p>
+                <p style="font-size:12px;color:rgba(255,255,255,.5);" th:text="${payroll.designation ?: payroll.department ?: 'Employee'}">Designation</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attendance Summary -->
+          <div style="padding:20px 28px;border-bottom:1.5px solid #e0e6ed;" class="dark:border-[#1b2e4b]">
+            <p class="text-xs font-bold text-white-dark uppercase tracking-wider mb-3">Attendance Summary</p>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-3">
+              <div class="text-center p-3 rounded-xl" style="background:#4361ee10;border:1px solid #4361ee20;">
+                <p class="text-xl font-black text-primary" th:text="${payroll.totalWorkingDays}">0</p>
+                <p class="text-xs text-white-dark mt-0.5">Working</p>
+              </div>
+              <div class="text-center p-3 rounded-xl" style="background:#00ab5510;border:1px solid #00ab5520;">
+                <p class="text-xl font-black text-success" th:text="${payroll.presentDays}">0</p>
+                <p class="text-xs text-white-dark mt-0.5">Present</p>
+              </div>
+              <div class="text-center p-3 rounded-xl" style="background:#e7515a10;border:1px solid #e7515a20;">
+                <p class="text-xl font-black text-danger" th:text="${payroll.absentDays}">0</p>
+                <p class="text-xs text-white-dark mt-0.5">Absent</p>
+              </div>
+              <div class="text-center p-3 rounded-xl" style="background:#00ab5510;border:1px solid #00ab5520;">
+                <p class="text-xl font-black text-success" th:text="${payroll.paidLeaveDays}">0</p>
+                <p class="text-xs text-white-dark mt-0.5">Paid Leave</p>
+              </div>
+              <div class="text-center p-3 rounded-xl" style="background:#e7515a10;border:1px solid #e7515a20;">
+                <p class="text-xl font-black text-danger" th:text="${payroll.unpaidLeaveDays}">0</p>
+                <p class="text-xs text-white-dark mt-0.5">Unpaid</p>
+              </div>
+              <div class="text-center p-3 rounded-xl" style="background:#e2a03f10;border:1px solid #e2a03f20;">
+                <p class="text-xl font-black text-warning" th:text="${payroll.lateDays}">0</p>
+                <p class="text-xs text-white-dark mt-0.5">Late</p>
+              </div>
+              <div class="text-center p-3 rounded-xl" style="background:#88888810;border:1px solid #88888820;">
+                <p class="text-xl font-black dark:text-white" th:text="${payroll.halfDays}">0</p>
+                <p class="text-xs text-white-dark mt-0.5">Half Day</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Salary Breakdown -->
+          <div class="grid grid-cols-1 sm:grid-cols-2" style="gap:0;">
+
+            <!-- Earnings -->
+            <div style="padding:20px 28px;border-right:1px solid #e0e6ed;" class="dark:border-[#1b2e4b]">
+              <p class="text-xs font-bold text-white-dark uppercase tracking-wider mb-3">Earnings</p>
+              <div class="salary-row"><span class="sl">Basic Salary</span><span class="sv" th:text="'₹' + ${payroll.basicSalary}">₹0</span></div>
+              <div class="salary-row"><span class="sl">HRA</span><span class="sv" th:text="'₹' + ${payroll.hra}">₹0</span></div>
+              <div class="salary-row"><span class="sl">DA</span><span class="sv" th:text="'₹' + ${payroll.da}">₹0</span></div>
+              <div class="salary-row"><span class="sl">Travel Allowance</span><span class="sv" th:text="'₹' + ${payroll.ta}">₹0</span></div>
+              <div class="salary-row"><span class="sl">Bonus</span><span class="sv" th:text="'₹' + ${payroll.bonus}">₹0</span></div>
+              <div class="salary-row"><span class="sl">Incentives</span><span class="sv" th:text="'₹' + ${payroll.incentives}">₹0</span></div>
+              <div class="salary-row" style="border-top:2px solid #4361ee;padding-top:10px;margin-top:6px;">
+                <span class="sl font-bold" style="color:#4361ee;">Gross Salary</span>
+                <span class="sv" style="color:#4361ee;font-size:15px;" th:text="'₹' + ${payroll.grossSalary}">₹0</span>
+              </div>
+            </div>
+
+            <!-- Deductions -->
+            <div style="padding:20px 28px;">
+              <p class="text-xs font-bold text-white-dark uppercase tracking-wider mb-3">Deductions</p>
+              <div class="salary-row"><span class="sl">PF (12%)</span><span class="sv" style="color:#e7515a;" th:text="'-₹' + ${payroll.pf}">-₹0</span></div>
+              <div class="salary-row"><span class="sl">ESI</span><span class="sv" style="color:#e7515a;" th:text="'-₹' + ${payroll.esi}">-₹0</span></div>
+              <div class="salary-row"><span class="sl">TDS / Income Tax</span><span class="sv" style="color:#e7515a;" th:text="'-₹' + ${payroll.tax}">-₹0</span></div>
+              <div class="salary-row"><span class="sl">Unpaid Leave</span><span class="sv" style="color:#e7515a;" th:text="'-₹' + ${payroll.leaveDeduction}">-₹0</span></div>
+              <div class="salary-row"><span class="sl">Late Deduction</span><span class="sv" style="color:#e7515a;" th:text="'-₹' + ${payroll.lateDeduction}">-₹0</span></div>
+              <div class="salary-row"><span class="sl">Other</span><span class="sv" style="color:#e7515a;" th:text="'-₹' + ${payroll.otherDeductions}">-₹0</span></div>
+              <div class="salary-row" style="border-top:2px solid #e7515a;padding-top:10px;margin-top:6px;">
+                <span class="sl font-bold" style="color:#e7515a;">Total Deductions</span>
+                <span class="sv" style="color:#e7515a;font-size:15px;"
+                      th:text="'-₹' + ${payroll.pf + payroll.esi + payroll.tax + payroll.leaveDeduction + payroll.lateDeduction + payroll.otherDeductions}">-₹0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Net Salary Banner -->
+          <div class="net-banner">
+            <div>
+              <p style="font-size:11px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.5px;">Net Take-Home Salary</p>
+              <p style="font-size:30px;font-weight:900;font-family:'JetBrains Mono',monospace;"
+                 th:text="'₹' + ${payroll.netSalary}">₹0</p>
+            </div>
+            <div style="text-align:right;">
+              <p style="font-size:11px;color:rgba(255,255,255,.6);">Payment Mode</p>
+              <p style="font-weight:800;font-size:14px;" th:text="${payroll.paymentMode ?: 'Not Paid'}">—</p>
+              <p th:if="${payroll.transactionId != null}" style="font-size:11px;color:rgba(255,255,255,.6);">
+                Txn: <span th:text="${payroll.transactionId}">—</span>
+              </p>
+              <p th:if="${payroll.salaryDate != null}" style="font-size:11px;color:rgba(255,255,255,.6);">
+                Date: <span th:text="${#temporals.format(payroll.salaryDate,'dd MMM yyyy')}">—</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Remarks -->
+          <div th:if="${payroll.remarks != null and !payroll.remarks.isEmpty()}"
+               style="padding:14px 28px;border-top:1.5px solid #e0e6ed;" class="dark:border-[#1b2e4b]">
+            <p class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1">Remarks</p>
+            <p class="text-sm dark:text-white-light" th:text="${payroll.remarks}">—</p>
+          </div>
+
+          <!-- Footer -->
+          <div style="padding:14px 28px;border-top:1.5px solid #e0e6ed;text-align:center;" class="dark:border-[#1b2e4b]">
+            <p class="text-xs text-white-dark">This is a computer-generated payslip. No signature required.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark no-print">© <span id="fy">2026</span>. Mohd Sakib.</div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('fy').textContent = new Date().getFullYear();
+</script>
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

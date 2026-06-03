@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Leave Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+    @keyframes shimmer { 0% { left: -100%; } 100% { left: 200%; } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse-ring {
+      0%   { box-shadow: 0 0 0 0 rgba(67,97,238,0.4); }
+      70%  { box-shadow: 0 0 0 12px rgba(67,97,238,0); }
+      100% { box-shadow: 0 0 0 0 rgba(67,97,238,0); }
+    }
+
+    .fade-up { animation: fadeInUp 0.55s ease both; }
+    .fade-up-1 { animation-delay: 0.04s; }
+    .fade-up-2 { animation-delay: 0.1s; }
+    .fade-up-3 { animation-delay: 0.17s; }
+
+    .hero-avatar { animation: pulse-ring 2.8s ease-out infinite; }
+
+    .info-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      cursor: default;
+    }
+    .info-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.09);
+    }
+
+    /* Tabs */
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 2px solid #e0e6ed; }
+    .dark .tab-bar { border-color: #1b2e4b; }
+    .tab-btn {
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: #888;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { background: #4361ee10; color: #4361ee; border-color: #4361ee30; }
+    .tab-btn.active { background: #4361ee; color: #fff; border-color: #4361ee; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeInUp 0.3s ease both; }
+
+    /* Timeline */
+    .timeline-wrap { position: relative; padding-left: 32px; }
+    .timeline-wrap::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, #4361ee, #e0e6ed); border-radius: 2px; }
+    .dark .timeline-wrap::before { background: linear-gradient(to bottom, #4361ee, #1b2e4b); }
+    .tl-item { position: relative; padding-bottom: 24px; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: -32px;
+      top: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid #4361ee;
+      background: #fff;
+      z-index: 1;
+    }
+    .dark .tl-dot { background: #060818; }
+
+    /* File cards */
+    .file-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid #e0e6ed;
+      background: transparent;
+      transition: all 0.22s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .file-card:hover {
+      border-color: #4361ee;
+      background: #4361ee06;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(67,97,238,0.13);
+      color: inherit;
+    }
+    .dark .file-card { border-color: #1b2e4b; }
+    .dark .file-card:hover { border-color: #4361ee; background: #4361ee12; }
+
+    /* Stat box */
+    .stat-box {
+      text-align: center;
+      padding: 12px 18px;
+      border-radius: 14px;
+      min-width: 70px;
+    }
+  </style>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar ? 'toggle-sidebar' : '', $store.app.theme === 'dark' || $store.app.isDarkMode ? 'dark' : '', $store.app.menu, $store.app.layout, $store.app.rtlClass]">
+
+<div x-cloak="" class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden' : !$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+  <div class="main-content flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+      <div class="w-full">
+
+        <!-- ═══════════════════ TOP BAR ═══════════════════ -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 fade-up fade-up-1">
+          <div>
+            <h5 class="font-bold text-xl dark:text-white-light">Leave Details</h5>
+            <p class="text-white-dark text-xs mt-0.5">Overview of leave application</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a th:href="@{/leave/edit/{id}(id=${leave.id})}" class="btn btn-warning gap-2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <path d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L4.17027 18.8019C4.09832 19.0949 4.36005 19.3566 4.65301 19.2847L10.8549 17.6161L19.3763 9.09489L20.3032 8.16801C21.2323 7.23894 21.2323 5.74467 20.3032 4.81559L19.6381 4.15055C18.709 3.22147 17.2147 3.22147 16.2856 4.15055L15.2869 3.15178Z" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              Edit
+            </a>
+            <form th:action="@{/leave/delete/{id}(id=${leave.id})}" method="post" onsubmit="return confirmDelete(event, this)">
+              <button type="submit" class="btn btn-danger gap-2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <path opacity="0.5" d="M9.5 11L10 16M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                Delete
+              </button>
+            </form>
+            <a th:href="@{/leave/list}" class="btn btn-outline-primary gap-2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Back
+            </a>
+          </div>
+        </div>
+
+        <!-- ═══════════════════ HERO CARD ═══════════════════ -->
+        <div class="panel mb-5 fade-up fade-up-2" style="background: linear-gradient(135deg, #4361ee07, #805dca07); border: 1px solid #4361ee22;">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 p-2">
+
+            <!-- Avatar -->
+            <div class="w-20 h-20 rounded-2xl shrink-0 hero-avatar flex items-center justify-center"
+                 style="background: linear-gradient(135deg, #805dca, #4361ee);">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+                <path d="M19 4H5C3.89543 4 3 4.89543 3 6V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V6C21 4.89543 20.1046 4 19 4Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path opacity="0.5" d="M16 2V6M8 2V6M3 10H21" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <!-- Info -->
+            <div class="flex-1 text-center sm:text-left">
+              <div class="flex flex-wrap items-center gap-2 justify-center sm:justify-start mb-2">
+                <h2 class="text-xl font-bold dark:text-white-light" th:text="${leave.employeeName ?: 'Employee'}">Employee Name</h2>
+
+                <!-- Priority Badges -->
+                <span th:if="${leave.priority == 'HIGH'}"
+                      style="background:#e7515a; color:#fff; padding:3px 12px; border-radius:20px; font-size:11px; font-weight:800;">🔴 HIGH</span>
+                <span th:if="${leave.priority == 'MEDIUM'}"
+                      style="background:#e2a03f; color:#fff; padding:3px 12px; border-radius:20px; font-size:11px; font-weight:800;">🟡 MEDIUM</span>
+                <span th:if="${leave.priority == 'LOW'}"
+                      style="background:#00ab55; color:#fff; padding:3px 12px; border-radius:20px; font-size:11px; font-weight:800;">🟢 LOW</span>
+              </div>
+
+              <div class="flex flex-wrap gap-x-3 gap-y-1 justify-center sm:justify-start text-xs text-white-dark mb-3">
+                <span>📄 <strong class="text-primary" th:text="${leave.leaveType}">SICK</strong></span>
+                <span>· 📅 <strong th:text="${leave.startDate != null ? #temporals.format(leave.startDate, 'dd MMM yyyy') : 'N/A'}">Date</strong></span>
+                <span th:if="${leave.createdAt != null}">· 🕐 <strong th:text="${#temporals.format(leave.createdAt, 'dd MMM yyyy')}">Date</strong></span>
+              </div>
+
+              <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+                <!-- Status Badges -->
+                <span th:if="${leave.status == 'APPROVED'}"
+                      style="background:#00ab5520; color:#00ab55; border:1px solid #00ab55; padding:3px 12px; border-radius:20px; font-size:11px; font-weight:700;">✓ APPROVED</span>
+                <span th:if="${leave.status == 'PENDING'}"
+                      style="background:#e2a03f20; color:#e2a03f; border:1px solid #e2a03f; padding:3px 12px; border-radius:20px; font-size:11px; font-weight:700;">⏱ PENDING</span>
+                <span th:if="${leave.status == 'REJECTED'}"
+                      style="background:#e7515a20; color:#e7515a; border:1px solid #e7515a; padding:3px 12px; border-radius:20px; font-size:11px; font-weight:700;">✗ REJECTED</span>
+
+                <!-- Extra Flags -->
+<!--                <span th:if="${leave.isHalfDay}"-->
+<!--                      style="background:#4361ee20; color:#4361ee; border:1px solid #4361ee; padding:3px 12px; border-radius:20px; font-size:11px; font-weight:700;">🕒 HALF DAY</span>-->
+                <span th:if="${leave.isEmergency}"
+                      style="background:#e7515a; color:#fff; padding:3px 12px; border-radius:20px; font-size:11px; font-weight:700;">🚨 EMERGENCY</span>
+              </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="flex gap-3 shrink-0">
+              <!-- Total Days -->
+              <div class="stat-box" style="background:#4361ee15; border:1.5px solid #4361ee30;">
+                <p class="text-2xl font-black text-primary" th:text="${leave.totalDays + ' Days'} ?: '0 Days'">0 Days</p>
+                <p class="text-xs text-white-dark mt-0.5">Duration</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ═══════════════════ TABS PANEL ═══════════════════ -->
+        <div class="panel mb-5 fade-up fade-up-3">
+
+          <!-- Tab Buttons -->
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('details', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path opacity="0.5" d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Details
+            </button>
+            <button class="tab-btn" onclick="switchTab('reason', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M8 12H16M8 8H12M8 16H11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path opacity="0.5" d="M3 9C3 6.172 3 4.757 3.879 3.879C4.757 3 6.172 3 9 3H15C17.828 3 19.243 3 20.121 3.879C21 4.757 21 6.172 21 9V15C21 17.828 21 19.243 20.121 20.121C19.243 21 17.828 21 15 21H9C6.172 21 4.757 21 3.879 20.121C3 19.243 3 17.828 3 15V9Z" fill="currentColor"/></svg>
+              Reason & Notes
+            </button>
+            <button class="tab-btn" onclick="switchTab('attachments', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Attachments
+
+              <!-- Dynamic Count Badge -->
+              <span th:if="${leave.attachmentUrl != null and !leave.attachmentUrl.isEmpty()}"
+                    th:text="${#strings.arraySplit(leave.attachmentUrl, ',').length}"
+                    style="background:#00ab55; color:#fff; border-radius:20px; padding:1px 7px; font-size:10px; font-weight:800;">0</span>
+            </button>
+
+            <button class="tab-btn" onclick="switchTab('timeline', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 7V12L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Timeline
+            </button>
+          </div>
+
+          <!-- ─────────── TAB: Details ─────────── -->
+          <div id="tab-details" class="tab-content active">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+              <!-- Employee -->
+              <div class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-info/20 flex items-center justify-center text-info shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C11.96 11.48 12.04 11.48 12.1 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Employee</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${leave.employeeName ?: 'N/A'}">Name</p>
+                </div>
+              </div>
+
+              <!-- Leave Type -->
+              <div class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center text-success shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Leave Type</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${leave.leaveType}">Type</p>
+                </div>
+              </div>
+
+              <!-- Status -->
+              <div class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/></svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Status</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${leave.status}">Status</p>
+                </div>
+              </div>
+
+              <!-- Start Date -->
+              <div class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center text-secondary shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path opacity="0.5" d="M2 12C2 8.229 2 6.343 3.172 5.172C4.343 4 6.229 4 10 4H14C17.771 4 19.657 4 20.828 5.172C22 6.343 22 8.229 22 12V14C22 17.771 22 19.657 20.828 20.828C19.657 22 17.771 22 14 22H10C6.229 22 4.343 22 3.172 20.828C2 19.657 2 17.771 2 14V12Z" fill="currentColor"/><path opacity="0.5" d="M7 4V2.5M17 4V2.5M2 9H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Start Date</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${leave.startDate != null ? #temporals.format(leave.startDate, 'dd MMM yyyy') : 'N/A'}">Date</p>
+                </div>
+              </div>
+
+              <!-- End Date -->
+              <div class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-danger/20 flex items-center justify-center text-danger shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 7V12L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">End Date</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${leave.endDate != null ? #temporals.format(leave.endDate, 'dd MMM yyyy') : 'N/A'}">Date</p>
+                </div>
+              </div>
+
+              <!-- Total Days -->
+              <div class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-warning/20 flex items-center justify-center text-warning shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="currentColor" stroke-width="1.5"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Total Days</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${leave.totalDays + ' Days'} ?: '0 Days'">Days</p>
+                </div>
+              </div>
+
+              <!-- Contact -->
+              <div class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center text-success shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.92V19.92C22 20.48 21.56 20.93 21 20.98C20.62 21.01 20.23 21.03 19.84 21.03C10.28 21.03 2.5 13.25 2.5 3.69C2.5 3.3 2.52 2.91 2.55 2.53C2.6 1.97 3.05 1.53 3.61 1.53H6.61C7.11 1.53 7.54 1.89 7.63 2.38C7.75 3.03 7.93 3.66 8.17 4.26C8.3 4.58 8.21 4.94 7.95 5.18L6.55 6.58C8.07 9.6 10.53 12.06 13.55 13.58L14.95 12.18C15.19 11.92 15.55 11.83 15.87 11.96C16.47 12.2 17.1 12.38 17.75 12.5C18.25 12.59 18.61 13.02 18.61 13.53V16.92H22Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Contact</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${leave.contactNumber ?: 'N/A'}">Number</p>
+                </div>
+              </div>
+
+              <!-- Location -->
+<!--              <div class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">-->
+<!--                <div class="w-10 h-10 rounded-full bg-info/20 flex items-center justify-center text-info shrink-0">-->
+<!--                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg>-->
+<!--                </div>-->
+<!--                <div>-->
+<!--                  <p class="text-white-dark text-xs mb-0.5">Location</p>-->
+<!--                  <p class="font-semibold dark:text-white-light" th:text="${leave.leaveLocation ?: 'N/A'}">Location</p>-->
+<!--                </div>-->
+<!--              </div>-->
+
+              <!-- Handover Employee -->
+              <a th:href="@{/admin/view-employee/{id}(id=${leave.handoverEmployeeId})}"
+                 class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition">
+
+                <div class="w-10 h-10 rounded-full bg-info/20 flex items-center justify-center text-info shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M4 21C4 16.58 7.58 13 12 13C16.42 13 20 16.58 20 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Work Handover</p>
+                  <p class="font-semibold dark:text-white-light"
+                     th:text="${leave.handoverEmployeeName ?: 'N/A'}">
+                    Handover
+                  </p>
+                </div>
+              </a>
+
+
+
+
+
+              <!-- Handover Project -->
+              <a th:href="@{/project/view/{id}(id=${leave.handoverProjectId})}"
+                 class="info-card bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition">
+
+                <div class="w-10 h-10 rounded-full bg-info/20 flex items-center justify-center text-info shrink-0">
+                  <!-- SVG Code... -->
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M4 21C4 16.58 7.58 13 12 13C16.42 13 20 16.58 20 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Handover Project</p>
+                  <!-- Ye line theek hai kyunki Name string hai -->
+                  <p class="font-semibold dark:text-white-light"
+                     th:text="${leave.handoverToProjectName ?: 'N/A'}">
+                    Handover
+                  </p>
+                </div>
+              </a>
+
+
+
+
+
+
+
+            </div>
+          </div>
+
+          <!-- ─────────── TAB: Reason ─────────── -->
+          <div id="tab-reason" class="tab-content">
+            <div class="space-y-4">
+
+              <!-- Reason -->
+              <div th:if="${leave.reason != null and !leave.reason.isEmpty()}">
+                <div class="flex items-center gap-2 mb-2">
+                  <div class="w-7 h-7 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <h6 class="font-semibold dark:text-white-light text-sm">Reason</h6>
+                </div>
+                <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 border-l-4 border-primary">
+                  <p class="text-sm dark:text-white-dark leading-6" th:text="${leave.reason}">Reason text...</p>
+                </div>
+              </div>
+
+              <!-- Work Handover -->
+              <div th:if="${leave.handoverEmployeeName != null and !leave.handoverEmployeeName.isEmpty()}">
+                <div class="flex items-center gap-2 mb-2">
+                  <div class="w-7 h-7 rounded-lg bg-success/20 flex items-center justify-center text-success">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+                  </div>
+                  <h6 class="font-semibold dark:text-white-light text-sm">Work Handover</h6>
+                </div>
+                <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 border-l-4 border-success">
+                  <p class="text-sm mb-1"><strong>To:</strong> <span th:text="${leave.handoverEmployeeName}">Name</span></p>
+                  <p class="text-sm mb-0"><strong>Notes:</strong> <span th:text="${leave.workNotes}">Notes...</span></p>
+                </div>
+              </div>
+
+              <!-- Admin Remarks (Rejected Case) -->
+              <div th:if="${leave.status == 'REJECTED' and leave.rejectionReason != null}">
+                <div class="flex items-center gap-2 mb-2">
+                  <div class="w-7 h-7 rounded-lg bg-danger/20 flex items-center justify-center text-danger">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M15 9L9 15M9 9L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </div>
+                  <h6 class="font-semibold dark:text-white-light text-sm">Rejection Reason</h6>
+                </div>
+                <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 border-l-4 border-danger">
+                  <p class="text-sm dark:text-white-dark leading-6" th:text="${leave.rejectionReason}">Reason...</p>
+                </div>
+              </div>
+
+              <!-- Admin Remarks (Approved/General) -->
+              <div th:if="${leave.adminRemarks != null and !leave.adminRemarks.isEmpty()}">
+                <div class="flex items-center gap-2 mb-2">
+                  <div class="w-7 h-7 rounded-lg bg-info/20 flex items-center justify-center text-info">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <h6 class="font-semibold dark:text-white-light text-sm">Admin Remarks</h6>
+                </div>
+                <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 border-l-4 border-info">
+                  <p class="text-sm dark:text-white-dark leading-6" th:text="${leave.adminRemarks}">Remarks...</p>
+                </div>
+              </div>
+
+              <!-- Empty State -->
+              <div th:if="${(leave.reason == null or leave.reason.isEmpty())
+                        and (leave.handoverTo == null or leave.handoverTo.isEmpty())
+                        and (leave.adminRemarks == null or leave.adminRemarks.isEmpty())}">
+                <div class="text-center py-12 text-white-dark">
+                  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" class="mx-auto mb-3 opacity-25">
+                    <path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                  <p class="font-semibold mb-1">No notes added</p>
+                  <p class="text-xs">Reason and handover details will appear here.</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ─────────── TAB: Attachments ─────────── -->
+          <div id="tab-attachments" class="tab-content">
+
+            <!-- Files present -->
+            <div th:if="${leave.attachmentUrl != null and !leave.attachmentUrl.isEmpty()}">
+
+              <!-- Count Files -->
+              <div class="flex items-center justify-between mb-4">
+                <p class="text-xs text-white-dark">
+                  <span class="font-bold text-primary" th:text="${#strings.arraySplit(leave.attachmentUrl, ',').length}">0</span>
+                  file(s) attached to this leave request
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- Split the comma-separated URLs -->
+                <th:block th:each="filePath : ${#strings.arraySplit(leave.attachmentUrl, ',')}">
+                  <a th:href="${filePath.trim()}" target="_blank" class="file-card">
+
+                    <!-- Icon by extension -->
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 text-2xl"
+                         th:classappend="${#strings.containsIgnoreCase(filePath, '.pdf')} ? 'bg-danger/15' :
+                                        (${#strings.containsIgnoreCase(filePath, '.doc')} ? 'bg-primary/15' :
+                                        (${#strings.containsIgnoreCase(filePath, '.xls')} ? 'bg-success/15' :
+                                        (${#strings.containsIgnoreCase(filePath, '.png') or #strings.containsIgnoreCase(filePath, '.jpg') or #strings.containsIgnoreCase(filePath, '.jpeg')} ? 'bg-warning/15' :
+                                        (${#strings.containsIgnoreCase(filePath, '.zip')} ? 'bg-secondary/15' :
+                                        'bg-secondary/15'))))">
+                      <!-- Emojis for file types -->
+                      <span th:utext="${#strings.containsIgnoreCase(filePath, '.pdf')} ? '&#128196;' :
+                                      (${#strings.containsIgnoreCase(filePath, '.doc')} ? '&#128221;' :
+                                      (${#strings.containsIgnoreCase(filePath, '.xls')} ? '&#128202;' :
+                                      (${#strings.containsIgnoreCase(filePath, '.png') or #strings.containsIgnoreCase(filePath, '.jpg') or #strings.containsIgnoreCase(filePath, '.jpeg')} ? '&#128247;' :
+                                      (${#strings.containsIgnoreCase(filePath, '.zip')} ? '&#128476;' :
+                                      (${#strings.containsIgnoreCase(filePath, '.txt')} ? '&#128203;' : '&#128206;')))))">
+                      </span>
+                    </div>
+
+                    <!-- File info -->
+                    <div style="overflow:hidden; flex:1; min-width:0;">
+                      <!-- Extract filename from path -->
+                      <p class="font-semibold dark:text-white-light text-sm"
+                         style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;"
+                         th:text="${filePath.substring(filePath.lastIndexOf('/') + 1)}">filename.pdf</p>
+
+                      <p style="font-size:11px; color:#888; margin:3px 0 0; display:flex; align-items:center; gap:4px;">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+                          <path d="M13.5 10.5L21 3M21 3H15M21 3V9"
+                                stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Click to open
+                      </p>
+                    </div>
+
+                    <!-- Arrow icon -->
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="opacity:0.35; flex-shrink:0; color:#4361ee;">
+                      <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+
+                  </a>
+                </th:block>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:unless="${leave.attachmentUrl != null and !leave.attachmentUrl.isEmpty()}">
+              <div class="text-center py-14 text-white-dark">
+                <svg width="50" height="50" viewBox="0 0 24 24" fill="none" class="mx-auto mb-3 opacity-20">
+                  <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path opacity="0.5" d="M14 2V8H20M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <p class="font-semibold mb-1">No attachments</p>
+                <p class="text-xs">No documents attached to this leave request.</p>
+              </div>
+            </div>
+
+          </div>
+
+
+          <!-- ─────────── TAB: Timeline ─────────── -->
+          <div id="tab-timeline" class="tab-content">
+            <div class="timeline-wrap max-w-md">
+
+              <div class="tl-item" th:if="${leave.createdAt != null}">
+                <div class="tl-dot" style="border-color:#4361ee;"></div>
+                <p class="text-xs text-white-dark mb-0.5">🎯 Applied On</p>
+                <p class="font-semibold dark:text-white-light text-sm"
+                   th:text="${#temporals.format(leave.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</p>
+              </div>
+
+              <div class="tl-item" th:if="${leave.startDate != null}">
+                <div class="tl-dot" style="border-color:#00ab55;"></div>
+                <p class="text-xs text-white-dark mb-0.5">📅 Start Date</p>
+                <p class="font-semibold dark:text-white-light text-sm"
+                   th:text="${#temporals.format(leave.startDate, 'dd MMM yyyy')}">Date</p>
+              </div>
+
+              <div class="tl-item" th:if="${leave.approvedAt != null}">
+                <div class="tl-dot" style="border-color:#00ab55;"></div>
+                <p class="text-xs text-white-dark mb-0.5">✅ Processed On</p>
+                <p class="font-semibold dark:text-white-light text-sm"
+                   th:text="${#temporals.format(leave.approvedAt, 'dd MMM yyyy, hh:mm a')}">Date</p>
+              </div>
+
+              <div class="tl-item" th:if="${leave.updatedAt != null and leave.status != 'PENDING'}">
+                <div class="tl-dot" style="border-color:#e2a03f;"></div>
+                <p class="text-xs text-white-dark mb-0.5">🔄 Last Updated</p>
+                <p class="font-semibold dark:text-white-light text-sm"
+                   th:text="${#temporals.format(leave.updatedAt, 'dd MMM yyyy, hh:mm a')}">Date</p>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+        <!-- ═══ END TABS ═══ -->
+
+      </div>
+    </div>
+
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+      © <span id="footer-year">2024</span>. StarCode Kh. All rights reserved.
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Tabs Logic
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  // Delete Confirmation
+  function confirmDelete(event, form) {
+    event.preventDefault();
+    const swal = window.Swal.mixin({
+      confirmButtonClass: 'btn btn-secondary',
+      cancelButtonClass: 'btn btn-dark ltr:mr-3 rtl:ml-3',
+      buttonsStyling: false,
+    });
+    swal.fire({
+      title: 'Are you sure?',
+      text: "This leave record will be deleted!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'No, cancel!',
+      reverseButtons: true,
+      padding: '2em',
+    }).then(result => {
+      if (result.isConfirmed) form.submit();
+      else if (result.dismiss === window.Swal.DismissReason.cancel)
+        swal.fire('Cancelled', 'Leave record is safe.', 'error');
+    });
+    return false;
+  }
+
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer="" src="/js/alpine-ui.min.js"></script>
+<script defer="" src="/js/alpine-focus.min.js"></script>
+<script defer="" src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+
+</body>
+</html>

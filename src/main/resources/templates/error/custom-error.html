@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Page Not Found</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+          --primary: #4361ee;
+          --primary-d: #3a0ca3;
+          --glow: rgba(67, 97, 238, 0.35);
+        }
+
+        html, body {
+          height: 100%;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          background: #060818;
+          color: #fff;
+          overflow: hidden;
+        }
+
+        /* ── Starfield ── */
+        .stars {
+          position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        }
+        .star {
+          position: absolute; border-radius: 50%;
+          background: #fff;
+          animation: twinkle var(--dur) ease-in-out infinite;
+          opacity: 0;
+        }
+        @keyframes twinkle {
+          0%, 100% { opacity: 0; transform: scale(1); }
+          50%       { opacity: var(--op); transform: scale(1.4); }
+        }
+
+        /* ── Glow orbs ── */
+        .orb {
+          position: fixed; border-radius: 50%; filter: blur(80px);
+          pointer-events: none; z-index: 0;
+        }
+        .orb-1 {
+          width: 500px; height: 500px;
+          background: radial-gradient(circle, rgba(67,97,238,.18), transparent 70%);
+          top: -100px; left: -100px;
+          animation: driftA 12s ease-in-out infinite alternate;
+        }
+        .orb-2 {
+          width: 400px; height: 400px;
+          background: radial-gradient(circle, rgba(114,9,183,.15), transparent 70%);
+          bottom: -80px; right: -80px;
+          animation: driftB 10s ease-in-out infinite alternate;
+        }
+        @keyframes driftA { to { transform: translate(60px, 80px); } }
+        @keyframes driftB { to { transform: translate(-60px, -80px); } }
+
+        /* ── Main layout ── */
+        .page {
+          position: relative; z-index: 1;
+          min-height: 100vh;
+          display: flex; align-items: center; justify-content: center;
+          flex-direction: column;
+          text-align: center;
+          padding: 24px;
+        }
+
+        /* ── 404 big number ── */
+        .num-wrap {
+          position: relative;
+          display: inline-block;
+          margin-bottom: 24px;
+          animation: floatY 4s ease-in-out infinite;
+        }
+        @keyframes floatY {
+          0%, 100% { transform: translateY(0); }
+          50%       { transform: translateY(-18px); }
+        }
+
+        .num {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: clamp(100px, 20vw, 180px);
+          font-weight: 700;
+          line-height: 1;
+          letter-spacing: -8px;
+
+          /* Gradient fill */
+          background: linear-gradient(135deg, #fff 20%, #4361ee 60%, #7209b7 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+
+          /* Glow */
+          filter: drop-shadow(0 0 32px rgba(67,97,238,.5))
+                  drop-shadow(0 0 80px rgba(114,9,183,.3));
+        }
+
+        /* Glitch layers */
+        .num-wrap::before,
+        .num-wrap::after {
+          content: '404';
+          font-family: 'JetBrains Mono', monospace;
+          font-size: clamp(100px, 20vw, 180px);
+          font-weight: 700;
+          line-height: 1;
+          letter-spacing: -8px;
+          position: absolute;
+          top: 0; left: 0;
+          pointer-events: none;
+          -webkit-background-clip: text;
+          background-clip: text;
+        }
+        .num-wrap::before {
+          background: linear-gradient(135deg, #4361ee, #7209b7);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: glitchL 4s infinite;
+        }
+        .num-wrap::after {
+          background: linear-gradient(135deg, #e7515a, #ff9f43);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: glitchR 4s infinite;
+        }
+        @keyframes glitchL {
+          0%,95%,100%  { opacity: 0; transform: translate(0); }
+          96%  { opacity: .6; transform: translate(-4px, 2px); clip-path: inset(20% 0 50% 0); }
+          97%  { opacity: .4; transform: translate(4px, -2px); clip-path: inset(60% 0 10% 0); }
+          98%  { opacity: 0; }
+        }
+        @keyframes glitchR {
+          0%,95%,100%  { opacity: 0; transform: translate(0); }
+          96%  { opacity: .5; transform: translate(4px, -1px); clip-path: inset(40% 0 30% 0); }
+          97%  { opacity: .3; transform: translate(-4px, 2px); clip-path: inset(10% 0 70% 0); }
+          98%  { opacity: 0; }
+        }
+
+        /* ── Scan line ── */
+        .num-wrap .scanline {
+          position: absolute; inset: 0;
+          background: repeating-linear-gradient(
+            transparent,
+            transparent 2px,
+            rgba(0,0,0,.08) 2px,
+            rgba(0,0,0,.08) 4px
+          );
+          animation: scan 8s linear infinite;
+          pointer-events: none;
+        }
+        @keyframes scan {
+          from { background-position: 0 0; }
+          to   { background-position: 0 400px; }
+        }
+
+        /* ── Text ── */
+        .title {
+          font-size: clamp(22px, 4vw, 32px);
+          font-weight: 800;
+          margin-bottom: 12px;
+          animation: fadeUp .7s .2s ease both;
+        }
+        .sub {
+          font-size: 15px;
+          color: rgba(255,255,255,.45);
+          max-width: 420px;
+          line-height: 1.7;
+          margin: 0 auto 36px;
+          animation: fadeUp .7s .35s ease both;
+        }
+
+        /* ── Buttons ── */
+        .btn-row {
+          display: flex; align-items: center; justify-content: center;
+          gap: 14px; flex-wrap: wrap;
+          animation: fadeUp .7s .5s ease both;
+        }
+        .btn-home {
+          padding: 13px 30px; border-radius: 12px;
+          background: linear-gradient(135deg, var(--primary), var(--primary-d));
+          color: #fff; font-weight: 700; font-size: 15px;
+          text-decoration: none; border: none;
+          box-shadow: 0 6px 24px var(--glow);
+          transition: all .2s;
+          display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-home:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 12px 32px var(--glow);
+        }
+        .btn-back {
+          padding: 13px 30px; border-radius: 12px;
+          border: 1.5px solid rgba(255,255,255,.15);
+          color: rgba(255,255,255,.7); font-weight: 600; font-size: 15px;
+          text-decoration: none; background: transparent;
+          transition: all .2s;
+          display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-back:hover {
+          border-color: rgba(255,255,255,.35);
+          color: #fff;
+          transform: translateY(-2px);
+        }
+
+        /* ── Floating code particles ── */
+        .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .particle {
+          position: absolute;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 11px;
+          color: rgba(67,97,238,.25);
+          animation: rise var(--spd) linear infinite;
+          animation-delay: var(--delay);
+          white-space: nowrap;
+          user-select: none;
+        }
+        @keyframes rise {
+          0%   { opacity: 0; transform: translateY(100vh) rotate(var(--rot)); }
+          10%  { opacity: 1; }
+          90%  { opacity: 1; }
+          100% { opacity: 0; transform: translateY(-120px) rotate(var(--rot)); }
+        }
+
+        /* ── Bottom status bar ── */
+        .status-bar {
+          position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+          display: flex; align-items: center; gap: 8px;
+          background: rgba(255,255,255,.04);
+          border: 1px solid rgba(255,255,255,.08);
+          backdrop-filter: blur(8px);
+          border-radius: 20px;
+          padding: 8px 18px;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 11px;
+          color: rgba(255,255,255,.3);
+          animation: fadeUp .7s .7s ease both;
+          z-index: 10;
+        }
+        .status-dot {
+          width: 6px; height: 6px; border-radius: 50%;
+          background: #e7515a;
+          animation: blink 1.4s ease-in-out infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Astronaut SVG ── */
+        .astronaut {
+          position: fixed;
+          width: 90px; opacity: .18;
+          animation: orbit 20s linear infinite;
+          transform-origin: 200px 200px;
+          z-index: 0;
+        }
+        @keyframes orbit {
+          from { transform: rotate(0deg) translateX(180px) rotate(0deg); }
+          to   { transform: rotate(360deg) translateX(180px) rotate(-360deg); }
+        }
+        /* Position orbit center at center of screen */
+        .orbit-center {
+          position: fixed;
+          top: 50%; left: 50%;
+          transform: translate(-50%, -50%);
+          width: 0; height: 0;
+          pointer-events: none;
+          z-index: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Glow orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- Floating code particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Orbiting astronaut -->
+<div class="orbit-center">
+    <svg class="astronaut" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- body -->
+        <ellipse cx="50" cy="58" rx="22" ry="26" fill="white" opacity="0.9"/>
+        <!-- helmet -->
+        <circle cx="50" cy="32" r="18" fill="white" opacity="0.9"/>
+        <circle cx="50" cy="32" r="13" fill="#4361ee" opacity="0.6"/>
+        <!-- visor glare -->
+        <ellipse cx="44" cy="27" rx="4" ry="2.5" fill="white" opacity="0.4"/>
+        <!-- arms -->
+        <rect x="10" y="48" width="18" height="10" rx="5" fill="white" opacity="0.8"/>
+        <rect x="72" y="48" width="18" height="10" rx="5" fill="white" opacity="0.8"/>
+        <!-- legs -->
+        <rect x="34" y="78" width="12" height="16" rx="6" fill="white" opacity="0.8"/>
+        <rect x="54" y="78" width="12" height="16" rx="6" fill="white" opacity="0.8"/>
+        <!-- backpack -->
+        <rect x="36" y="42" width="28" height="20" rx="4" fill="#e0e6ed" opacity="0.5"/>
+    </svg>
+</div>
+
+<!-- Main content -->
+<div class="page">
+
+    <!-- 404 number with glitch -->
+    <div class="num-wrap">
+        <div class="num">404</div>
+        <div class="scanline"></div>
+    </div>
+
+    <h1 class="title">Oops! Page Not Found</h1>
+    <p class="sub">
+        Yeh page abhi exist nahi karta, ya shayad kabhi kiya bhi nahi tha.
+        Aap jis cheez ko dhundh rahe hain woh kisi aur jagah hogi.
+    </p>
+
+    <div class="btn-row">
+        <a href="/" class="btn-home">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M9 22V12H15V22M3 9L12 2L21 9V20C21 21.1046 20.1046 22 19 22H5C3.89543 22 3 21.1046 3 20V9Z"
+                      stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Go Home
+        </a>
+        <a href="javascript:history.back()" class="btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Go Back
+        </a>
+    </div>
+
+</div>
+
+<!-- Status bar -->
+<div class="status-bar">
+    <span class="status-dot"></span>
+    ERROR 404 · PAGE_NOT_FOUND · worksync.app
+</div>
+
+<script>
+    // ── Generate stars ──
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 120; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.5 + 0.5;
+      s.style.cssText = `
+        width:${size}px; height:${size}px;
+        top:${Math.random()*100}%;
+        left:${Math.random()*100}%;
+        --dur:${(Math.random()*3+2).toFixed(1)}s;
+        --op:${(Math.random()*0.6+0.2).toFixed(2)};
+        animation-delay:${(Math.random()*4).toFixed(1)}s;
+      `;
+      starsEl.appendChild(s);
+    }
+
+    // ── Generate floating code particles ──
+    const codes = [
+      '404', 'null', 'undefined', 'NullPointerException',
+      '<?php', '</div>', 'import *', 'catch(e){}',
+      '{ }', 'return null;', '500', 'git push',
+      '🔍', 'console.log()', '#not-found', '// TODO',
+      'status: 404', 'path: ???', 'src: void'
+    ];
+    const particlesEl = document.getElementById('particles');
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = codes[Math.floor(Math.random() * codes.length)];
+      p.style.cssText = `
+        left:${Math.random()*95}%;
+        --spd:${(Math.random()*14+10).toFixed(1)}s;
+        --delay:${(Math.random()*12).toFixed(1)}s;
+        --rot:${(Math.random()*30-15).toFixed(1)}deg;
+      `;
+      particlesEl.appendChild(p);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Employees List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+    <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+    <script src="/js/perfect-scrollbar.min.js"></script>
+    <script defer="" src="/js/popper.min.js"></script>
+    <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+    <script defer="" src="/js/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        /* ===== DataTable Status Toggle ===== */
+  .toggle-switch-table {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 24px;
+      cursor: pointer;
+  }
+
+  .toggle-switch-table input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+  }
+
+  .toggle-slider-table {
+      position: absolute;
+      inset: 0;
+      background: #d1d5db;
+      border-radius: 999px;
+      transition: all 0.3s ease;
+  }
+
+  .toggle-slider-table::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: all 0.3s ease;
+  }
+
+  .toggle-switch-table input:checked + .toggle-slider-table {
+      background: #00ab55;
+  }
+
+  .toggle-switch-table input:checked + .toggle-slider-table::before {
+      transform: translateX(22px);
+  }
+
+  .toggle-switch-table:hover .toggle-slider-table {
+      box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.12);
+  }
+
+        <style>
+  /* ===== DataTable Status Toggle ===== */
+  .toggle-switch-table {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 24px;
+      cursor: pointer;
+  }
+
+  /* Hide the default checkbox */
+  .toggle-switch-table input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+  }
+
+  /* The slider track */
+
+    </style>
+
+
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+
+
+<!-- screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+    <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+        </path>
+        <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+        </path>
+    </svg>
+</div>
+
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+    <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+    <div class="main-content flex flex-col min-h-screen">
+        <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+        <div class="animate__animated p-4 md:p-6" :class="[$store.app.animation]">
+            <div class="panel mt-2">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h5 class="font-semibold text-xl dark:text-white-light">
+                            <span th:if="${admin.role.name()} == 'ADMIN'">Employee Directory</span>
+                            <span th:unless="${admin.role.name()} == 'ADMIN'">My Profile</span>
+                        </h5>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a th:if="${admin.role.name()} == 'ADMIN'" th:href="@{/employee/add-employee}" class="btn btn-success gap-2">Add Employee</a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="employeeTable" class="display" style="width:100%">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Gender</th>
+                            <th>DOB</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+            © <span id="footer-year">2026</span>. Mohd Sakib. All rights reserved.
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+
+<script>
+    $(document).ready(function () {
+        let table = $('#employeeTable').DataTable({
+            ajax: {
+                url: '/employees/employees-data',
+                dataSrc: ''
+            },
+            responsive: true,
+            columns: [
+                {
+                    data: null,
+                        orderable: false,
+                    render: (data, type, row, meta) => `<span class="font-semibold text-gray-500">${meta.row + 1}</span>`,
+                    width: "30px",
+                    className: "text-center"
+                },
+                {
+            data: 'name',
+            render: function (data) {
+              return `<span style="font-size:14px; font-weight:bold;">${data || '—'}</span>`;
+            }
+          },
+
+                {
+                    data: 'username',
+                    render: (data) => `<span class="text-gray-600">@${data || 'N/A'}</span>`
+                },
+                {
+                    data: 'email',
+                    render: (data) => `<a href="mailto:${data}" class="text-blue-500 hover:underline">${data || '—'}</a>`
+                },
+              {
+                data: null,
+                render: (data) => {
+                return `<span class="font-semibold">${data.gender || 'N/A'}</span>`;
+                }
+              },
+                 {
+            data: 'dob',
+            render: function (data) {
+              return data
+                ? `<span style="font-size:12px;">${formatDatePretty(data)}</span>`
+                : '<span class="text-white-dark">—</span>';
+            }
+          },
+
+                {
+            data: 'role',
+            render: function (data) {
+              return `<span style="background:#dcfce7;color:#4361ee;border:1px solid #4361ee;
+                                    padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;">
+                        ${data || 'EMPLOYEE'}
+                      </span>`;
+            }
+          },
+{
+    data: 'active',
+    orderable: false,
+    className: 'text-center',
+    render: function (data, type, row) {
+        return `
+            <div class="d-flex justify-content-center">
+                <label class="toggle-switch-table">
+                    <input type="checkbox"
+                           ${data ? 'checked' : ''}
+                           onchange="toggleEmployeeStatus(${row.id}, this)">
+                    <span class="toggle-slider-table"></span>
+                </label>
+            </div>
+        `;
+    }
+},
+
+
+
+
+
+                {
+                    data: 'id',
+                    orderable: true,
+                     render: (data, type, row) => {
+                        //  Hide Edit/Delete for non-admin users
+                        const isAdmin = /*[[${admin.role.name()}]]*/ 'EMPLOYEE' === 'ADMIN';
+
+                        if (!isAdmin) {
+                            // Employee can only view their own profile
+                            return `
+                                <div class="flex gap-1">
+
+                                 <a href="/employee/view-user/${data}" class="btn btn-sm btn-outline-info p-1">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <path d="M3.27 15.3C2.42 14.19 2 13.64 2 12C2 10.36 2.42 9.81 3.27 8.7C4.97 6.5 7.82 4 12 4C16.18 4 19.03 6.5 20.73 8.7C21.58 9.81 22 10.36 22 12C22 13.64 21.58 14.19 20.73 15.3C19.03 17.5 16.18 20 12 20C7.82 20 4.97 17.5 3.27 15.3Z"/>
+                                            <path d="M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12Z"/>
+                                        </svg>
+                                    </a>
+
+                                <a href="/employee/edit/${data}" class="btn btn-sm btn-outline-warning p-1">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M15.29 3.15L14.36 4.08L5.84 12.6L4.17 18.8C4.1 19.09 4.36 19.36 4.65 19.28L10.85 17.62L19.38 9.09L20.3 8.17C21.23 7.24 21.23 5.74 20.3 4.82L19.64 4.15C18.71 3.22 17.21 3.22 16.29 4.15L15.29 3.15Z"/>
+                                    </svg>
+                                </a>
+                                <button onclick="confirmDelete('/employee/delete/${data}')" class="btn btn-sm btn-outline-danger p-1">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M20.5 6H3.5" stroke-linecap="round"/>
+                                        <path d="M18.83 8.5L18.37 15.4C18.2 18.05 18.11 19.38 17.24 20.19C16.38 21 15.05 21 12.39 21H11.61C8.95 21 7.62 21 6.76 20.19C5.89 19.38 5.8 18.05 5.63 15.4L5.17 8.5" stroke-linecap="round"/>
+                                    </svg>
+                                </button>
+                            </div>`;
+
+                        }
+                    }
+                }
+            ],
+            dom: '<"flex justify-between mb-4"f>rt<"flex justify-between mt-4"ip>',
+        });
+
+        $(window).on('resize', function () {
+            table.columns.adjust().draw();
+        });
+
+        document.addEventListener('alpine:initialized', () => {
+             setTimeout(() => table.columns.adjust().draw(), 500);
+        });
+    });
+
+    function confirmDelete(url) {
+        window.Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Delete'
+        }).then((result) => {
+            if (result.isConfirmed) window.location.href = url;
+        });
+    }
+
+
+   function toggleEmployeeStatus(id, checkbox) {
+    const isActive = checkbox.checked;
+
+    $.ajax({
+        url: '/admin/toggle-status/' + id,
+        type: 'POST',
+        data: {
+            isActive: isActive
+        },
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="_csrf"]').attr('content')
+        },
+        success: function (response) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: 'Status Updated Successfully',
+                showConfirmButton: false,
+                timer: 2000
+            });
+        },
+        error: function (xhr) {
+            checkbox.checked = !isActive;
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Error ' + xhr.status,
+                text: xhr.responseText || 'Status could not be updated.'
+            });
+        }
+    });
+}
+
+
+
+     // Page load toasts
+    window.addEventListener('load', function () {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('success') === 'added') {
+        window.Swal.fire({ toast:true, position:'top-end', icon:'success', title:'Employee added!', showConfirmButton:false, timer:3000, timerProgressBar:true, padding:'1em' });
+      }
+      if (p.get('success') === 'updated') {
+        window.Swal.fire({ toast:true, position:'top-end', icon:'success', title:'Employee updated!', showConfirmButton:false, timer:3000, timerProgressBar:true, padding:'1em' });
+      }
+      if (p.get('success') === 'deleted') {
+        window.Swal.fire({ toast:true, position:'top-end', icon:'success', title:'Employee deleted!', showConfirmButton:false, timer:3000, timerProgressBar:true, padding:'1em' });
+      }
+    });
+</script>
+
+<!--Date format function-->
+
+<script>
+    function formatDatePretty(dateStr) {
+   if (!dateStr) return '';
+
+   const date = new Date(dateStr);
+
+   return date.toLocaleDateString('en-GB', {
+       day: '2-digit',
+       month: 'long',
+       year: 'numeric'
+   });
+}
+</script>
+</body>
+</html>

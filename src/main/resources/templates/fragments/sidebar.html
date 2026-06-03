@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>sidebar</title>
+</head>
+<body>
+<!-- start sidebar section -->
+<div th:fragment="sidebar(admin)">
+
+  <nav x-data="sidebar" class="sidebar fixed top-0 bottom-0 z-50 h-full min-h-screen w-[260px] shadow-[5px_0_25px_0_rgba(94,92,154,0.1)] transition-all duration-300">
+    <div class="h-full bg-white dark:bg-[#0e1726]">
+      <div class="flex items-center justify-between px-4 py-3">
+        <a th:href="@{/my-profile}" class="main-logo flex shrink-0 items-center">
+
+
+<!--          <img class="w-9 h-9 rounded-full object-cover object-center flex-none ring-2 ring-primary/30"-->
+<!--               th:src="${admin != null and admin.imageUrl != null ? admin.imageUrl : '/images/default.png'}"-->
+<!--               alt="Admin Profile">-->
+
+          <!-- ✅ If image exists -->
+          <img th:if="${admin.imageUrl != null and !#strings.isEmpty(admin.imageUrl)}"
+               th:src="${admin != null and admin.imageUrl != null ? admin.imageUrl : '/images/default.png'}"
+               class="w-9 h-9 rounded-full object-cover object-center flex-none ring-2 ring-primary/30"/>
+
+          <!-- ❌ If image NOT exists → show first letter -->
+          <div th:unless="${admin.imageUrl != null and !#strings.isEmpty(admin.imageUrl)}"
+               class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold">
+
+            <span th:text="${admin.name != null ? admin.name.substring(0,1).toUpperCase() : 'U'}">U</span>
+
+          </div>
+
+
+          <span class="align-middle text-2xl font-semibold ltr:ml-1.5 rtl:mr-1.5 dark:text-white-light lg:inline">
+          <span th:text="${admin != null ? admin.name : ''}"></span>
+        </span>
+        </a>
+        <a href="#" class="collapse-icon flex h-8 w-8 items-center rounded-full transition duration-300 hover:bg-gray-500/10 rtl:rotate-180 dark:text-white-light dark:hover:bg-dark-light/10"
+           @click="$store.app.toggleSidebar()">
+          <svg class="m-auto h-5 w-5" width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+      </div>
+
+
+      <ul class="perfect-scrollbar relative h-[calc(100vh-80px)] space-y-0.5 overflow-y-auto overflow-x-hidden p-4 py-0 font-semibold"
+          x-data="{ activeDropdown:
+          window.location.pathname.startsWith('/admin/list') ? 'admin' :
+          window.location.pathname.startsWith('/leads') ? 'leads' :
+          window.location.pathname.startsWith('/client/list') ? 'client' :
+          window.location.pathname.startsWith('/employees/list') ? 'employee' :
+          window.location.pathname.startsWith('/assignment/list') ? 'assignment'  :
+          window.location.pathname.startsWith('/project/list') ? 'project' :
+          window.location.pathname.startsWith('/assignment/all-employee-notes') ? 'assignment' :
+          window.location.pathname.startsWith('/assignment/add') ? 'assignment' :
+          window.location.pathname.startsWith('/complaint/all') ? 'complaint' :
+          window.location.pathname.startsWith('/complaint/my-complaints') ? 'complaint' :
+          window.location.pathname.startsWith('/attendance/list') ? 'attendance' :
+          window.location.pathname.startsWith('/attendance/mark') ? 'attendance' :
+          window.location.pathname.startsWith('/leave/list') ? 'leave' :
+          window.location.pathname.startsWith('/payroll/all') ? 'payroll' :
+          window.location.pathname.startsWith('/payroll/generate') ? 'payroll' :
+          window.location.pathname.startsWith('/payroll/my-payslips') ? 'payroll' :
+           '' }">
+
+        <!-- Dashboard Direct Link -->
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+          <a th:href="@{/admin/dashboard}"
+             class="group"
+             th:classappend="${currentURI == '/admin/dashboard'} ? ' active' : ''">
+            <div class="flex items-center">
+              <svg th:class="${currentURI == '/admin/dashboard'} ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path opacity="0.5" d="M2 12.2039C2 9.91549 2 8.77128 2.5192 7.82274C3.0384 6.87421 3.98695 6.28551 5.88403 5.10813L7.88403 3.86687C9.88939 2.62229 10.8921 2 12 2C13.1079 2 14.1106 2.62229 16.116 3.86687L18.116 5.10812C20.0131 6.28551 20.9616 6.87421 21.4808 7.82274C22 8.77128 22 9.91549 22 12.2039V13.725C22 17.6258 22 19.5763 20.8284 20.7881C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.7881C2 19.5763 2 17.6258 2 13.725V12.2039Z" fill="currentColor"></path>
+                <path d="M9 17.25C8.58579 17.25 8.25 17.5858 8.25 18C8.25 18.4142 8.58579 18.75 9 18.75H15C15.4142 18.75 15.75 18.4142 15.75 18C15.75 17.5858 15.4142 17.25 15 17.25H9Z" fill="currentColor"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Dashboard</span>
+            </div>
+          </a>
+        </li>
+
+
+        <li class="nav-item" sec:authorize="hasRole('EMPLOYEE')">
+          <a th:href="@{/employee/dashboard}"
+             class="group"
+             th:classappend="${currentURI == '/employee/dashboard'} ? ' active' : ''">
+            <div class="flex items-center">
+              <svg th:class="${currentURI == '/employee/dashboard'} ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path opacity="0.5" d="M2 12.2039C2 9.91549 2 8.77128 2.5192 7.82274C3.0384 6.87421 3.98695 6.28551 5.88403 5.10813L7.88403 3.86687C9.88939 2.62229 10.8921 2 12 2C13.1079 2 14.1106 2.62229 16.116 3.86687L18.116 5.10812C20.0131 6.28551 20.9616 6.87421 21.4808 7.82274C22 8.77128 22 9.91549 22 12.2039V13.725C22 17.6258 22 19.5763 20.8284 20.7881C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.7881C2 19.5763 2 17.6258 2 13.725V12.2039Z" fill="currentColor"></path>
+                <path d="M9 17.25C8.58579 17.25 8.25 17.5858 8.25 18C8.25 18.4142 8.58579 18.75 9 18.75H15C15.4142 18.75 15.75 18.4142 15.75 18C15.75 17.5858 15.4142 17.25 15 17.25H9Z" fill="currentColor"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Dashboard</span>
+            </div>
+          </a>
+        </li>
+
+
+        <!-- Attendance Dropdown -->
+        <li class="menu nav-item">
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'attendance'}"
+                  @click="activeDropdown === 'attendance' ? activeDropdown = null : activeDropdown = 'attendance'">
+            <div class="flex items-center">
+              <svg :class="activeDropdown === 'attendance' ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C11.96 11.48 12.04 11.48 12.1 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C12.96 15 13.88 15.16 14.74 15.46" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M19.2 22C20.7464 22 22 20.7464 22 19.2C22 17.6536 20.7464 16.4 19.2 16.4C17.6536 16.4 16.4 17.6536 16.4 19.2C16.4 20.7464 17.6536 22 19.2 22Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M20.5 22.5L19.5 21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Attendance</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'attendance'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'attendance'" x-collapse="" class="sub-menu text-gray-500">
+            <li  sec:authorize="hasRole('EMPLOYEE')">
+              <a th:href="@{/attendance/mark}"
+                 th:class="${currentURI == '/attendance/mark'} ? 'active' : ''">
+                Attendance Mark
+              </a>
+            </li>
+
+            <li>
+              <a th:href="@{/attendance/list}"
+                 th:class="${currentURI == '/attendance/list'} ? 'active' : ''">
+                Attendance List
+              </a>
+            </li>
+          </ul>
+        </li>
+
+
+
+
+        <!-- Admin Dropdown -->
+        <li class="menu nav-item" sec:authorize="hasRole('ADMIN')">
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'admin'}"
+                  @click="activeDropdown === 'admin' ? activeDropdown = null : activeDropdown = 'admin'">
+            <div class="flex items-center">
+              <svg :class="activeDropdown === 'admin' ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C11.96 11.48 12.04 11.48 12.1 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C12.96 15 13.88 15.16 14.74 15.46" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M19.2 22C20.7464 22 22 20.7464 22 19.2C22 17.6536 20.7464 16.4 19.2 16.4C17.6536 16.4 16.4 17.6536 16.4 19.2C16.4 20.7464 17.6536 22 19.2 22Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M20.5 22.5L19.5 21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Admin</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'admin'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'admin'" x-collapse="" class="sub-menu text-gray-500">
+            <li>
+              <a th:href="@{/admin/list}"
+                 th:class="${currentURI == '/admin/list'} ? 'active' : ''">
+                Admin List
+              </a>
+            </li>
+          </ul>
+        </li>
+
+
+
+        <!-- Employee Dropdown -->
+        <li class="menu nav-item">
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'employee'}"
+                  @click="activeDropdown === 'employee' ? activeDropdown = null : activeDropdown = 'employee'">
+            <div class="flex items-center">
+              <svg :class="activeDropdown === 'employee' ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6.28548 15.4653C4.75168 16.4016 0.949335 18.0862 3.21065 20.1578C4.31874 21.1705 5.55645 21.8685 7.10438 21.8685H16.8956C18.4436 21.8685 19.6813 21.1705 20.7893 20.1578C23.0507 18.0862 19.2483 16.4016 17.7145 15.4653C14.3504 13.4481 9.64962 13.4481 6.28548 15.4653Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path opacity="0.5" d="M17 7C17 9.76142 14.7614 12 12 12C9.23858 12 7 9.76142 7 7C7 4.23858 9.23858 2 12 2C14.7614 2 17 4.23858 17 7Z" stroke="currentColor" stroke-width="1.5"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Employees</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'employee'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'employee'" x-collapse="" class="sub-menu text-gray-500">
+            <li>
+              <a th:href="@{/employees/list}"
+                 th:class="${currentURI != null and currentURI.startsWith('/employees/list')} ? 'active' : ''">
+                Employee List
+              </a>
+            </li>
+          </ul>
+        </li>
+
+
+
+
+        <!-- Assignment Dropdown -->
+        <li class="menu nav-item">
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'assignment'}"
+                  @click="activeDropdown === 'assignment' ? activeDropdown = null : activeDropdown = 'assignment'">
+            <div class="flex items-center">
+              <svg :class="activeDropdown === 'assignment' ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 6H16M8 10H16M8 14H12M5 3H19C20.1046 3 21 3.89543 21 5V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V5C3 3.89543 3.89543 3 5 3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Assignments</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'assignment'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'assignment'" x-collapse="" class="sub-menu text-gray-500">
+            <li>
+              <a th:href="@{/assignment/list}"
+                 th:class="${currentURI != null and currentURI.startsWith('/assignment/list')} ? 'active' : ''">
+                Assignment List
+              </a>
+            </li>
+<!--            <li>-->
+<!--              <a th:if="${admin.role.name() == 'ADMIN'}"-->
+<!--                 th:href="@{/assignment/all-employee-notes}"-->
+<!--                 th:class="${currentURI != null and currentURI.startsWith('/assignment/all-employee-notes')} ? 'active' : ''">-->
+<!--                 All Notes-->
+<!--              </a>-->
+<!--            </li>-->
+
+            <li>
+              <a th:if="${admin.role.name() == 'ADMIN'}"
+                 th:href="@{/assignment/add}"
+                 th:class="${currentURI != null and currentURI.startsWith('/assignment/add')} ? 'active' : ''">
+                Add Assignment
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Project Dropdown -->
+        <li class="menu nav-item">
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'project'}"
+                  @click="activeDropdown === 'project' ? activeDropdown = null : activeDropdown = 'project'">
+            <div class="flex items-center">
+              <svg :class="activeDropdown === 'project' ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 6C3 4.34315 4.34315 3 6 3H18C19.6569 3 21 4.34315 21 6V18C21 19.6569 19.6569 21 18 21H6C4.34315 21 3 19.6569 3 18V6Z" stroke="currentColor" stroke-width="1.5"></path>
+                <path opacity="0.5" d="M7 8H17M7 12H17M7 16H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Projects</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'project'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'project'" x-collapse="" class="sub-menu text-gray-500">
+            <li>
+              <a th:href="@{/project/list}"
+                 th:class="${currentURI != null and currentURI.startsWith('/project/list')} ? 'active' : ''">
+                Project List
+              </a>
+            </li>
+          </ul>
+        </li>
+
+
+
+
+
+
+
+
+        <!-- Leads Dropdown -->
+        <li class="menu nav-item">
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'leads'}"
+                  @click="activeDropdown === 'leads' ? activeDropdown = null : activeDropdown = 'leads'">
+            <div class="flex items-center">
+              <svg :class="activeDropdown === 'leads' ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12V14C22 17.7712 22 19.6569 20.8284 20.8284C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.8284C2 19.6569 2 17.7712 2 14V12Z" stroke="currentColor" stroke-width="1.5"></path>
+                <path opacity="0.5" d="M7 12H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                <path opacity="0.5" d="M7 8H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                <path opacity="0.5" d="M7 16H11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Leads</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'leads'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'leads'" x-collapse="" class="sub-menu text-gray-500">
+            <li>
+              <a th:href="@{/leads/list}"
+                 th:class="${currentURI == '/leads/list'} ? 'active' : ''">
+                Leads List
+              </a>
+            </li>
+          </ul>
+        </li>
+
+
+
+
+        <!-- Client Dropdown -->
+        <li class="menu nav-item">
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'client'}"
+                  @click="activeDropdown === 'client' ? activeDropdown = null : activeDropdown = 'client'">
+            <div class="flex items-center">
+              <svg :class="activeDropdown === 'client' ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C11.96 11.48 12.04 11.48 12.1 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5"></path>
+                <path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Clients</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'client'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'client'" x-collapse="" class="sub-menu text-gray-500">
+            <li>
+              <a th:href="@{/client/list}"
+                 th:class="${currentURI != null and currentURI.startsWith('/client')} ? 'active' : ''">
+                Clients List
+              </a>
+            </li>
+          </ul>
+        </li>
+
+
+        <!-- Complaint Dropdown -->
+        <li class="menu nav-item">
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'complaint'}"
+                  @click="activeDropdown === 'complaint' ? activeDropdown = null : activeDropdown = 'complaint'">
+            <div class="flex items-center">
+              <svg :class="activeDropdown === 'complaint' ? 'shrink-0 !text-primary' : 'shrink-0 group-hover:!text-primary'"
+                   width="20" height="20" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6.28548 15.4653C4.75168 16.4016 0.949335 18.0862 3.21065 20.1578C4.31874 21.1705 5.55645 21.8685 7.10438 21.8685H16.8956C18.4436 21.8685 19.6813 21.1705 20.7893 20.1578C23.0507 18.0862 19.2483 16.4016 17.7145 15.4653C14.3504 13.4481 9.64962 13.4481 6.28548 15.4653Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path opacity="0.5" d="M17 7C17 9.76142 14.7614 12 12 12C9.23858 12 7 9.76142 7 7C7 4.23858 9.23858 2 12 2C14.7614 2 17 4.23858 17 7Z" stroke="currentColor" stroke-width="1.5"></path>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Complaint</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'complaint'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'complaint'" x-collapse="" class="sub-menu text-gray-500">
+
+            <!-- Sirf ADMIN ko dikhega -->
+            <li sec:authorize="hasRole('ADMIN')">
+              <a th:href="@{/complaint/all}"
+                 th:class="${currentURI != null and currentURI.startsWith('/complaint/all')} ? 'active' : ''">
+                Complaint List
+              </a>
+            </li>
+
+            <!-- Sirf EMPLOYEE ko dikhega -->
+            <li sec:authorize="hasRole('EMPLOYEE')">
+              <a th:href="@{/complaint/my-complaints}"
+                 th:class="${currentURI != null and currentURI.startsWith('/complaint/my-complaints')} ? 'active' : ''">
+                My Complaints
+              </a>
+            </li>
+
+          </ul>
+        </li>
+
+
+
+        <!-- Leave Dropdown -->
+        <li class="menu nav-item">
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'leave'}"
+                  @click="activeDropdown === 'leave' ? activeDropdown = null : activeDropdown = 'leave'">
+            <div class="flex items-center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C18 2 22 7 22 13C22 17 19 20 15 21C13 21.5 11 21.5 9 21C5 20 2 17 2 13C2 7 6 2 12 2Z"
+                      stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 2C12 8 11 14 9 21" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M12 7C10 9 6 9 4 10" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+                <path d="M11.5 11C9.5 13 5.5 13 3.5 14" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+                <path d="M12 7C14 9 18 9 20 10" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+                <path d="M11.5 11C13.5 13 17.5 13 19.5 14" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+                <path d="M10 21C10 22.5 9.5 24 8 25" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M8 25C5 22 2 20 1 17C0 14 2 12 5 13C7 14 8 18 8 25Z"
+                      stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Leaves</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'leave'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'leave'" x-collapse="" class="sub-menu text-gray-500">
+            <li>
+              <a th:href="@{/leave/list}"
+                 th:class="${currentURI != null and currentURI.startsWith('/leave/list')} ? 'active' : ''">
+                Leave List
+              </a>
+            </li>
+          </ul>
+        </li>
+
+
+        <!-- Payroll Dropdown -->
+        <li class="menu nav-item" sec>
+          <button type="button" class="nav-link group"
+                  :class="{'active' : activeDropdown === 'payroll'}"
+                  @click="activeDropdown === 'payroll' ? activeDropdown = null : activeDropdown = 'payroll'">
+            <div class="flex items-center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1" y="5" width="22" height="16" rx="2.5"
+                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M1 9H23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                <rect x="3" y="5" width="6" height="4" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
+                <text x="11.5" y="19" text-anchor="middle"
+                      font-family="sans-serif" font-size="7" font-weight="500" fill="currentColor">₹</text>
+                <path d="M17 19V14M15 16L17 14L19 16"
+                      stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 14Q5.5 12.5 7 14" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" opacity="0.5"/>
+                <path d="M3 16Q5.5 13 8 16" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" opacity="0.3"/>
+              </svg>
+              <span class="text-black ltr:pl-3 rtl:pr-3 dark:text-[#506690] dark:group-hover:text-white-dark">Payroll</span>
+            </div>
+            <div class="rtl:rotate-180" :class="{'!rotate-90' : activeDropdown === 'payroll'}">
+              <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </button>
+          <ul x-cloak="" x-show="activeDropdown === 'payroll'" x-collapse="" class="sub-menu text-gray-500">
+            <li>
+              <a th:href="@{/payroll/all}"
+                 sec:authorize="hasRole('ADMIN')"
+                 th:class="${currentURI != null and currentURI.startsWith('/payroll/all')} ? 'active' : ''"
+              >Employee Payrolls</a>
+              <a th:href="@{/payroll/generate}"
+                 sec:authorize="hasRole('ADMIN')"
+                 th:class="${currentURI != null and currentURI.startsWith('/payroll/generate')} ? 'active' : ''"
+              >Generate Payroll</a>
+
+
+              <a th:href="@{/payroll/my-payslips}"
+                 sec:authorize="hasRole('EMPLOYEE')"
+                 th:class="${currentURI != null and currentURI.startsWith('/payroll/my-payslips')} ? 'active' : ''"
+              >My Payslips</a>
+            </li>
+          </ul>
+        </li>
+
+
+
+
+
+        <!-- Divider -->
+        <li class="py-2">
+          <div style="height:1px;background:linear-gradient(to right,transparent,rgba(67,97,238,.25),transparent);margin:0 8px;"></div>
+        </li>
+
+        <!-- Module Overview Button -->
+        <li class="px-2 pb-3">
+          <a th:href="@{/modules}"
+             target="_blank"
+             style="
+       display:flex; align-items:center; gap:10px;
+       padding:11px 14px;
+       border-radius:12px;
+       background:linear-gradient(135deg, rgba(67,97,238,.12) 0%, rgba(114,9,183,.10) 100%);
+       border:1px solid rgba(67,97,238,.25);
+       text-decoration:none;
+       transition:all .2s;
+       position:relative;
+       overflow:hidden;
+     "
+             onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(67,97,238,.2)';"
+             onmouseout="this.style.transform='none';this.style.boxShadow='none';">
+
+            <!-- Shimmer effect -->
+            <span style="
+      position:absolute;inset:0;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+      animation:shimmerSlide 2.5s linear infinite;
+      pointer-events:none;
+    "></span>
+
+            <!-- Icon -->
+            <span style="
+      width:32px;height:32px;border-radius:8px;flex-shrink:0;
+      background:linear-gradient(135deg,#4361ee,#7209b7);
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 3px 10px rgba(67,97,238,.35);
+    ">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+        <path d="M4 5C4 4.44772 4.44772 4 5 4H9C9.55228 4 10 4.44772 10 5V9C10 9.55228 9.55228 10 9 10H5C4.44772 10 4 9.55228 4 9V5Z" stroke="white" stroke-width="1.5"/>
+        <path d="M14 5C14 4.44772 14.4477 4 15 4H19C19.5523 4 20 4.44772 20 5V9C20 9.55228 19.5523 10 19 10H15C14.4477 10 14 9.55228 14 9V5Z" stroke="white" stroke-width="1.5"/>
+        <path d="M4 15C4 14.4477 4.44772 14 5 14H9C9.55228 14 10 14.4477 10 15V19C10 19.5523 9.55228 20 9 20H5C4.44772 20 4 19.5523 4 19V15Z" stroke="white" stroke-width="1.5"/>
+        <path opacity="0.5" d="M14 17H20M17 14V20" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </span>
+
+            <!-- Text -->
+            <span style="flex:1;min-width:0;">
+      <span style="display:block;font-size:12px;font-weight:800;
+                   background:linear-gradient(135deg,#7c9eff,#a78bfa);
+                   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+                   background-clip:text;letter-spacing:.2px;">
+        Module Overview
+      </span>
+      <span style="display:block;font-size:10px;color:rgba(255,255,255,.35);margin-top:1px;font-weight:500;">
+        All features documented
+      </span>
+    </span>
+
+            <!-- Arrow icon -->
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                 style="flex-shrink:0;opacity:.5;margin-right:2px;">
+              <path d="M7 17L17 7M17 7H7M17 7V17" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+          </a>
+
+          <style>
+            @keyframes shimmerSlide {
+              from { transform: translateX(-100%); }
+              to   { transform: translateX(200%); }
+            }
+          </style>
+        </li>
+
+
+
+
+
+
+
+
+
+
+
+      </ul>
+
+
+    </div>
+  </nav>
+  </div>
+</body>
+</html>

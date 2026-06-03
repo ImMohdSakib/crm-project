@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Payroll Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal-box{background:#fff;border-radius:18px;padding:28px 30px;width:90%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+    .dark .modal-box{background:#1b2e4b;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .modal-box{animation:fadeUp .2s ease;}
+  </style>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden" :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+    <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+<!-- Payment Status Modal -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-4">
+      <h6 class="font-bold text-base dark:text-white">Mark as Paid</h6>
+      <button onclick="closePayModal()" style="background:none;border:none;cursor:pointer;font-size:20px;color:#888;">✕</button>
+    </div>
+    <input type="hidden" id="payId">
+    <div class="mb-3">
+      <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">Payment Mode</label>
+      <select id="payMode" class="form-input">
+        <option value="BANK">🏦 Bank Transfer</option>
+        <option value="UPI">📱 UPI</option>
+        <option value="CASH">💵 Cash</option>
+        <option value="CHEQUE">📝 Cheque</option>
+      </select>
+    </div>
+    <div class="mb-4">
+      <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">Transaction ID <span class="font-normal text-white-dark">(optional)</span></label>
+      <input type="text" id="payTxn" class="form-input" placeholder="UTR / Reference number">
+    </div>
+    <div class="flex gap-3">
+      <button onclick="submitPayment()" class="btn btn-success flex-1">Confirm Paid</button>
+      <button onclick="closePayModal()" class="btn btn-outline-secondary flex-1">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+  <div class="main-content flex flex-col min-h-screen">
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div class="panel py-4 px-5" style="border-left:3px solid #00ab55;">
+          <p class="text-2xl font-black text-success" th:text="${paidCount}">0</p>
+          <p class="text-xs text-white-dark font-semibold uppercase tracking-wider mt-1">Salary Paid</p>
+        </div>
+        <div class="panel py-4 px-5" style="border-left:3px solid #e2a03f;">
+          <p class="text-2xl font-black text-warning" th:text="${pendingCount}">0</p>
+          <p class="text-xs text-white-dark font-semibold uppercase tracking-wider mt-1">Salary Pending</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h5 class="font-semibold text-lg dark:text-white-light">Payroll Management</h5>
+            <p class="text-white-dark text-xs mt-0.5">Employee payslips — Generate or Track</p>
+          </div>
+          <a th:href="@{/payroll/generate}" class="btn btn-primary gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M15 12H12M12 12H9M12 12V9M12 12V15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Generate Payroll
+          </a>
+        </div>
+
+        <div class="table-responsive">
+          <table id="payrollTable" class="display" style="width:100%">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Employee</th>
+                <th style="white-space: nowrap;">Month / Year</th>
+                <th>Working Days</th>
+                <th>Present</th>
+                <th style="white-space: nowrap;">Gross Salary</th>
+                <th>Deductions</th>
+                <th style="white-space: nowrap;">Net Salary</th>
+                <th style="white-space: nowrap;">Status</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark">© <span id="fy">2026</span>. Mohd Sakib.</div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('fy').textContent = new Date().getFullYear();
+
+  function fmt(n) {
+    if (n === undefined || n === null) return '₹0';
+    return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function statusBadge(s) {
+    if (s === 'PAID')       return `<span style="background:#00ab5520;color:#00ab55;border:1px solid #00ab55;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;">✓ PAID</span>`;
+    if (s === 'PROCESSING') return `<span style="background:#4361ee20;color:#4361ee;border:1px solid #4361ee;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800; white-space: nowrap;">⏳ PROCESSING</span>`;
+    return `<span style="background:#e2a03f20;color:#e2a03f;border:1px solid #e2a03f;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800; white-space: nowrap;">⏱ PENDING</span>`;
+  }
+
+  $(document).ready(function () {
+    $('#payrollTable').DataTable({
+      ajax: { url: '/payroll/list-data', dataSrc: '' },
+      columns: [
+        { data:null, render:(d,t,r,m)=>m.row+1 },
+        {
+          data:'employeeName',
+          render: function(data) {
+            const i = (data||'E').trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+            return `<div class="flex items-center gap-2">
+                      <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#805dca);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;">${i}</div>
+                      <span class="font-semibold dark:text-white-light" style="white-space:nowrap;">${data||'—'}</span>
+                    </div>`;
+          }
+        },
+        {
+          data:null,
+          render: d => `<span class="font-bold dark:text-white-light">${d.month||'—'}</span> <span class="text-white-dark">${d.year||''}</span>`
+        },
+        { data:'totalWorkingDays', render: d=>`<span class="font-semibold dark:text-white-light">${d||0}</span>` },
+        {
+          data:null,
+          render: function(d) {
+            const pct = d.totalWorkingDays > 0 ? Math.round((d.presentDays/d.totalWorkingDays)*100) : 0;
+            const color = pct >= 80 ? '#00ab55' : pct >= 60 ? '#e2a03f' : '#e7515a';
+            return `<div>
+                      <span class="font-bold" style="color:${color};">${d.presentDays||0}</span>
+                      <span class="text-white-dark text-xs">/${d.totalWorkingDays||0}</span>
+                    </div>`;
+          }
+        },
+        { data:'grossSalary', render: d=>`<span class="font-bold dark:text-white-light">${fmt(d)}</span>` },
+        {
+          data:null,
+          render: function(d) {
+            const ded = (d.pf||0)+(d.esi||0)+(d.tax||0)+(d.leaveDeduction||0)+(d.lateDeduction||0)+(d.otherDeductions||0);
+            return `<span style="color:#e7515a;font-weight:700;">-${fmt(ded)}</span>`;
+          }
+        },
+        { data:'netSalary', render: d=>`<span class="font-black text-success" style="font-size:13px;">${fmt(d)}</span>` },
+        { data:'paymentStatus', render: d=>statusBadge(d) },
+        {
+          data:null,
+          className:'text-center',
+          orderable:false,
+          render: function(data) {
+            let h = `<div class="flex items-center justify-center gap-1">`;
+            // View
+            h += `<a href="/payroll/view/${data.id}" class="btn btn-sm btn-outline-info" title="View Payslip">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <path d="M3.27 15.3C2.42 14.19 2 13.64 2 12C2 10.36 2.42 9.81 3.27 8.7C4.97 6.5 7.82 4 12 4C16.18 4 19.03 6.5 20.73 8.7C21.58 9.81 22 10.36 22 12C22 13.64 21.58 14.19 20.73 15.3C19.03 17.5 16.18 20 12 20C7.82 20 4.97 17.5 3.27 15.3Z" stroke="currentColor" stroke-width="1.5"/>
+                      <path d="M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12Z" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                  </a>`;
+            // Mark Paid (if pending)
+            if (data.paymentStatus !== 'PAID') {
+              h += `<button onclick="openPayModal(${data.id})" class="btn btn-sm btn-success gap-1" title="Mark Paid">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                      </svg>
+                      Pay
+                    </button>`;
+            }
+            h += `</div>`;
+            return h;
+          }
+        }
+      ],
+
+    });
+  });
+
+  // Payment modal
+  function openPayModal(id) {
+    document.getElementById('payId').value = id;
+    document.getElementById('payMode').value = 'BANK';
+    document.getElementById('payTxn').value = '';
+    document.getElementById('payModal').classList.add('open');
+  }
+  function closePayModal() { document.getElementById('payModal').classList.remove('open'); }
+  document.getElementById('payModal').addEventListener('click', e => { if(e.target===document.getElementById('payModal')) closePayModal(); });
+
+  function submitPayment() {
+    const id  = document.getElementById('payId').value;
+    const mode = document.getElementById('payMode').value;
+    const txn  = document.getElementById('payTxn').value;
+
+    fetch('/payroll/update-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `id=${id}&status=PAID&mode=${mode}&transactionId=${encodeURIComponent(txn)}`
+    }).then(r => {
+      if (r.ok) {
+        closePayModal();
+        window.Swal.fire({ toast:true, position:'top-end', icon:'success', title:'Salary marked as PAID!', showConfirmButton:false, timer:2500, timerProgressBar:true, padding:'1em' });
+        setTimeout(() => location.reload(), 1500);
+      }
+    });
+  }
+</script>
+
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

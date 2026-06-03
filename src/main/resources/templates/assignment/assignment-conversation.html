@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Assignment Conversation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+    <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+    <script src="/js/perfect-scrollbar.min.js"></script>
+    <script defer="" src="/js/popper.min.js"></script>
+    <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+    <script defer="" src="/js/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!--    Web socket-->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes popIn  { from{opacity:0;transform:scale(.94) translateY(6px)} to{opacity:1;transform:scale(1) translateY(0)} }
+        @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+        @keyframes blink  { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+        .fade-up { animation: fadeUp .45s ease both; }
+        .d1{animation-delay:.05s} .d2{animation-delay:.12s}
+
+        /* ── Chat box ── */
+        .chat-wrap {
+          display: flex; flex-direction: column;
+          height: calc(100vh - 265px); min-height: 420px;
+          border-radius: 18px; border: 1.5px solid #e0e6ed;
+          background: #fff; overflow: hidden;
+        }
+        .dark .chat-wrap { border-color:#1b2e4b; background:#0e1726; }
+
+        /* header */
+        .chat-head {
+          padding: 14px 20px;
+          border-bottom: 1px solid #e0e6ed;
+          display: flex; align-items: center; gap: 12px;
+          flex-shrink: 0; background: #fff;
+        }
+        .dark .chat-head { border-color:#1b2e4b; background:#0e1726; }
+        .ch-icon {
+          width:40px; height:40px; border-radius:12px; flex-shrink:0;
+          background:linear-gradient(135deg,#4361ee,#805dca);
+          display:flex; align-items:center; justify-content:center;
+        }
+
+        /* messages */
+        .chat-body {
+          flex:1; overflow-y:auto; padding:20px;
+          display:flex; flex-direction:column; gap:14px;
+          scroll-behavior:smooth;
+        }
+
+        /* date divider */
+        .date-div {
+          display:flex; align-items:center; gap:10px;
+          font-size:10px; font-weight:800; color:#aaa;
+          text-transform:uppercase; letter-spacing:.5px;
+        }
+        .date-div::before,.date-div::after {
+          content:''; flex:1; height:1px; background:#e0e6ed;
+        }
+        .dark .date-div::before,.dark .date-div::after { background:#1b2e4b; }
+
+        /* bubble */
+        .msg {
+          display:flex; align-items:flex-end; gap:8px;
+          max-width:75%;
+          animation: popIn .25s ease both;
+        }
+        .msg.admin    { align-self:flex-end;  flex-direction:row-reverse; }
+        .msg.employee { align-self:flex-start; }
+
+        .msg-av {
+          width:32px; height:32px; border-radius:50%; flex-shrink:0;
+          display:flex; align-items:center; justify-content:center;
+          font-size:12px; font-weight:800; color:#fff;
+        }
+        .msg.admin    .msg-av { background:linear-gradient(135deg,#4361ee,#3a0ca3); }
+        .msg.employee .msg-av { background:linear-gradient(135deg,#00ab55,#007a3d); }
+
+        .msg-col { display:flex; flex-direction:column; gap:3px; }
+        .msg.admin    .msg-col { align-items:flex-end; }
+        .msg.employee .msg-col { align-items:flex-start; }
+
+        .msg-who {
+          font-size:10px; font-weight:800; color:#888;
+          text-transform:uppercase; letter-spacing:.4px; padding:0 3px;
+        }
+        .msg-bubble {
+          padding:10px 14px; border-radius:14px;
+          font-size:13px; line-height:1.65; word-break:break-word;
+        }
+        .msg.admin    .msg-bubble {
+          background:linear-gradient(135deg,#4361ee,#3a0ca3);
+          color:#fff; border-bottom-right-radius:4px;
+        }
+        .msg.employee .msg-bubble {
+          background:#f1f2f3; color:#24292f; border-bottom-left-radius:4px;
+        }
+        .dark .msg.employee .msg-bubble { background:#1b2e4b; color:#fff; }
+        .msg-time { font-size:10px; color:#aaa; padding:0 3px; }
+
+        /* typing */
+        .typing { align-self:flex-start; display:none; }
+        .typing.show { display:flex; align-items:flex-end; gap:8px; }
+        .typing-bubble {
+          background:#f1f2f3; border-radius:14px; border-bottom-left-radius:4px;
+          padding:10px 14px; display:flex; gap:4px; align-items:center;
+        }
+        .dark .typing-bubble { background:#1b2e4b; }
+        .dot { width:6px; height:6px; border-radius:50%; background:#aaa; animation:bounce .9s infinite; }
+        .dot:nth-child(2){animation-delay:.15s}
+        .dot:nth-child(3){animation-delay:.30s}
+
+        /* empty */
+        .empty-chat {
+          flex:1; display:flex; flex-direction:column;
+          align-items:center; justify-content:center;
+          color:#aaa; text-align:center; padding:40px;
+        }
+        .empty-chat svg { opacity:.15; margin-bottom:14px; }
+
+        /* input */
+        .chat-foot {
+          padding:12px 16px; border-top:1px solid #e0e6ed;
+          display:flex; align-items:flex-end; gap:10px;
+          flex-shrink:0; background:#fff;
+        }
+        .dark .chat-foot { border-color:#1b2e4b; background:#0e1726; }
+
+        .msg-input {
+          flex:1; padding:10px 14px;
+          border:1.5px solid #e0e6ed; border-radius:12px;
+          font-family:'Nunito',sans-serif; font-size:13px;
+          background:#f8f9ff; color:#24292f;
+          resize:none; outline:none; max-height:120px; overflow-y:auto;
+          line-height:1.6; transition:border-color .2s;
+        }
+        .dark .msg-input { background:#111827; border-color:#1b2e4b; color:#fff; }
+        .msg-input:focus { border-color:#4361ee; }
+        .msg-input::placeholder { color:#aaa; }
+
+        .send-btn {
+          width:42px; height:42px; border-radius:12px; border:none;
+          cursor:pointer; flex-shrink:0;
+          background:linear-gradient(135deg,#4361ee,#3a0ca3);
+          display:flex; align-items:center; justify-content:center;
+          transition:all .2s;
+        }
+        .send-btn:hover { transform:scale(1.06); box-shadow:0 4px 16px rgba(67,97,238,.4); }
+        .send-btn:active { transform:scale(.97); }
+        .send-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+
+        /* info bar */
+        .info-bar {
+          background:linear-gradient(135deg,#4361ee08,#805dca06);
+          border:1.5px solid #4361ee20; border-radius:14px;
+          padding:14px 18px; margin-bottom:14px;
+        }
+        .status-dot {
+          width:8px; height:8px; border-radius:50%; background:#00ab55;
+          display:inline-block; margin-right:5px;
+          animation:blink 2s infinite;
+        }
+
+        @media(max-width:640px){ .msg{max-width:90%;} }
+    </style>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<!-- screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+    <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+        </path>
+        <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+        </path>
+    </svg>
+</div>
+<!-- Seed messages from Thymeleaf -->
+<script>var __msgs = [];</script>
+<th:block th:each="m : ${conversation}">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        __msgs.push({
+          type:      /*[[${m.type}]]*/ "",
+          note:      /*[[${m.note}]]*/ "",
+          userName:  /*[[${m.userName}]]*/ "",
+          createdAt: /*[[${m.createdAt != null ? m.createdAt.toString() : ''}]]*/ ""
+        });
+        /*]]>*/
+    </script>
+</th:block>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+    <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+    <div class="main-content flex flex-col min-h-screen">
+        <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+        <div class="animate__animated p-6" :class="[$store.app.animation]">
+
+            <!-- Top bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 fade-up d1">
+                <div>
+                    <h5 class="font-bold text-lg dark:text-white-light">
+                        <span class="status-dot"></span>Assignment Chat
+                    </h5>
+                    <p class="text-white-dark text-xs mt-0.5">
+                        <span th:text="${assignment.projectId != null ? assignment.projectId.project_name : 'No Project'}">Project</span>
+                        &nbsp;·&nbsp; Assigned to:
+                        <strong class="text-primary"
+                                th:text="${assignment.assignedEmployeeId != null ? assignment.assignedEmployeeId.name : '—'}">
+                            Employee
+                        </strong>
+                    </p>
+                </div>
+                <div class="flex gap-2">
+
+                    <a
+                            th:href="@{/assignment/view/{id}(id=${assignmentDto.id})}"
+                       class="btn btn-outline-info gap-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                            <path d="M3.27 15.3C2.42 14.19 2 13.64 2 12C2 10.36 2.42 9.81 3.27 8.7C4.97 6.5 7.82 4 12 4C16.18 4 19.03 6.5 20.73 8.7C21.58 9.81 22 10.36 22 12C22 13.64 21.58 14.19 20.73 15.3C19.03 17.5 16.18 20 12 20C7.82 20 4.97 17.5 3.27 15.3Z" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12Z" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        View Assignment
+                    </a>
+                    <a th:href="@{/assignment/list}" class="btn btn-outline-secondary gap-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                            <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- Info bar -->
+            <div class="info-bar fade-up d1">
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                         style="background:linear-gradient(135deg,#4361ee,#805dca);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z"
+                                  stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold dark:text-white-light text-sm"
+                           th:text="${assignment.projectId != null ? assignment.projectId.project_name : 'No Project'}">
+                            Project
+                        </p>
+                        <div class="flex flex-wrap gap-3 text-xs text-white-dark mt-0.5">
+              <span th:if="${assignment.assignedEmployeeId != null}">
+                👤 <span th:text="${assignment.assignedEmployeeId.name}">Emp</span>
+              </span>
+                            <span th:if="${assignment.status != null}">
+                · Status:
+                <span class="font-bold"
+                      th:text="${assignment.status}"
+                      th:style="${assignment.status=='COMPLETED'}?'color:#00ab55;':
+                                (${assignment.status=='IN_PROGRESS'}?'color:#4361ee;':'color:#e2a03f;')">
+                </span>
+              </span>
+                            <span th:if="${assignment.deadline != null}">
+                · ⏰ <span th:text="${#dates.format(assignment.deadline,'dd MMM yyyy')}">Date</span>
+              </span>
+                        </div>
+                    </div>
+<!--                    <div class="flex gap-4 shrink-0">-->
+<!--                        <div class="text-center">-->
+<!--                            <p class="font-black" style="color:#4361ee;font-size:18px;" id="cntAdmin">0</p>-->
+<!--                            <p class="text-xs text-white-dark">Admin</p>-->
+<!--                        </div>-->
+<!--                        <div class="text-center">-->
+<!--                            <p class="font-black" style="color:#00ab55;font-size:18px;" id="cntEmp">0</p>-->
+<!--                            <p class="text-xs text-white-dark">Employee</p>-->
+<!--                        </div>-->
+<!--                    </div>-->
+                </div>
+            </div>
+
+            <!-- Chat box -->
+            <div class="chat-wrap fade-up d2">
+
+                <!-- Header -->
+                <div class="chat-head">
+                    <div class="ch-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                                  stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-bold text-sm dark:text-white-light">Conversation</p>
+                        <p class="text-xs text-white-dark">Conversation between admin and employee</p>
+                    </div>
+                    <div class="flex gap-4 text-xs text-white-dark">
+            <span style="display:flex;align-items:center;gap:5px;">
+              <span style="width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#3a0ca3);"></span>
+              Admin
+            </span>
+                        <span style="display:flex;align-items:center;gap:5px;">
+              <span style="width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#00ab55,#007a3d);"></span>
+              Employee
+            </span>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div class="chat-body" id="chatBody">
+                    <!-- empty -->
+                    <div class="empty-chat" id="emptyState">
+                        <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                                  stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        </svg>
+                        <p class="font-bold text-sm dark:text-white-light mt-2">No Conversation Yet.</p>
+                        <p class="text-xs mt-1">Send your first message!</p>
+                    </div>
+                    <!-- typing -->
+                </div>
+
+                <!-- Input -->
+                <div class="chat-foot">
+                    <!-- My avatar -->
+                    <div th:if="${isAdmin}"
+                         style="width:32px;height:32px;border-radius:50%;flex-shrink:0;
+                      background:linear-gradient(135deg,#4361ee,#3a0ca3);
+                      display:flex;align-items:center;justify-content:center;
+                      font-size:12px;font-weight:800;color:#fff;"
+                         th:text="${admin.name != null ? #strings.substring(#strings.trim(admin.name),0,1).toUpperCase() : 'A'}">
+                        A
+                    </div>
+                    <div th:unless="${isAdmin}"
+                         style="width:32px;height:32px;border-radius:50%;flex-shrink:0;
+                      background:linear-gradient(135deg,#00ab55,#007a3d);
+                      display:flex;align-items:center;justify-content:center;
+                      font-size:12px;font-weight:800;color:#fff;"
+                         th:text="${admin.name != null ? #strings.substring(#strings.trim(admin.name),0,1).toUpperCase() : 'E'}">
+                        E
+                    </div>
+
+                    <textarea id="msgInput" class="msg-input" rows="1"
+                              th:placeholder="${isAdmin} ? 'Send Message to Employee' : 'Send Message to Admin'"
+                              onkeydown="handleKey(event)"
+                              oninput="autoResize(this)"></textarea>
+
+                    <button class="send-btn" id="sendBtn" onclick="doSend()" title="Send">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="p-6 pt-0 mt-auto text-left dark:text-white-dark">
+            © <span id="fy">2026</span>. Mohd Sakib. All rights reserved.
+        </div>
+    </div>
+</div>
+
+
+<!--Web socket-->
+
+<!-- Page config -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    var PAGE = {
+      isAdmin:      /*[[${isAdmin}]]*/ false,
+      assignmentId: /*[[${assignment.id}]]*/ 0,
+      myName:       /*[[${admin.name}]]*/ ""
+    };
+    /*]]>*/
+</script>
+
+<script>
+    var __msgs = [];
+    var stompClient = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // 1. Initial load (Purane messages AJAX se)
+      loadMessages();
+
+      // 2. WebSocket connect karein
+      connectWebSocket();
+
+      const input = document.getElementById('msgInput');
+      if(input) input.focus();
+    });
+
+    // ── Initial Load ──
+<!--    kewal ek baar hi server par request dalega ye json ajax hai, sari chating ek baar me load kar dega-->
+    function loadMessages() {
+      $.get('/assignment/conversation/messages/' + PAGE.assignmentId)
+        .done(function(data) {
+          __msgs = data;
+          renderAll();
+        });
+    }
+
+    // ── WebSocket Connection ──
+    function connectWebSocket() {
+      var socket = new SockJS('/ws-chat');
+      stompClient = Stomp.over(socket);
+
+      stompClient.connect({}, function (frame) {
+        console.log('Connected to WebSocket');
+
+        stompClient.subscribe('/topic/assignment/' + PAGE.assignmentId, function (response) {
+          var newMessage = JSON.parse(response.body);
+
+          __msgs.push(newMessage);
+          renderAll();
+        });
+      });
+    }
+
+    // ── Send Message via WebSocket ──
+    function doSend() {
+      const input = document.getElementById('msgInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const btn = document.getElementById('sendBtn');
+
+      btn.disabled = true;
+      input.disabled = true;
+
+      const chatRequest = {
+        assignmentId: PAGE.assignmentId,
+        note: text,
+        type: PAGE.isAdmin ? 'ADMIN' : 'EMPLOYEE'
+      };
+
+      stompClient.send("/app/chat.send", {}, JSON.stringify(chatRequest));
+
+      input.value = '';
+      input.style.height = 'auto';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        input.disabled = false;
+        input.focus();
+      }, 300);
+    }
+
+    // ── UI Rendering ──
+    function renderAll() {
+      const body = document.getElementById('chatBody');
+      const empty = document.getElementById('emptyState');
+
+      // Sort messages
+      __msgs.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+      // Clear UI
+      body.innerHTML = '';
+      body.appendChild(empty);
+
+      // Empty check
+      if (__msgs.length === 0) {
+        empty.style.display = 'flex';
+        return;
+      } else {
+        empty.style.display = 'none';
+      }
+
+      let lastDay = '';
+
+      __msgs.forEach(m => {
+        const currentDay = dayStr(m.createdAt);
+
+        // Date divider
+        if (currentDay !== lastDay) {
+          lastDay = currentDay;
+          const dateDiv = document.createElement('div');
+          dateDiv.className = 'date-div';
+          dateDiv.innerText = currentDay;
+          body.appendChild(dateDiv);
+        }
+
+        // Message bubble
+        const msgDiv = document.createElement('div');
+        msgDiv.innerHTML = makeBubble(m);
+        body.appendChild(msgDiv.firstElementChild);
+      });
+
+      scrollBottom();
+    }
+
+    function makeBubble(m) {
+      const isAdminMsg = m.type === 'ADMIN';
+      const side  = isAdminMsg ? 'admin' : 'employee';
+      const label = isAdminMsg ? esc(m.userName) + ' (Admin)' : esc(m.userName);
+      const init  = (m.userName || 'U').trim().charAt(0).toUpperCase();
+      return `
+        <div class="msg ${side}">
+          <div class="msg-av">${esc(init)}</div>
+          <div class="msg-col">
+            <span class="msg-who">${label}</span>
+            <div class="msg-bubble">${esc(m.note)}</div>
+            <span class="msg-time">${fmtTime(m.createdAt)}</span>
+          </div>
+        </div>`;
+    }
+
+    function esc(t) {
+      const d = document.createElement('div');
+      d.textContent = t || '';
+      return d.innerHTML;
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return '';
+      try {
+        const d = new Date(ts.includes('T') ? ts : ts.replace(' ', 'T'));
+        return isNaN(d) ? ts : d.toLocaleString('en-IN', {
+          day:'2-digit', month:'short', year:'numeric',
+          hour:'2-digit', minute:'2-digit', hour12:true
+        });
+      } catch(e) { return ts; }
+    }
+
+    function dayStr(ts) {
+      if (!ts) return '';
+      try {
+        const d = new Date(ts.includes('T') ? ts : ts.replace(' ', 'T'));
+        return isNaN(d) ? '' : d.toLocaleDateString('en-IN', {
+          day:'2-digit', month:'long', year:'numeric'
+        });
+      } catch(e) { return ''; }
+    }
+
+    function scrollBottom() {
+      const b = document.getElementById('chatBody');
+      if(b) b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' });
+    }
+
+    function handleKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        doSend();
+      }
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+</script>
+
+
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

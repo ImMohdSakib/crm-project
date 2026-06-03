@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Add New Complaint</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up{animation:fadeInUp .45s ease both}
+    .fade-up-1{animation-delay:.04s}.fade-up-2{animation-delay:.1s}.fade-up-3{animation-delay:.17s}
+
+    .cat-card {
+      border: 2px solid #e0e6ed; border-radius: 12px;
+      padding: 14px 16px; cursor: pointer;
+      transition: all .2s; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .dark .cat-card { border-color: #1b2e4b; }
+    .cat-card:hover { border-color: #4361ee; background: #4361ee08; }
+    .cat-card.selected { border-color: #4361ee; background: #4361ee15; }
+    .cat-card.selected .cat-icon { background: #4361ee; color: #fff; }
+
+    .cat-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      background: #f1f2f3; transition: all .2s;
+    }
+    .dark .cat-icon { background: #1b2e4b; }
+
+    .prio-btn {
+      flex: 1; padding: 8px 0; border-radius: 10px; border: 2px solid #e0e6ed;
+      background: transparent; cursor: pointer; font-size: 12px; font-weight: 700;
+      transition: all .18s; color: #888;
+    }
+    .dark .prio-btn { border-color: #1b2e4b; }
+    .prio-btn.sel-low    { border-color:#00ab55; background:#00ab5515; color:#00ab55; }
+    .prio-btn.sel-medium { border-color:#e2a03f; background:#e2a03f15; color:#e2a03f; }
+    .prio-btn.sel-high   { border-color:#e7515a; background:#e7515a15; color:#e7515a; }
+
+    #charCount { font-size: 11px; }
+    .char-warn { color: #e7515a; }
+    .char-ok   { color: #888; }
+  </style>
+</head>
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak="" class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+    <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+  <div class="main-content flex flex-col min-h-screen">
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+      <div class="w-full">
+
+        <!-- Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 fade-up fade-up-1">
+          <div>
+            <h5 class="font-bold text-xl dark:text-white-light">Submit Complaint</h5>
+            <p class="text-white-dark text-xs mt-0.5">Send your complaint to the admin</p>
+          </div>
+          <a th:href="@{/complaint/my-complaints}" class="btn btn-outline-primary gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            My Complaints
+          </a>
+        </div>
+
+        <form th:action="@{/complaint/save}" th:object="${complaintDto}" method="post">
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+            <!-- LEFT col (2/3) -->
+            <div class="lg:col-span-2 space-y-5">
+
+              <!-- Basic Info -->
+              <div class="panel fade-up fade-up-2">
+                <div class="flex items-center gap-2 mb-5">
+                  <div class="w-8 h-8 rounded-lg bg-danger/20 flex items-center justify-center text-danger">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <h6 class="font-semibold text-base dark:text-white-light">Basic Information</h6>
+                </div>
+
+                <!-- Title -->
+                <div class="mb-4">
+                  <label class="text-sm font-semibold text-white-dark mb-1 block">Title <span class="text-danger">*</span></label>
+                  <input type="text" th:field="*{title}"
+                         placeholder="Short Title..."
+                         class="form-input" required maxlength="100">
+                </div>
+
+                <!-- Description -->
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-sm font-semibold text-white-dark">Description <span class="text-danger">*</span></label>
+                    <span id="charCount" class="char-ok">0 / 1000</span>
+                  </div>
+                  <textarea th:field="*{description}"
+                            placeholder="Describe your issue in detail..."
+                            class="form-input min-h-[140px]"
+                            maxlength="1000" required
+                            oninput="document.getElementById('charCount').textContent=this.value.length+' / 1000'; document.getElementById('charCount').className=this.value.length>900?'char-warn':'char-ok';">
+
+                  </textarea>
+                </div>
+              </div>
+
+              <!-- Category -->
+              <div class="panel fade-up fade-up-3">
+                <div class="flex items-center gap-2 mb-5">
+                  <div class="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M4 6h16M4 12h16M4 18h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <h6 class="font-semibold text-base dark:text-white-light">Category <span class="text-danger">*</span></h6>
+                </div>
+                <input type="hidden" th:field="*{category}" id="categoryInput" required>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  <div class="cat-card" onclick="selectCategory('WORK', this)">
+                    <div class="cat-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 7H4C2.9 7 2 7.9 2 9v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" stroke="currentColor" stroke-width="1.5"/><path d="M16 7V5c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2" stroke="currentColor" stroke-width="1.5"/></svg>
+                    </div>
+                    <span class="text-xs font-700">Work</span>
+                  </div>
+                  <div class="cat-card" onclick="selectCategory('SALARY', this)">
+                    <div class="cat-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </div>
+                    <span class="text-xs font-700">Salary</span>
+                  </div>
+                  <div class="cat-card" onclick="selectCategory('BEHAVIOR', this)">
+                    <div class="cat-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </div>
+                    <span class="text-xs font-700">Behavior</span>
+                  </div>
+                  <div class="cat-card" onclick="selectCategory('TECHNICAL', this)">
+                    <div class="cat-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polyline points="16 18 22 12 16 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="8 6 2 12 8 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <span class="text-xs font-700">Technical</span>
+                  </div>
+                  <div class="cat-card" onclick="selectCategory('OTHER', this)">
+                    <div class="cat-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/><circle cx="5" cy="12" r="1" fill="currentColor"/></svg>
+                    </div>
+                    <span class="text-xs font-700">Other</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- RIGHT col (1/3) -->
+            <div class="space-y-5 fade-up fade-up-3">
+
+              <!-- Priority -->
+              <div class="panel">
+                <h6 class="font-semibold text-base dark:text-white-light mb-4">Priority</h6>
+                <input type="hidden" th:field="*{priority}" id="priorityInput" value="MEDIUM">
+                <div class="flex gap-2">
+                  <button type="button" class="prio-btn" id="btn-LOW"    onclick="selectPriority('LOW')">🟢 Low</button>
+                  <button type="button" class="prio-btn sel-medium" id="btn-MEDIUM" onclick="selectPriority('MEDIUM')">🟡 Medium</button>
+                  <button type="button" class="prio-btn" id="btn-HIGH"   onclick="selectPriority('HIGH')">🔴 High</button>
+                </div>
+              </div>
+
+              <!-- Anonymous -->
+              <div class="panel">
+                <h6 class="font-semibold text-base dark:text-white-light mb-2">Anonymous?</h6>
+                <p class="text-xs text-white-dark mb-3">Enable this to hide your name from the admin.</p>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox" th:field="*{anonymous}" class="form-checkbox">
+                  <span class="text-sm font-semibold dark:text-white-light">Submit anonymously</span>
+                </label>
+              </div>
+
+              <!-- Info box -->
+              <div class="panel" style="background:#4361ee08; border:1.5px solid #4361ee25;">
+                <div class="flex items-start gap-2">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="color:#4361ee; flex-shrink:0; margin-top:2px;">
+                    <path d="M12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22Z" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <div>
+                    <p class="font-semibold text-sm" style="color:#4361ee;">Note</p>
+                    <p class="text-xs text-white-dark mt-1 leading-5">
+                      Your complaint will be reviewed confidentially. Please provide complete and <strong> Accurate Information</strong> for quick resolution.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <div class="panel">
+                <button type="submit" class="btn btn-danger w-full gap-2">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M22 2L11 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Submit Complaint
+                </button>
+                <a th:href="@{/complaint/my-complaints}" class="btn btn-outline-secondary w-full mt-2">Cancel</a>
+              </div>
+
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+      © <span id="footer-year">2026</span>. Mohd Sakib. All rights reserved.
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+  function selectCategory(val, el) {
+    document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('categoryInput').value = val;
+  }
+
+  function selectPriority(val) {
+    ['LOW','MEDIUM','HIGH'].forEach(p => {
+      const btn = document.getElementById('btn-'+p);
+      btn.className = 'prio-btn' + (p === val ? ' sel-'+p.toLowerCase() : '');
+    });
+    document.getElementById('priorityInput').value = val;
+  }
+</script>
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer="" src="/js/alpine-ui.min.js"></script>
+<script defer="" src="/js/alpine-focus.min.js"></script>
+<script defer="" src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

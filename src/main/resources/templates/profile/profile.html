@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>My Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+    <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+    <script src="/js/perfect-scrollbar.min.js"></script>
+    <script defer="" src="/js/popper.min.js"></script>
+    <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+    <script defer="" src="/js/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+        h1,h2,h3,h4,h5,h6 { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        @keyframes fadeUp   { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes scaleIn  { from{opacity:0;transform:scale(.94)}       to{opacity:1;transform:scale(1)} }
+        .fade-up { animation: fadeUp .5s ease both; }
+        .d-1{animation-delay:.05s} .d-2{animation-delay:.12s}
+        .d-3{animation-delay:.19s} .d-4{animation-delay:.26s}
+
+        /* ── Cover ── */
+        .profile-cover {
+          height: 200px;
+          background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 55%, #7209b7 100%);
+          border-radius: 20px 20px 0 0;
+          position: relative;
+          overflow: hidden;
+        }
+        /* Admin cover = purple, Employee cover = green */
+        .profile-cover.employee {
+          background: linear-gradient(135deg, #00ab55 0%, #007a3d 55%, #005f30 100%);
+        }
+        .profile-cover::before {
+          content: '';
+          position: absolute; inset: 0;
+          background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .cover-circle-1 {
+          position: absolute; right: -40px; top: -40px;
+          width: 200px; height: 200px; border-radius: 50%;
+          background: rgba(255,255,255,.06);
+        }
+        .cover-circle-2 {
+          position: absolute; left: 30%; bottom: -60px;
+          width: 150px; height: 150px; border-radius: 50%;
+          background: rgba(255,255,255,.04);
+        }
+
+        /* ── Avatar ── */
+        .avatar-wrap {
+  position: absolute;
+<!--  bottom: 40px;-->
+  left: 36px;
+  z-index: 10;   /* ← yeh add karo */
+}
+        .avatar-img {
+          width: 100px; height: 100px; border-radius: 50%;
+          border: 4px solid #fff;
+          object-fit: cover;
+          box-shadow: 0 8px 24px rgba(0,0,0,.15);
+        }
+        .dark .avatar-img { border-color: #1b2e4b; }
+        .avatar-upload-btn {
+          position: absolute; bottom: 4px; right: 4px;
+          width: 26px; height: 26px; border-radius: 50%;
+          background: #4361ee; color: #fff;
+          display: flex; align-items: center; justify-content: center;
+          cursor: pointer; border: 2px solid #fff;
+          transition: background .2s;
+        }
+        .avatar-upload-btn:hover { background: #3651d4; }
+        .employee .avatar-upload-btn { background: #00ab55; }
+        .employee .avatar-upload-btn:hover { background: #007a3d; }
+
+        /* ── Profile card ── */
+       .profile-card {
+  border-radius: 0 0 20px 20px;
+  border: 1.5px solid #e0e6ed;
+  border-top: none;
+  background: #fff;
+  padding: 70px 36px 28px;
+  position: relative;   /* ← yeh add karo */
+  min-height: 60px;     /* ← yeh add karo */
+}
+        .dark .profile-card { border-color: #1b2e4b; background: #111827; }
+
+        /* ── Role badge ── */
+        .role-badge {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 4px 14px; border-radius: 20px;
+          font-size: 11px; font-weight: 800; letter-spacing: .3px;
+        }
+        .badge-admin    { background:#4361ee20;color:#4361ee;border:1.5px solid #4361ee; }
+        .badge-employee { background:#00ab5520;color:#00ab55;border:1.5px solid #00ab55; }
+
+        /* ── Info grid ── */
+        .info-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+          gap: 16px;
+        }
+        .info-item {
+          border-radius: 14px; border: 1.5px solid #e0e6ed;
+          padding: 14px 16px; transition: all .2s;
+        }
+        .dark .info-item { border-color: #1b2e4b; }
+        .info-item:hover { border-color: #4361ee40; box-shadow: 0 4px 14px rgba(67,97,238,.07); }
+        .employee-page .info-item:hover { border-color: #00ab5540; box-shadow: 0 4px 14px rgba(0,171,85,.07); }
+        .info-icon {
+          width: 36px; height: 36px; border-radius: 10px;
+          display: flex; align-items: center; justify-content: center;
+          margin-bottom: 10px;
+        }
+        .info-label { font-size: 10px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
+        .info-value { font-size: 14px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .dark .info-value { color: #fff; }
+
+        /* ── Section panel ── */
+        .section-panel {
+          border-radius: 18px; border: 1.5px solid #e0e6ed;
+          background: #fff; overflow: hidden;
+        }
+        .dark .section-panel { border-color: #1b2e4b; background: #111827; }
+        .section-header {
+          padding: 16px 22px; border-bottom: 1px solid #e0e6ed;
+          display: flex; align-items: center; gap: 10px;
+        }
+        .dark .section-header { border-color: #1b2e4b; }
+        .section-body { padding: 22px; }
+
+        .s-icon {
+          width: 32px; height: 32px; border-radius: 10px;
+          display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ── Form ── */
+        .form-label {
+          display: block; font-size: 12px; font-weight: 700;
+          color: #888; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px;
+        }
+        .form-field {
+          width: 100%; border-radius: 12px; border: 1.5px solid #e0e6ed;
+          padding: 10px 14px; font-size: 14px; outline: none;
+          transition: border-color .2s; background: transparent; color: inherit;
+          font-family: 'Nunito', sans-serif;
+        }
+        .dark .form-field { border-color: #1b2e4b; }
+        .form-field:focus { border-color: #4361ee; }
+        .employee-page .form-field:focus { border-color: #00ab55; }
+        .form-field:disabled { background: #f8f9fa; color: #888; cursor: not-allowed; }
+        .dark .form-field:disabled { background: #1b2e4b30; }
+
+        /* ── Password strength ── */
+        .strength-bar { height: 4px; border-radius: 4px; background: #e0e6ed; overflow: hidden; margin-top: 6px; }
+        .dark .strength-bar { background: #1b2e4b; }
+        .strength-fill { height: 100%; border-radius: 4px; width: 0; transition: width .4s, background .4s; }
+
+        /* ── Toast-like alert ── */
+        .alert-banner {
+          border-radius: 12px; padding: 12px 18px;
+          display: flex; align-items: center; gap: 10px;
+          font-size: 13px; font-weight: 600;
+        }
+        .alert-success { background: #00ab5515; border: 1px solid #00ab5530; color: #00ab55; }
+        .alert-error   { background: #e7515a15; border: 1px solid #e7515a30; color: #e7515a; }
+
+        /* ── Tabs ── */
+        .tab-btn {
+          padding: 8px 20px; border-radius: 10px; font-size: 13px; font-weight: 700;
+          border: none; background: transparent; cursor: pointer;
+          color: #888; transition: all .18s;
+        }
+        .tab-btn.active { background: #4361ee; color: #fff; }
+        .employee-page .tab-btn.active { background: #00ab55; }
+        .tab-btn:not(.active):hover { background: #f1f2f3; color: #333; }
+        .dark .tab-btn:not(.active):hover { background: #1b2e4b; color: #fff; }
+        .tab-content { display: none; }
+        .tab-content.show { display: block; }
+    </style>
+</head>
+
+<body x-data="main"
+      class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      th:classappend="${user.role == 'EMPLOYEE'} ? ' employee-page' : ''"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+    <svg width="64" height="64" viewBox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+            <animateTransform attributeName="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatCount="indefinite"/>
+        </path>
+    </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+    <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+    <div class="main-content flex flex-col min-h-screen">
+        <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+        <div class="animate__animated p-6" :class="[$store.app.animation]">
+            <div class="max-w-5xl mx-auto">
+
+                <!-- ══ ALERT BANNERS ══ -->
+<!--                <div th:if="${param.success != null}" class="alert-banner alert-success mb-4 fade-up">-->
+<!--                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">-->
+<!--                        <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>-->
+<!--                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>-->
+<!--                    </svg>-->
+<!--                    <span th:text="${param.success == 'password'} ? 'Password successfully changed!' : 'Profile updated successfully!'">-->
+<!--            Profile updated!-->
+<!--          </span>-->
+<!--                </div>-->
+<!--                <div th:if="${param.error != null}" class="alert-banner alert-error mb-4 fade-up">-->
+<!--                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">-->
+<!--                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>-->
+<!--                        <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>-->
+<!--                    </svg>-->
+<!--                    <span th:text="${param.error}">Error!</span>-->
+<!--                </div>-->
+
+                <!-- ══ COVER + AVATAR ══ -->
+                <div class="fade-up d-1" style="position:relative;">
+                    <!-- Cover -->
+                    <div class="profile-cover" th:classappend="${user.role == 'EMPLOYEE'} ? ' employee' : ''">
+                        <div class="cover-circle-1"></div>
+                        <div class="cover-circle-2"></div>
+
+                        <!-- Role badge top-right -->
+                        <div class="absolute top-5 right-6 z-10">
+              <span th:classappend="${user.role == 'ADMIN'} ? 'badge-admin' : 'badge-employee'"
+                    class="role-badge" style="background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.4);">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/>
+                  <path opacity="0.5" d="M20 17.5C20 19.985 20 22 12 22C4 22 4 19.985 4 17.5C4 15.015 7.582 13 12 13C16.418 13 20 15.015 20 17.5Z" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+                <span th:text="${user.role}">ROLE</span>
+              </span>
+                        </div>
+
+                        <!-- Name on cover bottom -->
+                        <div class="absolute bottom-5 right-6 text-right z-10">
+                            <p class="text-white font-bold text-lg leading-tight" th:text="${user.name}">Name</p>
+                            <p class="text-white/70 text-xs" th:text="'@' + ${user.username}">@username</p>
+                        </div>
+                    </div>
+
+                    <!-- Profile card -->
+                    <div class="profile-card dark:border-[#1b2e4b] dark:bg-[#111827]">
+
+                        <!-- Avatar (positioned over cover) -->
+                        <form th:action="@{/my-profile/update}" method="post" enctype="multipart/form-data" id="avatarForm">
+                            <input type="hidden" name="id" th:value="${user.id}">
+                            <div class="avatar-wrap" th:classappend="${user.role == 'EMPLOYEE'} ? ' employee' : ''">
+                                <img th:src="${user.imageUrl ?: '/images/default.png'}"
+                                     alt="avatar" class="avatar-img" id="avatarPreview">
+<!--                                <label class="avatar-upload-btn" title="Change photo">-->
+<!--                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">-->
+<!--                                        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>-->
+<!--                                    </svg>-->
+<!--                                    <input type="file" name="image" accept="image/*" class="hidden" onchange="previewAvatar(this)">-->
+<!--                                </label>-->
+                            </div>
+                        </form>
+
+                        <!-- Name + username -->
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div style="margin-left:130px;">
+                                <h4 class="font-bold text-xl dark:text-white" th:text="${user.name}">Name</h4>
+                                <p class="text-white-dark text-sm" th:text="'@' + ${user.username}">@username</p>
+                                <span th:classappend="${user.role == 'ADMIN'} ? 'badge-admin' : 'badge-employee'"
+                                      class="role-badge mt-2 inline-flex" th:text="${user.role}">ROLE</span>
+                            </div>
+                            <!-- Tabs -->
+                            <div class="flex gap-2 flex-wrap">
+                                <button class="tab-btn active" onclick="showTab('editTab', this)">✏️ Edit Profile</button>
+                                <button class="tab-btn" onclick="showTab('passwordTab', this)">🔒 Password</button>
+                                <button class="tab-btn" onclick="showTab('infoTab', this)">👤 Info</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ INFO GRID ══ -->
+                <div class="tab-content show fade-up d-2" id="infoTab">
+                    <div class="section-panel mt-5">
+                        <div class="section-header">
+                            <div class="s-icon" th:style="${user.role == 'ADMIN'} ? 'background:#4361ee20;color:#4361ee;' : 'background:#00ab5520;color:#00ab55;'">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/>
+                                    <path opacity="0.5" d="M20 17.5C20 19.985 20 22 12 22C4 22 4 19.985 4 17.5C4 15.015 7.582 13 12 13C16.418 13 20 15.015 20 17.5Z" stroke="currentColor" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <h6 class="font-bold text-base dark:text-white-light">Personal Information</h6>
+                        </div>
+                        <div class="section-body">
+                            <div class="info-grid">
+
+                                <!-- Name -->
+                                <div class="info-item">
+                                    <div class="info-icon" style="background:#4361ee15;color:#4361ee;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M20 17.5C20 19.985 20 22 12 22C4 22 4 19.985 4 17.5C4 15.015 7.582 13 12 13C16.418 13 20 15.015 20 17.5Z" stroke="currentColor" stroke-width="1.5"/></svg>
+                                    </div>
+                                    <p class="info-label">Full Name</p>
+                                    <p class="info-value" th:text="${user.name ?: '—'}">Name</p>
+                                </div>
+
+                                <!-- Username -->
+                                <div class="info-item">
+                                    <div class="info-icon" style="background:#805dca15;color:#805dca;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+                                    </div>
+                                    <p class="info-label">Username</p>
+                                    <p class="info-value" th:text="'@' + ${user.username}">@user</p>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="info-item">
+                                    <div class="info-icon" style="background:#0dcaf015;color:#0dcaf0;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path opacity="0.5" d="M2 12C2 8.229 2 6.343 3.172 5.172C4.343 4 6.229 4 10 4H14C17.771 4 19.657 4 20.828 5.172C22 6.343 22 8.229 22 12C22 15.771 22 17.657 20.828 18.828C19.657 20 17.771 20 14 20H10C6.229 20 4.343 20 3.172 18.828C2 17.657 2 15.771 2 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M6 8L8.159 9.799C9.996 11.33 10.914 12.095 12 12.095C13.086 12.095 14.004 11.33 15.841 9.799L18 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    </div>
+                                    <p class="info-label">Email</p>
+                                    <p class="info-value" th:text="${user.email ?: '—'}">email@email.com</p>
+                                </div>
+
+                                <!-- Role -->
+                                <div class="info-item">
+                                    <div class="info-icon" th:style="${user.role == 'ADMIN'} ? 'background:#4361ee15;color:#4361ee;' : 'background:#00ab5515;color:#00ab55;'">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7l9 5 9-5-9-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path opacity="0.5" d="M3 12l9 5 9-5M3 17l9 5 9-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    </div>
+                                    <p class="info-label">Role</p>
+                                    <p class="info-value" th:text="${user.role}">ADMIN</p>
+                                </div>
+
+                                <!-- DOB -->
+                                <div class="info-item">
+                                    <div class="info-icon" style="background:#e2a03f15;color:#e2a03f;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M8 2v4M16 2v4M3 10h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    </div>
+                                    <p class="info-label">Date of Birth</p>
+                                    <p class="info-value"
+                                        th:text="${user.dob != null ? #dates.format(user.dob, 'dd MMM yyyy') : 'Not Set'}">01 Jan 1990</p>
+                                </div>
+
+                                <!-- Gender -->
+                                <div class="info-item">
+                                    <div class="info-icon" style="background:#e7515a15;color:#e7515a;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M12 15v6M9 18h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    </div>
+                                    <p class="info-label">Gender</p>
+                                    <p class="info-value" th:text="${user.gender ?: '—'}">Male</p>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ EDIT PROFILE FORM ══ -->
+                <div class="tab-content fade-up d-2" id="editTab">
+                    <div class="section-panel mt-5">
+                        <div class="section-header">
+                            <div class="s-icon" th:style="${user.role == 'ADMIN'} ? 'background:#4361ee20;color:#4361ee;' : 'background:#00ab5520;color:#00ab55;'">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <h6 class="font-bold text-base dark:text-white-light">Edit Profile</h6>
+                        </div>
+                        <div class="section-body">
+                            <form th:action="@{/my-profile/update}" method="post" enctype="multipart/form-data">
+                                <input type="hidden" name="id" th:value="${user.id}">
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+                                    <!-- Full Name -->
+                                    <div>
+                                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                                        <input type="text" name="name" th:value="${user.name}"
+                                               class="form-field" required placeholder="Apna pura naam likhein">
+                                    </div>
+
+                                    <!-- Username (readonly) -->
+                                    <div>
+                                        <label class="form-label">Username</label>
+                                        <input type="text" th:value="${user.username}"
+                                               class="form-field" disabled
+                                               title="Username change nahi ho sakta">
+                                        <p class="text-xs text-white-dark mt-1">🔒 Username change nahi ho sakta</p>
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div>
+                                        <label class="form-label">Email <span class="text-danger">*</span></label>
+                                        <input type="email" name="email" th:value="${user.email}"
+                                               class="form-field" required placeholder="Email address">
+                                    </div>
+
+                                    <!-- Date of Birth -->
+                                    <div>
+                                        <label class="form-label">Date of Birth</label>
+                                        <input type="date"
+                                               name="dob"
+                                               th:value="${#dates.format(user.dob, 'yyyy-MM-dd')}"
+                                               class="form-field">
+                                    </div>
+
+                                    <!-- Gender -->
+                                    <div>
+                                        <label class="form-label">Gender</label>
+                                        <select name="gender" class="form-field">
+                                            <option value="">Select gender</option>
+                                            <option value="Male"   th:selected="${user.gender == 'Male'}">Male</option>
+                                            <option value="Female" th:selected="${user.gender == 'Female'}">Female</option>
+                                            <option value="Other"  th:selected="${user.gender == 'Other'}">Other</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Profile Photo -->
+                                    <div>
+                                        <label class="form-label">Profile Photo</label>
+                                        <input type="file" name="image" accept="image/*"
+                                               class="form-field" style="padding:7px 14px;"
+                                               onchange="previewAvatar(this)">
+                                        <p class="text-xs text-white-dark mt-1">JPG, PNG — max 2MB</p>
+                                    </div>
+
+                                </div>
+
+                                <div class="flex gap-3 mt-6">
+                                    <button type="submit" class="btn btn-primary gap-2">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                                            <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                                        </svg>
+                                        Save Changes
+                                    </button>
+                                    <button type="reset" class="btn btn-outline-secondary">Reset</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ CHANGE PASSWORD ══ -->
+                <div class="tab-content fade-up d-2" id="passwordTab">
+                    <div class="section-panel mt-5">
+                        <div class="section-header">
+                            <div class="s-icon" style="background:#e7515a20;color:#e7515a;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <path d="M2 16C2 13.172 2 11.757 2.879 10.879C3.757 10 5.172 10 8 10H16C18.828 10 20.243 10 21.121 10.879C22 11.757 22 13.172 22 16C22 18.828 22 20.243 21.121 21.121C20.243 22 18.828 22 16 22H8C5.172 22 3.757 22 2.879 21.121C2 20.243 2 18.828 2 16Z" stroke="currentColor" stroke-width="1.5"/>
+                                    <path opacity="0.5" d="M6 10V8C6 4.686 8.686 2 12 2C15.314 2 18 4.686 18 8V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h6 class="font-bold text-base dark:text-white-light">Change Password</h6>
+                        </div>
+                        <div class="section-body">
+                            <form th:action="@{/my-profile/change-password}" method="post">
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+
+                                    <!-- Old password -->
+                                    <div class="sm:col-span-2">
+                                        <label class="form-label">Current Password <span class="text-danger">*</span></label>
+                                        <div style="position:relative;">
+                                            <input type="password" name="oldPassword" id="oldPass"
+                                                   class="form-field" placeholder="Purana password likhein" required>
+                                            <button type="button" onclick="togglePass('oldPass')"
+                                                    style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#888;">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3.27 15.3C2.42 14.19 2 13.64 2 12C2 10.36 2.42 9.81 3.27 8.7C4.97 6.5 7.82 4 12 4C16.18 4 19.03 6.5 20.73 8.7C21.58 9.81 22 10.36 22 12C22 13.64 21.58 14.19 20.73 15.3C19.03 17.5 16.18 20 12 20C7.82 20 4.97 17.5 3.27 15.3Z" stroke="currentColor" stroke-width="1.5"/><path d="M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12Z" stroke="currentColor" stroke-width="1.5"/></svg>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- New password -->
+                                    <div>
+                                        <label class="form-label">New Password <span class="text-danger">*</span></label>
+                                        <div style="position:relative;">
+                                            <input type="password" name="newPassword" id="newPass"
+                                                   class="form-field" placeholder="Naya password" required
+                                                   oninput="checkStrength(this.value)">
+                                            <button type="button" onclick="togglePass('newPass')"
+                                                    style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#888;">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3.27 15.3C2.42 14.19 2 13.64 2 12C2 10.36 2.42 9.81 3.27 8.7C4.97 6.5 7.82 4 12 4C16.18 4 19.03 6.5 20.73 8.7C21.58 9.81 22 10.36 22 12C22 13.64 21.58 14.19 20.73 15.3C19.03 17.5 16.18 20 12 20C7.82 20 4.97 17.5 3.27 15.3Z" stroke="currentColor" stroke-width="1.5"/><path d="M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12Z" stroke="currentColor" stroke-width="1.5"/></svg>
+                                            </button>
+                                        </div>
+                                        <!-- Strength bar -->
+                                        <div class="strength-bar mt-2">
+                                            <div class="strength-fill" id="strengthFill"></div>
+                                        </div>
+                                        <p class="text-xs mt-1" id="strengthText" style="color:#888;">Password likhna shuru karo</p>
+                                    </div>
+
+                                    <!-- Confirm password -->
+                                    <div>
+                                        <label class="form-label">Confirm New Password <span class="text-danger">*</span></label>
+                                        <div style="position:relative;">
+                                            <input type="password" name="confirmPassword" id="confirmPass"
+                                                   class="form-field" placeholder="Dobara likhein" required
+                                                   oninput="checkMatch()">
+                                            <button type="button" onclick="togglePass('confirmPass')"
+                                                    style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#888;">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3.27 15.3C2.42 14.19 2 13.64 2 12C2 10.36 2.42 9.81 3.27 8.7C4.97 6.5 7.82 4 12 4C16.18 4 19.03 6.5 20.73 8.7C21.58 9.81 22 10.36 22 12C22 13.64 21.58 14.19 20.73 15.3C19.03 17.5 16.18 20 12 20C7.82 20 4.97 17.5 3.27 15.3Z" stroke="currentColor" stroke-width="1.5"/><path d="M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12Z" stroke="currentColor" stroke-width="1.5"/></svg>
+                                            </button>
+                                        </div>
+                                        <p class="text-xs mt-1" id="matchText" style="color:#888;"></p>
+                                    </div>
+
+                                </div>
+
+                                <!-- Tips -->
+                                <div class="p-4 rounded-14" style="background:#4361ee08;border:1px solid #4361ee20;border-radius:12px;margin-bottom:20px;">
+                                    <p class="text-xs font-bold text-primary mb-2">Password Tips:</p>
+                                    <ul class="text-xs text-white-dark space-y-1">
+                                        <li>✓ Kam se kam 8 characters</li>
+                                        <li>✓ Ek uppercase letter (A-Z)</li>
+                                        <li>✓ Ek number (0-9)</li>
+                                        <li>✓ Ek special character (!@#$)</li>
+                                    </ul>
+                                </div>
+
+                                <button type="submit" class="btn btn-danger gap-2">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                                        <path d="M2 16C2 13.172 2 11.757 2.879 10.879C3.757 10 5.172 10 8 10H16C18.828 10 20.243 10 21.121 10.879C22 11.757 22 13.172 22 16C22 18.828 22 20.243 21.121 21.121C20.243 22 18.828 22 16 22H8C5.172 22 3.757 22 2.879 21.121C2 20.243 2 18.828 2 16Z" stroke="currentColor" stroke-width="1.5"/>
+                                        <path opacity="0.5" d="M6 10V8C6 4.686 8.686 2 12 2C15.314 2 18 4.686 18 8V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                                    Change Password
+                                </button>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark">
+            © <span id="footer-year">2026</span>. Mohd Sakib. All rights reserved.
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    // ── Tabs ──
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('show'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('show');
+      btn.classList.add('active');
+    }
+
+    // On load — check URL param to auto-open right tab
+    window.addEventListener('load', () => {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('success') === 'password' || p.get('tab') === 'password') {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          if (b.textContent.includes('Password')) {
+            b.click();
+          }
+        });
+      } else {
+        // Default: info tab
+        document.querySelectorAll('.tab-btn')[2].click(); // Info tab
+      }
+    });
+
+    // ── Avatar preview ──
+    function previewAvatar(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const prev = document.getElementById('avatarPreview');
+          if (prev) prev.src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    // ── Toggle password visibility ──
+    function togglePass(id) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    // ── Password strength ──
+    function checkStrength(val) {
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const fill = document.getElementById('strengthFill');
+      const text = document.getElementById('strengthText');
+      const map = {
+        0: { w:'0%',   color:'#e0e6ed', label:'' },
+        1: { w:'25%',  color:'#e7515a', label:'Weak ❌' },
+        2: { w:'50%',  color:'#e2a03f', label:'Fair ⚠️' },
+        3: { w:'75%',  color:'#0dcaf0', label:'Good ✅' },
+        4: { w:'100%', color:'#00ab55', label:'Strong 💪' }
+      };
+      fill.style.width    = map[score].w;
+      fill.style.background = map[score].color;
+      text.textContent    = map[score].label;
+      text.style.color    = map[score].color;
+    }
+
+    // ── Password match ──
+    function checkMatch() {
+      const np = document.getElementById('newPass').value;
+      const cp = document.getElementById('confirmPass').value;
+      const mt = document.getElementById('matchText');
+      if (!cp) { mt.textContent = ''; return; }
+      if (np === cp) {
+        mt.textContent = '✅ Passwords match!';
+        mt.style.color = '#00ab55';
+      } else {
+        mt.textContent = '❌ Passwords do not match';
+        mt.style.color = '#e7515a';
+      }
+    }
+
+    // ── Toast on page load ──
+    window.addEventListener('load', () => {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('success') === 'updated') {
+        window.Swal?.fire({ toast:true, position:'top-end', icon:'success', title:'Profile updated!', showConfirmButton:false, timer:3000, timerProgressBar:true, padding:'1em' });
+      }
+      if (p.get('success') === 'password') {
+        window.Swal?.fire({ toast:true, position:'top-end', icon:'success', title:'Password changed!', showConfirmButton:false, timer:3000, timerProgressBar:true, padding:'1em' });
+      }
+      if (p.get('error')) {
+        window.Swal?.fire({ toast:true, position:'top-end', icon:'error', title: decodeURIComponent(p.get('error')), showConfirmButton:false, timer:4000, timerProgressBar:true, padding:'1em' });
+      }
+    });
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

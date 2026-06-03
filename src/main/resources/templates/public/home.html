@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSync CRM — Smart Business Management</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:   #4361ee;
+      --primary-d: #3a0ca3;
+      --green:     #00ab55;
+      --dark:      #0d1117;
+      --dark2:     #161b22;
+      --text:      #24292f;
+      --muted:     #57606a;
+      --border:    #e0e6ed;
+      --white:     #ffffff;
+      --radius:    16px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Nunito', sans-serif; color: var(--text); background: #fff; overflow-x: hidden; }
+    h1,h2,h3,h4,h5 { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* ── Navbar ── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 0 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      transition: box-shadow .3s;
+    }
+    .nav.scrolled { box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 8px;
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-d));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; font-size: 16px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .nav-logo-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800; font-size: 18px; color: var(--text);
+    }
+    .nav-logo-text span { color: var(--primary); }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-weight: 600; font-size: 14px;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-links a.active { color: var(--primary); }
+
+    .nav-cta {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .btn-outline {
+      padding: 8px 20px; border-radius: 10px;
+      border: 1.5px solid var(--primary); color: var(--primary);
+      font-weight: 700; font-size: 14px; text-decoration: none;
+      transition: all .2s;
+    }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    .btn-fill {
+      padding: 8px 20px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      font-weight: 700; font-size: 14px; text-decoration: none;
+      transition: all .2s;
+    }
+    .btn-fill:hover { background: var(--primary-d); }
+
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; border: none; background: none; padding: 4px; }
+    .hamburger span { width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all .3s; display: block; }
+
+    /* ── HERO ── */
+    .hero {
+      padding-top: 120px;
+      padding-bottom: 80px;
+      padding-left: 5%; padding-right: 5%;
+      text-align: center;
+      background: linear-gradient(180deg, #f0f4ff 0%, #fff 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(67,97,238,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(67,97,238,.1); color: var(--primary);
+      border: 1px solid rgba(67,97,238,.2);
+      padding: 6px 16px; border-radius: 20px;
+      font-size: 13px; font-weight: 700; margin-bottom: 28px;
+      animation: fadeDown .6s ease both;
+    }
+    .hero-badge::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--primary); animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 68px);
+      font-weight: 900; line-height: 1.1;
+      color: var(--text); margin-bottom: 24px;
+      animation: fadeDown .6s .1s ease both;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--primary), var(--primary-d));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px); color: var(--muted);
+      max-width: 600px; margin: 0 auto 40px; line-height: 1.7;
+      animation: fadeDown .6s .2s ease both;
+    }
+    .hero-btns {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; flex-wrap: wrap;
+      animation: fadeDown .6s .3s ease both;
+      margin-bottom: 60px;
+    }
+    .btn-hero-primary {
+      padding: 14px 32px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-d));
+      color: #fff; font-weight: 800; font-size: 16px; text-decoration: none;
+      box-shadow: 0 8px 24px rgba(67,97,238,.35);
+      transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(67,97,238,.45); }
+    .btn-hero-secondary {
+      padding: 14px 32px; border-radius: 12px;
+      border: 2px solid var(--border); color: var(--text);
+      font-weight: 700; font-size: 16px; text-decoration: none;
+      transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-hero-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Dashboard mockup */
+    .hero-img {
+      max-width: 860px; margin: 0 auto;
+      border-radius: 20px;
+      box-shadow: 0 40px 80px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.06);
+      overflow: hidden;
+      animation: fadeUp .8s .4s ease both;
+    }
+    .mockup-bar {
+      background: #1a2332; padding: 12px 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .mockup-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .mockup-inner {
+      background: #f0f4ff; padding: 24px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+    }
+    .mockup-card {
+      background: #fff; border-radius: 12px; padding: 16px;
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .mockup-num { font-size: 24px; font-weight: 900; color: var(--primary); margin-bottom: 4px; font-family: 'Plus Jakarta Sans',sans-serif; }
+    .mockup-lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+    .mockup-bar2 { height: 6px; background: var(--border); border-radius: 4px; margin-top: 10px; overflow: hidden; }
+    .mockup-fill { height: 100%; border-radius: 4px; }
+
+    /* ── Animations ── */
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(24px)}  to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Section ── */
+    .section { padding: 90px 5%; }
+    .section-label {
+      font-size: 12px; font-weight: 800; color: var(--primary);
+      text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 42px); font-weight: 900;
+      color: var(--text); margin-bottom: 16px; line-height: 1.2;
+    }
+    .section-sub { font-size: 17px; color: var(--muted); max-width: 540px; line-height: 1.7; }
+
+    /* ── Features ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px; margin-top: 56px;
+    }
+    .feat-card {
+      border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 28px; transition: all .25s; cursor: default;
+    }
+    .feat-card:hover { border-color: var(--primary); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(67,97,238,.08); }
+    .feat-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px; font-size: 22px;
+    }
+    .feat-title { font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .feat-desc  { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* ── How it works ── */
+    .how-section { background: #f8f9ff; }
+    .steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 40px; margin-top: 56px; position: relative;
+    }
+    .step { text-align: center; }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-d));
+      color: #fff; font-size: 22px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      box-shadow: 0 8px 24px rgba(67,97,238,.3);
+    }
+    .step-title { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .step-desc  { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* ── Stats ── */
+    .stats-section {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--dark2) 100%);
+      color: #fff;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 48px; text-align: center; margin-top: 56px;
+    }
+    .stat-num {
+      font-size: clamp(36px, 5vw, 56px); font-weight: 900;
+      color: #fff; line-height: 1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .stat-num span { color: var(--primary); }
+    .stat-lbl { font-size: 14px; color: rgba(255,255,255,.5); margin-top: 8px; font-weight: 600; }
+
+    /* ── CTA Banner ── */
+    .cta-section {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-d) 100%);
+      color: #fff; text-align: center; padding: 80px 5%;
+      position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .cta-section h2 { font-size: clamp(28px, 4vw, 42px); font-weight: 900; margin-bottom: 16px; position: relative; }
+    .cta-section p  { font-size: 18px; color: rgba(255,255,255,.8); margin-bottom: 36px; position: relative; }
+    .btn-white {
+      padding: 14px 36px; border-radius: 12px;
+      background: #fff; color: var(--primary);
+      font-weight: 800; font-size: 16px; text-decoration: none;
+      transition: all .2s; display: inline-block; position: relative;
+    }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,.2); }
+
+    /* ── Footer ── */
+    .footer {
+      background: var(--dark); color: rgba(255,255,255,.6);
+      padding: 60px 5% 32px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 48px;
+    }
+    .footer-brand p { font-size: 14px; line-height: 1.7; margin-top: 14px; max-width: 280px; }
+    .footer-col h4 {
+      font-size: 13px; font-weight: 800; color: #fff;
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 10px; }
+    .footer-col a { color: rgba(255,255,255,.5); text-decoration: none; font-size: 14px; transition: color .2s; }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 24px; text-align: center; font-size: 13px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .nav-mobile {
+        position: fixed; top: 68px; left: 0; right: 0;
+        background: #fff; padding: 20px 5%;
+        border-bottom: 1px solid var(--border);
+        display: flex; flex-direction: column; gap: 16px;
+        transform: translateY(-120%);
+        transition: transform .3s ease;
+      }
+      .nav-mobile.open { transform: translateY(0); }
+      .nav-mobile a { color: var(--muted); font-weight: 600; font-size: 15px; text-decoration: none; }
+      .mockup-inner { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="nav" id="navbar">
+    <a href="/" class="nav-logo">
+      <div class="nav-logo-icon">W</div>
+      <span class="nav-logo-text">Work<span>Sync</span></span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="/" class="active">Home</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/services">Services</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul>
+
+    <div class="nav-cta">
+      <a href="/login" class="btn-outline">Login</a>
+      <a href="/contact" class="btn-fill">Get Started</a>
+    </div>
+
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="nav-mobile" id="mobileMenu">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/services">Services</a>
+    <a href="/contact">Contact</a>
+    <a href="/login" class="btn-fill" style="text-align:center;padding:10px;">Login</a>
+  </div>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-badge">
+      ✨ Smart CRM for Growing Businesses
+    </div>
+
+    <h1>
+      Manage Your Business<br>
+      <span>Smarter, Faster, Better</span>
+    </h1>
+
+    <p class="hero-sub">
+<!--      Leads, clients, employees, attendance, payroll — sab kuch ek jagah.-->
+<!--      WorkSync CRM se apna business automate karo.-->
+      Simplify your workflow. Boost your productivity.
+      WorkSync CRM brings leads, HR, attendance, and payroll together into one seamless system.
+    </p>
+
+    <div class="hero-btns">
+      <a href="/contact" class="btn-hero-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Start Free Trial
+      </a>
+      <a href="/services" class="btn-hero-secondary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+          <path d="M10 8l6 4-6 4V8z" fill="currentColor"/>
+        </svg>
+        See How It Works
+      </a>
+    </div>
+
+    <!-- Dashboard Mockup -->
+    <div class="hero-img">
+      <div class="mockup-bar">
+        <div class="mockup-dot" style="background:#ff5f57;"></div>
+        <div class="mockup-dot" style="background:#febc2e;"></div>
+        <div class="mockup-dot" style="background:#28c840;"></div>
+        <span style="color:rgba(255,255,255,.3);font-size:12px;margin-left:8px;">worksync.app/dashboard</span>
+      </div>
+      <div class="mockup-inner">
+        <div class="mockup-card">
+          <div class="mockup-num">248</div>
+          <div class="mockup-lbl">Total Leads</div>
+          <div class="mockup-bar2"><div class="mockup-fill" style="width:72%;background:#4361ee;"></div></div>
+        </div>
+        <div class="mockup-card">
+          <div class="mockup-num">₹4.2L</div>
+          <div class="mockup-lbl">Monthly Payroll</div>
+          <div class="mockup-bar2"><div class="mockup-fill" style="width:85%;background:#00ab55;"></div></div>
+        </div>
+        <div class="mockup-card">
+          <div class="mockup-num">96%</div>
+          <div class="mockup-lbl">Attendance Rate</div>
+          <div class="mockup-bar2"><div class="mockup-fill" style="width:96%;background:#7209b7;"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES ── -->
+  <section class="section">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div class="reveal">
+        <p class="section-label">Features</p>
+        <h2 class="section-title">Everything Your Business Needs — In One Platform</h2>
+        <p class="section-sub">
+          A complete business management solution to handle leads, clients, employees, attendance, and payroll with ease.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feat-card reveal">
+          <div class="feat-icon" style="background:#4361ee15;color:#4361ee;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="feat-title">Lead Management</div>
+          <div class="feat-desc">
+            Track leads, manage follow-ups, and convert prospects into clients efficiently.
+          </div>
+        </div>
+
+        <div class="feat-card reveal">
+          <div class="feat-icon" style="background:#00ab5515;color:#00ab55;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path opacity="0.5" d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="feat-title">Assignment Tracking</div>
+          <div class="feat-desc">
+            Assign tasks, monitor progress, and manage deadlines in real-time with ease.
+          </div>
+        </div>
+
+        <div class="feat-card reveal">
+          <div class="feat-icon" style="background:#e2a03f15;color:#e2a03f;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M8 2v4M16 2v4M3 10h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="feat-title">Attendance System</div>
+          <div class="feat-desc">
+            Track daily check-ins, monitor late arrivals, and generate attendance reports automatically.
+          </div>
+        </div>
+
+        <div class="feat-card reveal">
+          <div class="feat-icon" style="background:#7209b715;color:#7209b7;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="feat-title">Payroll Management</div>
+          <div class="feat-desc">
+            Automate salary calculations with PF, ESI, TDS, leave deductions, and accurate payroll processing.
+          </div>
+        </div>
+
+        <div class="feat-card reveal">
+          <div class="feat-icon" style="background:#e7515a15;color:#e7515a;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M8 2v4M16 2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="feat-title">Leave Management</div>
+          <div class="feat-desc">
+            Enable employees to apply for leave, while admins can approve or reject requests with instant notifications.
+          </div>
+        </div>
+
+        <div class="feat-card reveal">
+          <div class="feat-icon" style="background:#0dcaf015;color:#0dcaf0;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M19 9.7V9C19 5.134 15.866 2 12 2C8.134 2 5 5.134 5 9v.704C5 10.549 4.75 11.375 4.281 12.078L3.133 13.801C2.083 15.375 2.884 17.514 4.709 18.012C9.483 19.313 14.517 19.313 19.291 18.012C21.116 17.514 21.917 15.375 20.868 13.801L19.719 12.078C19.25 11.375 19 10.549 19 9.704Z" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 19C8.155 20.748 9.922 22 12 22C14.078 22 15.845 20.748 16.5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="feat-title">Smart Notifications</div>
+          <div class="feat-desc">
+            Receive real-time updates for assignments, leave requests, complaints, and important activities — so nothing gets missed.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section class="section how-section">
+    <div style="max-width:1100px;margin:0 auto;text-align:center;">
+      <div class="reveal">
+        <p class="section-label">How It Works</p>
+        <h2 class="section-title">Get Started in Just 3 Simple Steps</h2>
+        <p class="section-sub" style="margin:0 auto 0;">Setup easy, results immediate.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-num">1</div>
+          <div class="step-title">Create Your Account</div>
+          <div class="step-desc">
+            Set up your company account, add employees, and assign roles — all within minutes.
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">2</div>
+          <div class="step-title">Configure Your Workspace</div>
+          <div class="step-desc">
+            Set up payroll structures, configure attendance policies, and add your first leads with ease.
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">3</div>
+          <div class="step-title">Manage & Grow</div>
+          <div class="step-desc">
+            Monitor all operations from a single dashboard, analyze reports, make smarter decisions, and grow your business.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS ── -->
+  <section class="section stats-section">
+    <div style="max-width:1100px;margin:0 auto;text-align:center;">
+      <div class="reveal">
+        <p class="section-label" style="color:rgba(255,255,255,.4);">By The Numbers</p>
+        <h2 class="section-title" style="color:#fff;">Businesses trust WorkSync</h2>
+      </div>
+      <div class="stats-grid">
+        <div class="reveal">
+          <div class="stat-num">500<span>+</span></div>
+          <div class="stat-lbl">Businesses Managed</div>
+        </div>
+        <div class="reveal">
+          <div class="stat-num">10K<span>+</span></div>
+          <div class="stat-lbl">Employees Tracked</div>
+        </div>
+        <div class="reveal">
+          <div class="stat-num">99<span>%</span></div>
+          <div class="stat-lbl">Uptime Guaranteed</div>
+        </div>
+        <div class="reveal">
+          <div class="stat-num">24<span>/7</span></div>
+          <div class="stat-lbl">Support Available</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="cta-section">
+    <div class="reveal" style="position:relative;">
+      <h2>Ready to Transform Your Business?</h2>
+      <p>Get started today with a free trial — no credit card required.</p>
+      <a href="/contact" class="btn-white">Get Started Free →</a>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="nav-logo" style="text-decoration:none;">
+            <div class="nav-logo-icon">W</div>
+            <span class="nav-logo-text" style="color:#fff;">Work<span>Sync</span></span>
+          </a>
+          <p>Smart CRM solution for growing businesses. Leads to payroll — manage everything in one place.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="/services">Features</a></li>
+            <li><a href="/services">Pricing</a></li>
+            <li><a href="/services">Integrations</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="/contact">Help Center</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 WorkSync CRM · Made with ❤️ by Mohd Sakib · All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Mobile menu
+    function toggleMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+
+    // Reveal on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

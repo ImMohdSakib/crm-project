@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Client Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar ? 'toggle-sidebar' : '', $store.app.theme === 'dark' || $store.app.isDarkMode ? 'dark' : '', $store.app.menu, $store.app.layout, $store.app.rtlClass]">
+
+<!-- sidebar overlay -->
+<div x-cloak="" class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden' : !$store.app.sidebar}"
+     @click="$store.app.toggleSidebar()"></div>
+
+<!-- screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+    <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+<!-- scroll to top -->
+<div class="fixed bottom-6 z-50 ltr:right-6 rtl:left-6" x-data="scrollToTop">
+  <template x-if="showTopButton">
+    <button type="button" class="btn btn-outline-primary animate-pulse rounded-full bg-[#fafafa] p-2 dark:bg-[#060818] dark:hover:bg-primary" @click="goToTop">
+      <svg width="24" height="24" class="h-4 w-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path opacity="0.5" fill-rule="evenodd" clip-rule="evenodd" d="M12 20.75C12.4142 20.75 12.75 20.4142 12.75 20L12.75 10.75L11.25 10.75L11.25 20C11.25 20.4142 11.5858 20.75 12 20.75Z" fill="currentColor"/>
+        <path d="M6.00002 10.75C5.69667 10.75 5.4232 10.5673 5.30711 10.287C5.19103 10.0068 5.25519 9.68417 5.46969 9.46967L11.4697 3.46967C11.6103 3.32902 11.8011 3.25 12 3.25C12.1989 3.25 12.3897 3.32902 12.5304 3.46967L18.5304 9.46967C18.7449 9.68417 18.809 10.0068 18.6929 10.287C18.5768 10.5673 18.3034 10.75 18 10.75L6.00002 10.75Z" fill="currentColor"/>
+      </svg>
+    </button>
+  </template>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+  <div class="main-content flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+
+      <!-- Breadcrumb -->
+<!--      <ul class="flex space-x-2 rtl:space-x-reverse mb-6">-->
+<!--        <li><a th:href="@{/admin/dashboard}" class="text-primary hover:underline">Dashboard</a></li>-->
+<!--        <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2"><a th:href="@{/client/list}" class="text-primary hover:underline">Leads</a></li>-->
+<!--        <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2"><span>View Lead</span></li>-->
+<!--      </ul>-->
+
+      <div class="w-full">
+
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between mb-6">
+          <h5 class="font-bold text-xl dark:text-white-light">Client Details</h5>
+          <a th:href="@{/client/list}" class="btn btn-outline-primary gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to List
+          </a>
+        </div>
+
+        <!-- Profile Hero Card -->
+        <div class="panel mb-5">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 p-2">
+
+            <!-- Avatar with initials -->
+            <div class="w-24 h-24 rounded-full shrink-0 shadow-lg flex items-center justify-center text-3xl font-bold"
+                 style="background: linear-gradient(135deg, #4361ee, #805dca); color: white !important;">
+              <span th:text="${clientDto.name != null ? clientDto.name.substring(0,1).toUpperCase() : 'L'}">L</span>
+            </div>
+
+            <!-- Basic Info -->
+            <div class="flex-1 text-center sm:text-left">
+              <h2 class="text-2xl font-bold dark:text-white-light mb-2" th:text="${clientDto.name}">Client Name</h2>
+
+              <div class="flex flex-wrap gap-2 justify-center sm:justify-start mb-3">
+                <!-- Priority Badge -->
+                <span th:if="${clientDto.priority != null}"
+                      th:classappend="${clientDto.priority == 'HIGH' ? 'bg-danger text-white' : (clientDto.priority == 'MEDIUM' ? 'bg-warning text-white' : 'bg-success text-white')}"
+                      class="badge"
+                      th:text="${clientDto.priority}">Priority</span>
+
+                <!-- Followup Status Badge -->
+<!--                <span th:if="${clientDto.followupStatus != null}"-->
+<!--                      class="badge badge-outline-info"-->
+<!--                      th:text="${clientDto.followupStatus}">Status</span>-->
+              </div>
+
+              <p class="text-white-dark text-sm">
+                Created by <span class="font-semibold text-primary" th:text="${clientDto.CreatedByName}">Admin</span>
+                <span th:if="${clientDto.createdAt != null}">
+                  &nbsp;on&nbsp;<span th:text="${#temporals.format(clientDto.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</span>
+                </span>
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2 shrink-0" th:if="${admin}">
+              <a th:href="@{/client/edit/{id}(id=${clientDto.id})}" class="btn btn-warning gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L4.17027 18.8019C4.09832 19.0949 4.36005 19.3566 4.65301 19.2847L10.8549 17.6161L19.3763 9.09489L20.3032 8.16801C21.2323 7.23894 21.2323 5.74467 20.3032 4.81559L19.6381 4.15055C18.709 3.22147 17.2147 3.22147 16.2856 4.15055L15.2869 3.15178Z" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+                Edit
+              </a>
+              <form th:action="@{/client/delete/{id}(id=${clientDto.id})}"
+                    method="post"
+                    onsubmit="return confirmDelete(event, this)">
+
+                <button type="submit" class="btn btn-danger gap-2">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">-->
+                                      <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                      <path d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                      <path opacity="0.5" d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                  Delete
+                </button>
+
+              </form>
+<!--              <a th:href="@{/client/delete/{id}(id=${clientDto.id})}"-->
+<!--                 th:attr="data-url=@{/client/delete/{id}(id=${clientDto.id})}"-->
+<!--                 onclick="confirmDelete(this); return false;"-->
+<!--                 class="btn btn-danger gap-2">-->
+<!--                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">-->
+<!--                  <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>-->
+<!--                  <path d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>-->
+<!--                  <path opacity="0.5" d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>-->
+<!--                </svg>-->
+<!--                Delete-->
+<!--              </a>-->
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Column Info Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+
+          <!-- Contact Information -->
+          <div class="panel lg:col-span-2">
+            <div class="flex items-center gap-2 mb-5">
+              <div class="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C11.96 11.48 12.04 11.48 12.1 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5"/>
+                  <path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h6 class="font-semibold text-base dark:text-white-light">Contact Information</h6>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+              <!-- Email -->
+              <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-success/20 flex items-center justify-center text-success shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path opacity="0.5" d="M2 12C2 8.229 2 6.343 3.172 5.172C4.343 4 6.229 4 10 4H14C17.771 4 19.657 4 20.828 5.172C22 6.343 22 8.229 22 12V14C22 17.771 22 19.657 20.828 20.828C19.657 22 17.771 22 14 22H10C6.229 22 4.343 22 3.172 20.828C2 19.657 2 17.771 2 14V12Z" fill="currentColor"/>
+                    <path d="M6 8L8.159 9.414C9.986 10.599 10.899 11.191 12 11.191C13.101 11.191 14.014 10.6 15.841 9.414L18 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="overflow-hidden">
+                  <p class="text-white-dark text-xs mb-0.5">Email</p>
+                  <p class="font-semibold dark:text-white-light truncate" th:text="${clientDto.email ?: 'N/A'}">email@example.com</p>
+                </div>
+              </div>
+
+              <!-- Phone -->
+              <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-primary shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M14.357 2.099C14.919 1.966 15.501 2.003 16.043 2.204L19.571 3.529C20.698 3.951 21.402 5.088 21.28 6.286C20.491 13.925 13.925 20.491 6.286 21.28C5.088 21.402 3.951 20.698 3.529 19.571L2.204 16.043C2.003 15.501 1.966 14.919 2.099 14.357C2.233 13.795 2.527 13.283 2.951 12.885L5.674 10.352C6.494 9.59 7.711 9.434 8.698 9.961L10.57 10.972C11.001 11.207 11.514 11.17 11.907 10.877L14.977 8.625C15.37 8.332 15.548 7.838 15.428 7.368L14.863 5.207C14.614 4.252 14.943 3.24 15.672 2.594L14.357 2.099Z" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Phone</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${clientDto.phone ?: 'N/A'}">+1234567890</p>
+                </div>
+              </div>
+
+              <!-- Company -->
+              <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-warning/20 flex items-center justify-center text-warning shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 21H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <path opacity="0.5" d="M5 21V7L13 3V21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M13 21V12L19 9V21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path opacity="0.5" d="M9 9V9.01M9 12V12.01M9 15V15.01M9 18V18.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Company</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${clientDto.company ?: 'N/A'}">Company Name</p>
+                </div>
+              </div>
+
+              <!-- Job Title -->
+              <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-secondary/20 flex items-center justify-center text-secondary shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path opacity="0.5" d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Job Title</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${clientDto.jobTitle ?: 'N/A'}">Job Title</p>
+                </div>
+              </div>
+
+              <!-- Industry -->
+              <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-danger/20 flex items-center justify-center text-danger shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2 22H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <path opacity="0.5" d="M6 22V13L12 10L18 13V22" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M10 22V17H14V22" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Industry</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${clientDto.industry ?: 'N/A'}">Industry</p>
+                </div>
+              </div>
+
+              <!-- Assigned Employee -->
+              <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-info/20 flex items-center justify-center text-info shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path opacity="0.5" d="M2 12C2 8.229 2 6.343 3.172 5.172C4.343 4 6.229 4 10 4H14C17.771 4 19.657 4 20.828 5.172C22 6.343 22 8.229 22 12V14C22 17.771 22 19.657 20.828 20.828C19.657 22 17.771 22 14 22H10C6.229 22 4.343 22 3.172 20.828C2 19.657 2 17.771 2 14V12Z" fill="currentColor"/>
+                    <path d="M12 8V12L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Assigned Employee</p>
+                  <p class="font-semibold dark:text-white-light" th:text="${clientDto.employeeName ?: 'Unassigned'}">Employee Name</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Follow-up Details -->
+          <div class="panel">
+            <div class="flex items-center gap-2 mb-5">
+              <div class="w-8 h-8 rounded-lg bg-warning/20 flex items-center justify-center text-warning">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M2 12C2 8.229 2 6.343 3.172 5.172C4.343 4 6.229 4 10 4H14C17.771 4 19.657 4 20.828 5.172C22 6.343 22 8.229 22 12V14C22 17.771 22 19.657 20.828 20.828C19.657 22 17.771 22 14 22H10C6.229 22 4.343 22 3.172 20.828C2 19.657 2 17.771 2 14V12Z" stroke="currentColor" stroke-width="1.5"/>
+                  <path opacity="0.5" d="M7 4V2.5M17 4V2.5M2 9H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h6 class="font-semibold text-base dark:text-white-light">Follow-up</h6>
+            </div>
+
+            <div class="space-y-4">
+
+              <!-- Priority -->
+              <div>
+                <p class="text-white-dark text-xs mb-1">Priority</p>
+                <span th:if="${clientDto.priority != null}"
+                      th:classappend="${clientDto.priority == 'HIGH' ? 'badge-outline-danger' : (clientDto.priority == 'MEDIUM' ? 'badge-outline-warning' : 'badge-outline-success')}"
+                      class="badge"
+                      th:text="${clientDto.priority}">MEDIUM</span>
+                <span th:unless="${clientDto.priority != null}" class="text-white-dark text-sm">N/A</span>
+              </div>
+
+              <!-- Followup Status -->
+<!--              <div>-->
+<!--                <p class="text-white-dark text-xs mb-1">Followup Status</p>-->
+<!--                <p class="font-semibold dark:text-white-light" th:text="${clientDto.followupStatus ?: 'N/A'}">Status</p>-->
+<!--              </div>-->
+
+              <!-- Lead Source -->
+              <div>
+                <p class="text-white-dark text-xs mb-1">Client Source</p>
+                <p class="font-semibold dark:text-white-light" th:text="${clientDto.source ?: 'N/A'}">Source</p>
+              </div>
+
+              <!-- Budget -->
+              <div>
+                <p class="text-white-dark text-xs mb-1">Budget</p>
+                <p class="font-semibold dark:text-white-light" th:text="${clientDto.budget ?: 'N/A'}">Budget</p>
+              </div>
+
+              <!-- Next Followup Date -->
+              <div>
+                <p class="text-white-dark text-xs mb-1">Next Follow-up</p>
+                <p class="font-semibold dark:text-white-light"
+                   th:text="${clientDto.nextFollowupDate != null ? #temporals.format(clientDto.nextFollowupDate, 'dd MMM yyyy') : 'Not Set'}">
+                </p>
+              </div>
+
+              <!-- Conversion Date -->
+              <div>
+                <p class="text-white-dark text-xs mb-1">Conversion Date</p>
+                <p class="font-semibold dark:text-white-light"
+                   th:text="${clientDto.conversionDate != null ? #dates.format(clientDto.conversionDate, 'dd MMM yyyy') : 'Not Converted'}">Date</p>
+              </div>
+
+              <!-- Timestamps -->
+              <div class="border-t border-[#e0e6ed] dark:border-[#1b2e4b] pt-4 space-y-2">
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Created At</p>
+                  <p class="text-sm dark:text-white-light"
+                     th:text="${clientDto.createdAt != null ? #temporals.format(clientDto.createdAt, 'dd MMM yyyy, hh:mm a') : 'N/A'}">Date</p>
+                </div>
+                <div>
+                  <p class="text-white-dark text-xs mb-0.5">Last Updated</p>
+                  <p class="text-sm dark:text-white-light"
+                     th:text="${clientDto.updatedAt != null ? #temporals.format(clientDto.updatedAt, 'dd MMM yyyy, hh:mm a') : 'N/A'}">Date</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Notes Section -->
+        <div class="panel mb-5" th:if="${clientDto.notes != null and !clientDto.notes.isEmpty()}">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-secondary/20 flex items-center justify-center text-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path opacity="0.5" d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h6 class="font-semibold text-base dark:text-white-light">Notes</h6>
+          </div>
+          <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-4">
+            <p class="text-sm dark:text-white-dark leading-6" th:text="${clientDto.notes}">Notes here...</p>
+          </div>
+        </div>
+
+        <!-- Empty Notes Placeholder -->
+        <div class="panel mb-5" th:unless="${clientDto.notes != null and !clientDto.notes.isEmpty()}">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-secondary/20 flex items-center justify-center text-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path opacity="0.5" d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h6 class="font-semibold text-base dark:text-white-light">Notes</h6>
+          </div>
+          <div class="bg-[#f1f2f3] dark:bg-dark rounded-xl p-6 text-center">
+            <p class="text-white-dark text-sm">No notes added for this client.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+      © <span id="footer-year">2024</span>. StarCode Kh All rights reserved.
+    </div>
+
+  </div>
+</div>
+
+  <!--<script>-->
+  <!--  document.getElementById('footer-year').textContent = new Date().getFullYear();-->
+
+  <!--  function confirmDelete(element) {-->
+  <!--    const url = element.getAttribute('data-url');-->
+  <!--    const swalWithBootstrapButtons = window.Swal.mixin({-->
+  <!--      confirmButtonClass: 'btn btn-secondary',-->
+  <!--      cancelButtonClass: 'btn btn-dark ltr:mr-3 rtl:ml-3',-->
+  <!--      buttonsStyling: false,-->
+  <!--    });-->
+  <!--    swalWithBootstrapButtons.fire({-->
+  <!--      title: 'Are you sure?',-->
+  <!--      text: "You won't be able to revert this!",-->
+  <!--      icon: 'warning',-->
+  <!--      showCancelButton: true,-->
+  <!--      confirmButtonText: 'Yes, delete it!',-->
+  <!--      cancelButtonText: 'No, cancel!',-->
+  <!--      reverseButtons: true,-->
+  <!--      padding: '2em',-->
+  <!--    }).then((result) => {-->
+  <!--      if (result.value) {-->
+  <!--        window.location.href = url;-->
+  <!--      } else if (result.dismiss === window.Swal.DismissReason.cancel) {-->
+  <!--        swalWithBootstrapButtons.fire('Cancelled', 'Client is safe!', 'error');-->
+  <!--      }-->
+  <!--    });-->
+  <!--  }-->
+  <!--</script>-->
+
+<script>
+  function confirmDelete(event, form) {
+      event.preventDefault(); // 🚫 direct submit rok diya
+
+      const swalWithBootstrapButtons = window.Swal.mixin({
+          confirmButtonClass: 'btn btn-secondary',
+          cancelButtonClass: 'btn btn-dark ltr:mr-3 rtl:ml-3',
+          buttonsStyling: false,
+      });
+
+      swalWithBootstrapButtons.fire({
+          title: 'Are you sure?',
+          text: "You won't be able to revert this!",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, delete it!',
+          cancelButtonText: 'No, cancel!',
+          reverseButtons: true,
+          padding: '2em',
+      }).then((result) => {
+
+          if (result.isConfirmed) {
+              form.submit(); // ✅ actual form submit yaha hoga
+          } else if (result.dismiss === window.Swal.DismissReason.cancel) {
+              swalWithBootstrapButtons.fire(
+                  'Cancelled',
+                  'Client is safe 🙂',
+                  'error'
+              );
+          }
+
+      });
+
+      return false;
+  }
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer="" src="/js/alpine-ui.min.js"></script>
+<script defer="" src="/js/alpine-focus.min.js"></script>
+<script defer="" src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+
+</body>
+</html>

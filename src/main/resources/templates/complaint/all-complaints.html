@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>All Complaints</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideL{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+    .fade-up{animation:fadeInUp .45s ease both}
+    .fade-up-1{animation-delay:.04s}.fade-up-2{animation-delay:.10s}.fade-up-3{animation-delay:.17s}
+
+    .complaint-card{
+      position:relative; border-radius:14px; border:1.5px solid #e0e6ed;
+      padding:18px 20px 18px 22px; transition:all .22s;
+      animation:slideL .35s ease both;
+    }
+    .dark .complaint-card{border-color:#1b2e4b;}
+    .complaint-card:hover{box-shadow:0 6px 22px rgba(0,0,0,.09);transform:translateY(-1px);}
+
+    .c-accent{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:14px 0 0 14px;}
+
+    /* Status colors */
+    .s-pending   {background:#e2a03f20;color:#e2a03f;border:1px solid #e2a03f;}
+    .s-in_review {background:#4361ee20;color:#4361ee;border:1px solid #4361ee;}
+    .s-resolved  {background:#00ab5520;color:#00ab55;border:1px solid #00ab55;}
+    .s-rejected  {background:#e7515a20;color:#e7515a;border:1px solid #e7515a;}
+    .sbadge{padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+
+    /* Priority */
+    .p-high  {background:#e7515a20;color:#e7515a;border:1px solid #e7515a;}
+    .p-medium{background:#e2a03f20;color:#e2a03f;border:1px solid #e2a03f;}
+    .p-low   {background:#00ab5520;color:#00ab55;border:1px solid #00ab55;}
+    .pbadge{padding:2px 9px;border-radius:20px;font-size:10px;font-weight:800;}
+
+    /* Response modal */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal-box{background:#fff;border-radius:18px;padding:28px 30px;width:90%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:fadeInUp .25s ease;}
+    .dark .modal-box{background:#1b2e4b;}
+
+    /* Filter chip */
+    .chip{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:700;border:1.5px solid #e0e6ed;cursor:pointer;transition:all .18s;background:transparent;color:#888;}
+    .dark .chip{border-color:#1b2e4b;}
+    .chip.active,.chip:hover{background:#4361ee;color:#fff;border-color:#4361ee;}
+
+    /* Search */
+    .search-wrap{position:relative;}
+    .s-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.4;}
+    #srch{border-radius:10px;padding:8px 14px 8px 36px;border:1.5px solid #e0e6ed;background:transparent;font-size:13px;outline:none;transition:border-color .2s;width:220px;color:inherit;}
+    .dark #srch{border-color:#1b2e4b;}
+    #srch:focus{border-color:#4361ee;}
+
+    /* Status select */
+    .status-sel{border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;outline:none;background:transparent;border:1.5px solid #e0e6ed;transition:border-color .2s;}
+    .dark .status-sel{border-color:#1b2e4b;color:#fff;}
+
+    .stat-box{border-radius:14px;padding:16px 18px;border:1.5px solid #e0e6ed;transition:transform .2s,box-shadow .2s;}
+    .dark .stat-box{border-color:#1b2e4b;}
+    .stat-box:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.07);}
+  </style>
+</head>
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+<div x-cloak="" class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+    <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+<!-- Response Modal -->
+<div class="modal-overlay" id="respModal">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-4">
+      <h6 style="font-weight:800;font-size:16px;" class="dark:text-white">Update Complaint</h6>
+      <button onclick="closeModal()" style="background:none;border:none;cursor:pointer;font-size:20px;color:#888;">✕</button>
+    </div>
+    <input type="hidden" id="modalId">
+
+    <div class="mb-4">
+      <label class="text-sm font-semibold text-white-dark mb-1 block">Status</label>
+      <select id="modalStatus" class="form-input">
+        <option value="PENDING">⏱ Pending</option>
+        <option value="IN_REVIEW">🔍 In Review</option>
+        <option value="RESOLVED">✅ Resolved</option>
+        <option value="REJECTED">✗ Rejected</option>
+      </select>
+    </div>
+
+    <div class="mb-5">
+      <label class="text-sm font-semibold text-white-dark mb-1 block">Admin Response <span class="text-white-dark text-xs">(optional)</span></label>
+      <textarea id="modalResponse" class="form-input min-h-[100px]"
+                placeholder="Employee ko kya respond karna chahte hain..."></textarea>
+    </div>
+
+    <div class="flex gap-3">
+      <button onclick="saveModal()" class="btn btn-primary" style="flex:1;">Update</button>
+      <button onclick="closeModal()" class="btn btn-outline-secondary" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+  <div class="main-content flex flex-col min-h-screen">
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+      <div class="w-full">
+
+        <!-- Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 fade-up fade-up-1">
+          <div>
+            <h5 class="font-bold text-xl dark:text-white-light">All Complaints</h5>
+            <p class="text-white-dark text-xs mt-0.5">All complaints of employees</p>
+          </div>
+          <a th:href="@{/assignment/list}" class="btn btn-outline-primary gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back
+          </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 fade-up fade-up-1">
+          <div class="stat-box" style="background:linear-gradient(135deg,#e2a03f08,#f59f0008);">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#e2a03f20;color:#e2a03f;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <p class="text-2xl font-black" style="color:#e2a03f;" th:text="${pendingCount}">0</p>
+                <p class="text-xs text-white-dark">Pending</p>
+              </div>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#4361ee20;color:#4361ee;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <p class="text-2xl font-black text-primary" th:text="${inReviewCount}">0</p>
+                <p class="text-xs text-white-dark">In Review</p>
+              </div>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#00ab5520;color:#00ab55;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/></svg>
+              </div>
+              <div>
+                <p class="text-2xl font-black text-success" th:text="${resolvedCount}">0</p>
+                <p class="text-xs text-white-dark">Resolved</p>
+              </div>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#e7515a20;color:#e7515a;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <p class="text-2xl font-black text-danger" th:text="${rejectedCount}">0</p>
+                <p class="text-xs text-white-dark">Rejected</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel -->
+        <div class="panel fade-up fade-up-2">
+
+          <!-- Filters -->
+          <div class="flex flex-wrap items-center gap-3 mb-6">
+            <div class="search-wrap">
+              <svg class="s-icon" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <input type="text" id="srch" placeholder="Search..." oninput="applyFilters()">
+            </div>
+
+            <button class="chip active" onclick="setFilter('ALL',this)">All</button>
+            <button class="chip" style="color:#e2a03f;border-color:#e2a03f50;" onclick="setFilter('PENDING',this)">Pending</button>
+            <button class="chip" style="color:#4361ee;border-color:#4361ee50;" onclick="setFilter('IN_REVIEW',this)">In Review</button>
+            <button class="chip" style="color:#00ab55;border-color:#00ab5550;" onclick="setFilter('RESOLVED',this)">Resolved</button>
+            <button class="chip" style="color:#e7515a;border-color:#e7515a50;" onclick="setFilter('REJECTED',this)">Rejected</button>
+
+            <span id="resCount" class="ml-auto"
+                  style="background:#4361ee15;color:#4361ee;border:1px solid #4361ee30;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;">
+              Loading...
+            </span>
+          </div>
+
+          <!-- Cards -->
+          <div th:if="${!complaints.isEmpty()}" id="cardList" class="space-y-4">
+
+            <div class="complaint-card"
+                 th:each="c, stat : ${complaints}"
+                 th:attr="data-status=${c.status},data-text=${c.title + ' ' + c.description + ' ' + c.employeeName}"
+                 th:style="'animation-delay:' + ${stat.index * 0.06} + 's'">
+
+              <!-- Accent bar color by status -->
+              <div class="c-accent"
+                   th:style="${c.status == 'RESOLVED'} ? 'background:#00ab55' :
+                             (${c.status == 'REJECTED'} ? 'background:#e7515a' :
+                             (${c.status == 'IN_REVIEW'} ? 'background:#4361ee' :
+                             'background:#e2a03f'))"></div>
+
+              <div style="padding-left:6px;">
+
+                <!-- Row 1: employee + badges + update btn -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <!-- Avatar -->
+                    <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#805dca);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;flex-shrink:0;"
+                         th:text="${c.employeeName != null ? c.employeeName.substring(0,1).toUpperCase() : 'E'}">E</div>
+                    <div>
+                      <p class="font-bold dark:text-white-light text-sm leading-tight" th:text="${c.employeeName ?: 'Anonymous'}">Name</p>
+                      <p class="text-xs text-white-dark" th:text="${c.createdAt != null ? #temporals.format(c.createdAt,'dd MMM yyyy, hh:mm a') : ''}">Date</p>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <!-- Priority -->
+                    <span th:if="${c.priority=='HIGH'}"    class="pbadge p-high">HIGH</span>
+                    <span th:if="${c.priority=='MEDIUM'}"  class="pbadge p-medium">MEDIUM</span>
+                    <span th:if="${c.priority=='LOW'}"     class="pbadge p-low">LOW</span>
+
+                    <!-- Category badge -->
+                    <span class="badge badge-outline-secondary" style="font-size:10px;"
+                          th:text="${c.category ?: 'OTHER'}">Cat</span>
+
+                    <!-- Status badge -->
+                    <span th:classappend="${c.status=='PENDING'?'s-pending':(c.status=='IN_REVIEW'?'s-in_review':(c.status=='RESOLVED'?'s-resolved':'s-rejected'))}"
+                          class="sbadge" th:text="${c.status}">Status</span>
+
+                    <!-- Update button -->
+                    <button class="btn btn-sm btn-primary gap-1"
+                            th:attr="data-id=${c.id},
+                            data-status=${c.status},
+                            data-response=${c.adminResponse}"
+                            onclick="openModal(this)"
+                            title="Update Status">
+                      Respond
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Title -->
+                <h6 class="font-bold dark:text-white-light mb-2" th:text="${c.title}">Title</h6>
+
+                <!-- Divider -->
+                <div style="height:1px;background:#e0e6ed;margin-bottom:10px;" class="dark:bg-[#1b2e4b]"></div>
+
+                <!-- Description -->
+                <p class="text-sm dark:text-white-dark leading-6 mb-0" th:text="${c.description}">Desc</p>
+
+                <!-- Admin response (if any) -->
+                <div th:if="${c.adminResponse != null and !c.adminResponse.isEmpty()}"
+                     class="mt-3 p-3 rounded-xl" style="background:#00ab5510;border:1px solid #00ab5530;">
+                  <p class="text-xs font-bold" style="color:#00ab55; margin-bottom:4px;">✅ Admin Response:</p>
+                  <p class="text-sm dark:text-white-dark" th:text="${c.adminResponse}">Response</p>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- No results -->
+          <div id="noRes" style="display:none;" class="text-center py-10 text-white-dark">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" class="mx-auto mb-3 opacity-25">
+              <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <p class="font-semibold mb-1">No Result Found</p>
+            <p class="text-xs">Change Filter or Search.</p>
+          </div>
+
+          <!-- Empty -->
+          <div th:if="${complaints.isEmpty()}" class="text-center py-14 text-white-dark"
+               style="border:2px dashed #e0e6ed;border-radius:16px;">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" class="mx-auto mb-4 opacity-20">
+              <path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <p class="font-bold text-base dark:text-white-light mb-1">No Complaint</p>
+            <p class="text-sm">No employee has submitted any complaint yet.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+      © <span id="footer-year">2026</span>. Mohd Sakib. All rights reserved.
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+  let activeFilter = 'ALL';
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const q     = (document.getElementById('srch').value || '').toLowerCase();
+    const cards = document.querySelectorAll('#cardList .complaint-card');
+    let vis = 0;
+    cards.forEach(card => {
+      const status = card.getAttribute('data-status') || '';
+      const text   = (card.getAttribute('data-text') || '').toLowerCase();
+      const matchS = activeFilter === 'ALL' || status === activeFilter;
+      const matchQ = !q || text.includes(q);
+      card.style.display = (matchS && matchQ) ? '' : 'none';
+      if (matchS && matchQ) vis++;
+    });
+    const noRes = document.getElementById('noRes');
+    if (noRes) noRes.style.display = (vis === 0 && cards.length > 0) ? 'block' : 'none';
+    document.getElementById('resCount').textContent = vis + ' complaint(s)';
+  }
+
+  // init count
+  window.addEventListener('load', function () {
+    const cards = document.querySelectorAll('#cardList .complaint-card');
+    document.getElementById('resCount').textContent = cards.length + ' complaint(s)';
+  });
+
+  // Modal
+  function openModal(btn) {
+    let id = btn.getAttribute("data-id");
+    let status = btn.getAttribute("data-status");
+    let response = btn.getAttribute("data-response");
+
+    document.getElementById('modalId').value = id;
+    document.getElementById('modalStatus').value = status;
+    document.getElementById('modalResponse').value = response || '';
+
+    document.getElementById('respModal').classList.add('open');
+}
+  function closeModal() {
+    document.getElementById('respModal').classList.remove('open');
+  }
+  document.getElementById('respModal').addEventListener('click', function (e) {
+    if (e.target === this) closeModal();
+  });
+
+  function saveModal() {
+    const id       = document.getElementById('modalId').value;
+    const status   = document.getElementById('modalStatus').value;
+    const response = document.getElementById('modalResponse').value;
+
+    fetch('/complaint/update-status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `id=${id}&status=${status}&adminResponse=${encodeURIComponent(response)}`
+    }).then(r => {
+      if (r.ok) {
+        window.Swal.fire({
+          toast: true, position: 'top-end', icon: 'success',
+          title: 'Complaint updated!',
+          showConfirmButton: false, timer: 2000, timerProgressBar: true, padding: '1em',
+        });
+        closeModal();
+        setTimeout(() => location.reload(), 1500);
+      }
+    }).catch(() => {
+      window.Swal.fire({ toast:true, position:'top-end', icon:'error', title:'Error!', showConfirmButton:false, timer:2500, padding:'1em' });
+    });
+  }
+</script>
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer="" src="/js/alpine-ui.min.js"></script>
+<script defer="" src="/js/alpine-focus.min.js"></script>
+<script defer="" src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

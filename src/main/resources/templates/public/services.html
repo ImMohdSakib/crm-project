@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services & Pricing — WorkSync CRM</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{--primary:#4361ee;--primary-d:#3a0ca3;--green:#00ab55;--dark:#0d1117;--text:#24292f;--muted:#57606a;--border:#e0e6ed;}
+    body{font-family:'Nunito',sans-serif;color:var(--text);background:#fff;overflow-x:hidden;}
+    h1,h2,h3,h4{font-family:'Plus Jakarta Sans',sans-serif;}
+
+    .nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:68px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,.06);transition:box-shadow .3s;}
+    .nav.scrolled{box-shadow:0 4px 20px rgba(0,0,0,.08);}
+    .nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+    .nav-logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-d));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;font-family:'Plus Jakarta Sans',sans-serif;}
+    .nav-logo-text{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px;color:var(--text);}
+    .nav-logo-text span{color:var(--primary);}
+    .nav-links{display:flex;align-items:center;gap:32px;list-style:none;}
+    .nav-links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;transition:color .2s;}
+    .nav-links a:hover,.nav-links a.active{color:var(--primary);}
+    .btn-fill{padding:8px 20px;border-radius:10px;background:var(--primary);color:#fff;font-weight:700;font-size:14px;text-decoration:none;transition:all .2s;}
+    .btn-fill:hover{background:var(--primary-d);}
+    .btn-outline{padding:8px 20px;border-radius:10px;border:1.5px solid var(--primary);color:var(--primary);font-weight:700;font-size:14px;text-decoration:none;transition:all .2s;}
+    .btn-outline:hover{background:var(--primary);color:#fff;}
+    .nav-cta{display:flex;align-items:center;gap:12px;}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;border:none;background:none;padding:4px;}
+    .hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px;display:block;}
+    .nav-mobile{position:fixed;top:68px;left:0;right:0;background:#fff;padding:20px 5%;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:16px;transform:translateY(-120%);transition:transform .3s ease;z-index:99;}
+    .nav-mobile.open{transform:translateY(0);}
+    .nav-mobile a{color:var(--muted);font-weight:600;font-size:15px;text-decoration:none;}
+    @media(max-width:768px){.nav-links,.nav-cta{display:none;}.hamburger{display:flex;}}
+
+    .page-hero{padding:120px 5% 70px;background:linear-gradient(180deg,#f0f4ff,#fff);text-align:center;}
+    .page-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(67,97,238,.1);color:var(--primary);border:1px solid rgba(67,97,238,.2);padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:20px;}
+    .page-hero h1{font-size:clamp(32px,5vw,52px);font-weight:900;margin-bottom:16px;}
+    .page-hero p{font-size:17px;color:var(--muted);max-width:520px;margin:0 auto;line-height:1.7;}
+
+    .section{padding:80px 5%;}
+    .container{max-width:1100px;margin:0 auto;}
+    .section-label{font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+    .section-title{font-size:clamp(26px,3.5vw,38px);font-weight:900;color:var(--text);margin-bottom:14px;}
+    .section-sub{font-size:16px;color:var(--muted);line-height:1.7;}
+
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease;}
+    .reveal.visible{opacity:1;transform:translateY(0);}
+
+    /* Services list */
+    .services-list{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px;}
+    .svc-item{display:flex;gap:18px;padding:24px;border:1.5px solid var(--border);border-radius:16px;transition:all .25s;}
+    .svc-item:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 10px 28px rgba(67,97,238,.08);}
+    .svc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .svc-title{font-size:16px;font-weight:800;color:var(--text);margin-bottom:6px;}
+    .svc-desc{font-size:14px;color:var(--muted);line-height:1.6;}
+    .svc-features{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;}
+    .svc-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#f0f4ff;color:var(--primary);}
+
+    /* Pricing */
+    .pricing-section{background:#f8f9ff;}
+    .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:48px;}
+    .price-card{background:#fff;border:1.5px solid var(--border);border-radius:20px;padding:32px 28px;transition:all .25s;position:relative;}
+    .price-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.08);}
+    .price-card.popular{border-color:var(--primary);box-shadow:0 8px 30px rgba(67,97,238,.12);}
+    .popular-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;padding:4px 20px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap;}
+    .price-plan{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+    .price-num{font-size:40px;font-weight:900;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;line-height:1;}
+    .price-num sup{font-size:18px;vertical-align:super;}
+    .price-num sub{font-size:14px;color:var(--muted);font-weight:400;}
+    .price-desc{font-size:13px;color:var(--muted);margin:10px 0 20px;line-height:1.5;}
+    .price-features{list-style:none;margin-bottom:28px;}
+    .price-features li{font-size:14px;color:var(--muted);padding:6px 0;display:flex;align-items:center;gap:8px;border-bottom:1px solid #f1f2f3;}
+    .price-features li:last-child{border-bottom:none;}
+    .price-features li::before{content:'✓';color:var(--green);font-weight:800;flex-shrink:0;}
+    .btn-plan{display:block;text-align:center;padding:12px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;transition:all .2s;}
+    .btn-plan-outline{border:2px solid var(--border);color:var(--text);}
+    .btn-plan-outline:hover{border-color:var(--primary);color:var(--primary);}
+    .btn-plan-primary{background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;box-shadow:0 4px 16px rgba(67,97,238,.3);}
+    .btn-plan-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(67,97,238,.4);}
+
+    /* FAQ */
+    .faq-list{margin-top:48px;max-width:700px;margin-left:auto;margin-right:auto;}
+    .faq-item{border:1.5px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;}
+    .faq-q{padding:18px 20px;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:var(--text);user-select:none;}
+    .faq-q:hover{color:var(--primary);}
+    .faq-icon{font-size:18px;transition:transform .3s;flex-shrink:0;}
+    .faq-a{padding:0 20px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s;}
+    .faq-a.open{max-height:200px;padding:0 20px 18px;}
+    .faq-a p{font-size:14px;color:var(--muted);line-height:1.7;}
+    .faq-item.active .faq-icon{transform:rotate(45deg);}
+
+    .cta-section{background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;text-align:center;padding:72px 5%;position:relative;overflow:hidden;}
+    .cta-section::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z'/%3E%3C/g%3E%3C/svg%3E");}
+    .cta-section h2{font-size:clamp(26px,3.5vw,38px);font-weight:900;margin-bottom:14px;position:relative;}
+    .cta-section p{font-size:17px;color:rgba(255,255,255,.8);margin-bottom:32px;position:relative;}
+    .btn-white{padding:13px 32px;border-radius:12px;background:#fff;color:var(--primary);font-weight:800;font-size:15px;text-decoration:none;transition:all .2s;display:inline-block;position:relative;}
+    .btn-white:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.18);}
+    .footer{background:var(--dark);color:rgba(255,255,255,.5);padding:50px 5% 28px;}
+    .footer-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+    .footer-links{display:flex;gap:24px;flex-wrap:wrap;}
+    .footer-links a{color:rgba(255,255,255,.4);text-decoration:none;font-size:13px;transition:color .2s;}
+    .footer-links a:hover{color:#fff;}
+    @media(max-width:768px){.services-list{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+  <nav class="nav" id="navbar">
+    <a href="/" class="nav-logo">
+      <div class="nav-logo-icon">W</div>
+      <span class="nav-logo-text">Work<span>Sync</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li><li><a href="/about">About</a></li>
+      <li><a href="/services" class="active">Services</a></li><li><a href="/contact">Contact</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="/login" class="btn-outline">Login</a>
+      <a href="/contact" class="btn-fill">Get Started</a>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="nav-mobile" id="mobileMenu">
+    <a href="/">Home</a><a href="/about">About</a><a href="/services">Services</a><a href="/contact">Contact</a>
+    <a href="/login" class="btn-fill" style="text-align:center;padding:10px;">Login</a>
+  </div>
+
+  <div class="page-hero">
+    <div class="page-badge">🚀 What We Offer</div>
+    <h1>Powerful <span style="color:var(--primary);">Features</span>,<br>Simple Pricing</h1>
+    <p>
+      Everything you need to manage and grow your business — all in one affordable plan.
+    </p>
+  </div>
+
+  <!-- Services -->
+  <section class="section">
+    <div class="container">
+      <div class="reveal" style="text-align:center;">
+        <p class="section-label">Our Services</p>
+        <h2 class="section-title">Complete Business Suite</h2>
+      </div>
+      <div class="services-list">
+        <div class="svc-item reveal">
+          <div class="svc-icon" style="background:#4361ee15;color:#4361ee;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <div>
+            <div class="svc-title">Lead & Client Management</div>
+            <div class="svc-desc">
+              Track leads, manage follow-ups, and convert prospects into clients effortlessly.
+            </div>
+              <div class="svc-features">
+              <span class="svc-tag">Lead Pipeline</span>
+              <span class="svc-tag">Auto Convert</span>
+              <span class="svc-tag">Follow-up Reminders</span>
+            </div>
+          </div>
+        </div>
+        <div class="svc-item reveal">
+          <div class="svc-icon" style="background:#00ab5515;color:#00ab55;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <div>
+            <div class="svc-title">Project & Assignment Tracking</div>
+            <div class="svc-desc">
+              Manage projects, assign tasks, and track progress in real-time with complete visibility.
+            </div>
+            <div class="svc-features">
+              <span class="svc-tag">Task Assignment</span>
+              <span class="svc-tag">Progress Bar</span>
+              <span class="svc-tag">Deadline Alerts</span>
+            </div>
+          </div>
+        </div>
+        <div class="svc-item reveal">
+          <div class="svc-icon" style="background:#e2a03f15;color:#e2a03f;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M8 2v4M16 2v4M3 10h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <div class="svc-title">Attendance & Leave System</div>
+            <div class="svc-desc">
+              Track daily check-ins, manage leave requests, automate approvals, and generate monthly attendance reports effortlessly.
+            </div>
+            <div class="svc-features">
+              <span class="svc-tag">Check-in/out</span>
+              <span class="svc-tag">Leave Approval</span>
+              <span class="svc-tag">Monthly Reports</span>
+            </div>
+          </div>
+        </div>
+        <div class="svc-item reveal">
+          <div class="svc-icon" style="background:#7209b715;color:#7209b7;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <div class="svc-title">Payroll Management</div>
+            <div class="svc-desc">
+              Automate salary calculations with PF, ESI, TDS, leave deductions, and generate payslips in just one click.
+            </div>
+            <div class="svc-features">
+              <span class="svc-tag">Auto Calculate</span>
+              <span class="svc-tag">Payslip PDF</span>
+              <span class="svc-tag">Payment Tracking</span>
+            </div>
+          </div>
+        </div>
+        <div class="svc-item reveal">
+          <div class="svc-icon" style="background:#e7515a15;color:#e7515a;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <div>
+            <div class="svc-title">Complaint Management</div>
+            <div class="svc-desc">
+              Allow employees to submit complaints while admins can review and respond through a transparent and organized process.
+            </div>
+            <div class="svc-features">
+              <span class="svc-tag">Anonymous Option</span>
+              <span class="svc-tag">Status Tracking</span>
+              <span class="svc-tag">Admin Response</span>
+            </div>
+          </div>
+        </div>
+        <div class="svc-item reveal">
+          <div class="svc-icon" style="background:#0dcaf015;color:#0dcaf0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.343 4.343 4 6 4H18C19.657 4 21 5.343 21 7V17C21 18.657 19.657 20 18 20H6C4.343 20 3 18.657 3 17V7Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 8H21" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <div>
+            <div class="svc-title">Analytics Dashboard</div>
+            <div class="svc-desc">
+              Get a complete overview of your business through a centralized dashboard with charts, statistics, and real-time insights.
+            </div>
+            <div class="svc-features">
+              <span class="svc-tag">Live Charts</span>
+              <span class="svc-tag">KPI Cards</span>
+              <span class="svc-tag">Reports</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section pricing-section">
+    <div class="container">
+      <div class="reveal" style="text-align:center;">
+        <p class="section-label">Pricing</p>
+        <h2 class="section-title">Choose the Right Plan for Your Business</h2>
+        <p class="section-sub" style="margin:0 auto;">
+          Transparent pricing with no hidden fees. Cancel anytime.
+        </p>
+      </div>
+      <div class="pricing-grid">
+
+        <div class="price-card reveal">
+          <div class="price-plan">Starter</div>
+          <div class="price-num"><sup>₹</sup>999<sub>/month</sub></div>
+          <div class="price-desc">
+            Perfect for small businesses getting started with smarter business management.
+          </div>
+            <ul class="price-features">
+            <li>Up to 5 Employees</li>
+            <li>Lead Management</li>
+            <li>Basic Attendance</li>
+            <li>Payroll (Basic)</li>
+            <li>Email Support</li>
+          </ul>
+          <a href="/contact" class="btn-plan btn-plan-outline">Get Started</a>
+        </div>
+
+        <div class="price-card popular reveal">
+          <div class="popular-badge">⚡ Most Popular</div>
+          <div class="price-plan">Professional</div>
+          <div class="price-num"><sup>₹</sup>2,499<sub>/month</sub></div>
+          <div class="price-desc">
+            Designed for growing teams — with everything you need included in one powerful plan.
+          </div>
+          <ul class="price-features">
+            <li>Up to 25 Employees</li>
+            <li>Full CRM Suite</li>
+            <li>Advanced Attendance</li>
+            <li>Complete Payroll</li>
+            <li>Leave Management</li>
+            <li>Priority Support</li>
+          </ul>
+          <a href="/contact" class="btn-plan btn-plan-primary">Get Started</a>
+        </div>
+
+        <div class="price-card reveal">
+          <div class="price-plan">Enterprise</div>
+          <div class="price-num" style="font-size:28px;padding-top:6px;">Custom</div>
+          <div class="price-desc">
+            A tailored solution built to meet the needs of large organizations and enterprise teams.
+          </div>
+          <ul class="price-features">
+            <li>Unlimited Employees</li>
+            <li>Custom Integrations</li>
+            <li>Dedicated Server</li>
+            <li>Custom Reports</li>
+            <li>24/7 Phone Support</li>
+            <li>On-site Training</li>
+          </ul>
+          <a href="/contact" class="btn-plan btn-plan-outline">Contact Sales</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container">
+      <div class="reveal" style="text-align:center;">
+        <p class="section-label">FAQ</p>
+        <h2 class="section-title">Common Questions</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item reveal">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            Is a free trial available?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-a">
+            <p>
+              Yes! We offer a 14-day free trial with no credit card required. You can explore the complete platform and all its features.
+            </p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            How secure is your data?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-a">
+            <p>
+              Your data is protected with 256-bit SSL encryption. We perform regular backups and follow industry-standard security practices to ensure maximum safety.
+            </p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            Can I upgrade or downgrade my plan?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-a">
+            <p>
+              Absolutely! You can upgrade or downgrade your plan at any time. Upgrades take effect immediately, while downgrades are applied from the next billing cycle.
+            </p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            How long does the setup process take?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-a">
+            <p>
+              The basic setup can be completed in as little as 30 minutes. Our team will assist you throughout the onboarding process, so you’re never on your own.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="reveal" style="position:relative;">
+      <h2>Not Sure Which Plan is Right for You?</h2>
+      <p>Talk to our team and get a free consultation tailored to your business needs.</p>
+      <a href="/contact" class="btn-white">Talk to Us →</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>© 2026 WorkSync CRM · Made by Mohd Sakib</p>
+      <div class="footer-links">
+        <a href="/">Home</a><a href="/about">About</a>
+        <a href="/services">Services</a><a href="/contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+    function toggleMenu() { document.getElementById('mobileMenu').classList.toggle('open'); }
+    function toggleFaq(el) {
+      const item = el.parentElement;
+      const ans = el.nextElementSibling;
+      item.classList.toggle('active');
+      ans.classList.toggle('open');
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) { setTimeout(() => e.target.classList.add('visible'), i * 80); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

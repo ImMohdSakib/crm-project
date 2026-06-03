@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Access Denied</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Access Denied',
+        text: 'You are not authorized!',
+        confirmButtonText: 'OK'
+    }).then(() => {
+        window.location.href = '/dashboard';
+    });
+</script>
+
+</body>
+</html>

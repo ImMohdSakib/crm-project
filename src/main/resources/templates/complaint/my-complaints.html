@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>My Complaints</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideL{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+    .fade-up{animation:fadeInUp .45s ease both}
+    .fade-up-1{animation-delay:.04s}.fade-up-2{animation-delay:.10s}.fade-up-3{animation-delay:.17s}
+
+    .complaint-card{position:relative;border-radius:14px;border:1.5px solid #e0e6ed;padding:18px 20px 18px 22px;transition:all .22s;animation:slideL .35s ease both;}
+    .dark .complaint-card{border-color:#1b2e4b;}
+    .complaint-card:hover{box-shadow:0 6px 22px rgba(0,0,0,.09);transform:translateY(-1px);}
+    .c-accent{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:14px 0 0 14px;}
+
+    .s-pending  {background:#e2a03f20;color:#e2a03f;border:1px solid #e2a03f;}
+    .s-in_review{background:#4361ee20;color:#4361ee;border:1px solid #4361ee;}
+    .s-resolved {background:#00ab5520;color:#00ab55;border:1px solid #00ab55;}
+    .s-rejected {background:#e7515a20;color:#e7515a;border:1px solid #e7515a;}
+    .sbadge{padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;}
+
+    .p-high  {background:#e7515a20;color:#e7515a;border:1px solid #e7515a;}
+    .p-medium{background:#e2a03f20;color:#e2a03f;border:1px solid #e2a03f;}
+    .p-low   {background:#00ab5520;color:#00ab55;border:1px solid #00ab55;}
+    .pbadge{padding:2px 9px;border-radius:20px;font-size:10px;font-weight:800;}
+
+    .tracker-step{display:flex;align-items:center;gap:8px;flex:1;}
+    .tracker-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+    .tracker-line{flex:1;height:2px;border-radius:2px;}
+    .step-done{background:#4361ee;color:#fff;}
+    .step-active{background:#e2a03f;color:#fff;}
+    .step-todo{background:#e0e6ed;color:#888;}
+    .dark .step-todo{background:#1b2e4b;}
+    .line-done{background:#4361ee;}
+    .line-todo{background:#e0e6ed;}
+    .dark .line-todo{background:#1b2e4b;}
+
+    .empty-box{border:2px dashed #e0e6ed;border-radius:16px;padding:70px 20px;text-align:center;}
+    .dark .empty-box{border-color:#1b2e4b;}
+  </style>
+</head>
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+<div x-cloak="" class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+    <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+  <div class="main-content flex flex-col min-h-screen">
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+      <div class="w-full">
+
+        <!-- Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 fade-up fade-up-1">
+          <div>
+            <h5 class="font-bold text-xl dark:text-white-light">My Complaints</h5>
+            <p class="text-white-dark text-xs mt-0.5">Your all submitted complaints</p>
+          </div>
+          <a th:href="@{/complaint/add}" class="btn btn-danger gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M15 12H12M12 12H9M12 12V9M12 12V15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            New Complaint
+          </a>
+        </div>
+
+        <!-- List -->
+        <div class="space-y-4 fade-up fade-up-2" th:if="${!complaints.isEmpty()}">
+
+          <div class="complaint-card"
+               th:each="c, stat : ${complaints}"
+               th:style="'animation-delay:' + ${stat.index * 0.07} + 's'">
+
+            <!-- Accent -->
+            <div class="c-accent"
+                 th:style="${c.status=='RESOLVED'}?'background:#00ab55':
+                           (${c.status=='REJECTED'}?'background:#e7515a':
+                           (${c.status=='IN_REVIEW'}?'background:#4361ee':
+                           'background:#e2a03f'))"></div>
+
+            <div style="padding-left:6px;">
+
+              <!-- Row 1 -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span th:if="${c.priority=='HIGH'}"   class="pbadge p-high">HIGH</span>
+                  <span th:if="${c.priority=='MEDIUM'}" class="pbadge p-medium">MEDIUM</span>
+                  <span th:if="${c.priority=='LOW'}"    class="pbadge p-low">LOW</span>
+                  <span class="badge badge-outline-secondary" style="font-size:10px;" th:text="${c.category}">Cat</span>
+                  <span th:if="${c.anonymous}"
+                        style="background:#88888820;color:#888;border:1px solid #888;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;">
+                    🔒 Anonymous
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span th:classappend="${c.status=='PENDING'?'s-pending':(c.status=='IN_REVIEW'?'s-in_review':(c.status=='RESOLVED'?'s-resolved':'s-rejected'))}"
+                        class="sbadge" th:text="${c.status}">Status</span>
+                  <span class="text-xs text-white-dark"
+                        th:text="${c.createdAt != null ? #temporals.format(c.createdAt,'dd MMM yyyy') : ''}">Date</span>
+                </div>
+              </div>
+
+              <!-- Title -->
+              <h6 class="font-bold dark:text-white-light mb-2 text-base" th:text="${c.title}">Title</h6>
+
+              <!-- Progress tracker -->
+              <div class="flex items-center mb-3">
+                <div class="tracker-step">
+                  <div th:classappend="${c.status=='PENDING'?'step-active':'step-done'}" class="tracker-dot">1</div>
+                  <div th:classappend="${c.status=='PENDING'?'line-todo':'line-done'}" class="tracker-line"></div>
+                </div>
+                <div class="tracker-step">
+                  <div th:classappend="${c.status=='PENDING'?'step-todo':(c.status=='IN_REVIEW'?'step-active':'step-done')}" class="tracker-dot">2</div>
+                  <div th:classappend="${c.status=='IN_REVIEW' or c.status=='PENDING'?'line-todo':'line-done'}" class="tracker-line"></div>
+                </div>
+                <div class="tracker-step">
+                  <div th:classappend="${c.status=='RESOLVED' or c.status=='REJECTED'?'step-done':'step-todo'}" class="tracker-dot">3</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:2px;margin-left:8px;min-width:80px;">
+                  <div style="font-size:9px;color:#888;display:flex;justify-content:space-between;">
+                    <span>Submit</span><span>Review</span><span>Done</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div style="height:1px;background:#e0e6ed;margin-bottom:10px;" class="dark:bg-[#1b2e4b]"></div>
+              <p class="text-sm dark:text-white-dark leading-6" th:text="${c.description}">Desc</p>
+
+              <!-- Admin response -->
+              <div th:if="${c.adminResponse != null and !c.adminResponse.isEmpty()}"
+                   class="mt-3 p-3 rounded-xl" style="background:#00ab5510;border:1px solid #00ab5530;">
+                <p class="text-xs font-bold" style="color:#00ab55;margin-bottom:4px;">✅ Admin Response:</p>
+                <p class="text-sm dark:text-white-dark" th:text="${c.adminResponse}">Response</p>
+              </div>
+
+              <!-- Resolved at -->
+              <div th:if="${c.resolvedAt != null}" class="mt-2">
+                <p class="text-xs text-white-dark">
+                  Resolved on: <strong th:text="${#temporals.format(c.resolvedAt,'dd MMM yyyy, hh:mm a')}">Date</strong>
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty -->
+        <div th:if="${complaints.isEmpty()}" class="empty-box fade-up fade-up-2">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" class="mx-auto mb-4 opacity-20">
+            <path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <p class="font-bold text-base dark:text-white-light mb-2">No Complaints</p>
+          <p class="text-white-dark text-sm mb-4">You have not submitted any complaint yet.</p>
+          <a th:href="@{/complaint/add}" class="btn btn-danger gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M15 12H12M12 12H9M12 12V9M12 12V15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Submit First Complaint
+          </a>
+        </div>
+
+      </div>
+    </div>
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+      © <span id="footer-year">2026</span>. Mohd Sakib. All rights reserved.
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+  window.addEventListener('load', function () {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('success') === 'true') {
+      window.Swal.fire({
+        toast:true, position:'top-end', icon:'success',
+        title:'Complaint submitted successfully!',
+        showConfirmButton:false, timer:3000, timerProgressBar:true, padding:'1em',
+      });
+    }
+  });
+</script>
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer="" src="/js/alpine-ui.min.js"></script>
+<script defer="" src="/js/alpine-focus.min.js"></script>
+<script defer="" src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Add Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="/css/perfect-scrollbar.min.css">
+    <link rel="stylesheet" type="text/css" href="/css/style.css">
+    <link defer rel="stylesheet" type="text/css" href="/css/animate.css">
+    <script src="/js/perfect-scrollbar.min.js"></script>
+    <script defer src="/js/popper.min.js"></script>
+    <script defer src="/js/tippy-bundle.umd.min.js"></script>
+    <script defer src="/js/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+        .fade-up { animation: fadeUp .45s ease both; }
+        .d1{animation-delay:.05s} .d2{animation-delay:.12s} .d3{animation-delay:.18s}
+
+        /* Avatar upload zone */
+        .avatar-zone { position: relative; width: 110px; margin: 0 auto; }
+        .avatar-img {
+          width: 110px; height: 110px; border-radius: 50%;
+          object-fit: cover;
+          border: 3px solid #e0e6ed;
+          transition: border-color .2s;
+        }
+        .dark .avatar-img { border-color: #1b2e4b; }
+        .avatar-zone:hover .avatar-img { border-color: #4361ee; }
+        .avatar-upload-btn {
+          position: absolute; bottom: 2px; right: 2px;
+          width: 30px; height: 30px; border-radius: 50%;
+          background: #4361ee; color: #fff; border: 2px solid #fff;
+          display: flex; align-items: center; justify-content: center;
+          cursor: pointer; transition: background .2s;
+        }
+        .dark .avatar-upload-btn { border-color: #0e1726; }
+        .avatar-upload-btn:hover { background: #3a0ca3; }
+
+        /* Password eye toggle */
+        .pass-wrap { position: relative; }
+        .pass-eye {
+          position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+          cursor: pointer; color: #888; transition: color .2s;
+        }
+        .pass-eye:hover { color: #4361ee; }
+
+        /* Field status indicators */
+        .field-msg { font-size: 11px; font-weight: 700; margin-top: 4px; min-height: 16px; display: block; }
+        .field-ok   { color: #00ab55; }
+        .field-err  { color: #e7515a; }
+        .field-warn { color: #e2a03f; }
+
+        /* Password strength */
+        .strength-bar { height: 4px; border-radius: 4px; margin-top: 6px; background: #e0e6ed; overflow: hidden; }
+        .dark .strength-bar { background: #1b2e4b; }
+        .strength-fill { height: 100%; border-radius: 4px; width: 0%; transition: width .4s, background .4s; }
+
+        /* Section divider */
+        .section-label {
+          font-size: 11px; font-weight: 800; color: #888;
+          text-transform: uppercase; letter-spacing: .8px;
+          margin-bottom: 16px; padding-bottom: 10px;
+          border-bottom: 1px solid #e0e6ed;
+        }
+        .dark .section-label { border-color: #1b2e4b; }
+    </style>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+    <svg width="64" height="64" viewBox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+            <animateTransform attributeName="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatCount="indefinite"/>
+        </path>
+    </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+    <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+    <div class="main-content flex flex-col min-h-screen">
+        <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+        <div class="animate__animated p-6" :class="[$store.app.animation]">
+            <div >
+
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 fade-up d1">
+                    <div>
+                        <h5 class="font-bold text-xl dark:text-white-light">Add New Admin</h5>
+                        <p class="text-white-dark text-xs mt-0.5">Naya admin account create karo</p>
+                    </div>
+                    <a th:href="@{/admin/list}" class="btn btn-outline-secondary gap-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                            <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Back to List
+                    </a>
+                </div>
+
+                <!-- Error banner -->
+                <div th:if="${error}" class="mb-4 p-3 rounded-xl fade-up"
+                     style="background:#e7515a15;border:1px solid #e7515a30;color:#e7515a;">
+                    ⚠ <span th:text="${error}">Error</span>
+                </div>
+
+                <form th:action="@{/admin/register}" th:object="${userDto}"
+                      enctype="multipart/form-data" method="post">
+
+                    <!-- ── AVATAR SECTION ── -->
+                    <div class="panel fade-up d1 mb-5">
+                        <div class="flex flex-col sm:flex-row items-center gap-6">
+
+                            <!-- Avatar -->
+                            <div class="avatar-zone flex-shrink-0">
+                                <img id="avatarPreview" src="/images/default.png"
+                                     alt="Profile" class="avatar-img">
+                                <label for="imageInput" class="avatar-upload-btn" title="Upload photo">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                        <path d="M12 4L12 14M12 4L9 7M12 4L15 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path opacity="0.5" d="M20 16V18C20 19.1046 19.1046 20 18 20H6C4.89543 20 4 19.1046 4 18V16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                                    </svg>
+                                </label>
+                                <input type="file" id="imageInput" name="image" class="hidden"
+                                       accept="image/*" onchange="previewAvatar(this)">
+                            </div>
+
+                            <div>
+                                <p class="font-bold dark:text-white-light mb-1">Profile Photo</p>
+                                <p class="text-xs text-white-dark mb-3">JPG, PNG ya GIF. Max 2MB.</p>
+                                <label for="imageInput" class="btn btn-outline-primary btn-sm cursor-pointer">
+                                    Choose Photo
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── BASIC INFO ── -->
+                    <div class="panel fade-up d2 mb-5">
+                        <p class="section-label">Basic Information</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+                            <div>
+                                <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                                    Full Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" th:field="*{name}" class="form-input"
+                                       placeholder="e.g. Mohd Sakib" required>
+                            </div>
+
+                            <div>
+                                <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                                    Date of Birth <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" th:field="*{dob}" class="form-input" required>
+                            </div>
+
+                            <div>
+                                <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                                    Username <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" th:field="*{username}" id="username"
+                                       class="form-input" placeholder="e.g. sakib_admin"
+                                       required autocomplete="off">
+                                <span class="field-msg" id="usernameMsg"></span>
+                            </div>
+
+                            <div>
+                                <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <input type="email" th:field="*{email}" id="email"
+                                       class="form-input" placeholder="admin@example.com"
+                                       required autocomplete="off">
+                                <span class="field-msg" id="emailMsg"></span>
+                            </div>
+
+                            <div>
+                                <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">Gender</label>
+                                <select th:field="*{gender}" class="form-input">
+                                    <option value="MALE">Male</option>
+                                    <option value="FEMALE">Female</option>
+                                </select>
+                            </div>
+
+
+
+                        </div>
+                    </div>
+
+                    <!-- ── PASSWORD SECTION ── -->
+                    <div class="panel fade-up d3 mb-5">
+                        <p class="section-label">Set Password</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+                            <div>
+                                <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                                    Password <span class="text-danger">*</span>
+                                </label>
+                                <div class="pass-wrap">
+                                    <input type="password" th:field="*{password}" id="password"
+                                           class="form-input pr-10" placeholder="Min 8 characters"
+                                           required oninput="checkStrength(this.value)">
+                                    <span class="pass-eye" onclick="togglePass('password', this)">
+                    <svg width="16" height="16" id="eye1" viewBox="0 0 24 24" fill="none">
+                      <path d="M3.27 15.3C2.42 14.19 2 13.64 2 12C2 10.36 2.42 9.81 3.27 8.7C4.97 6.5 7.82 4 12 4C16.18 4 19.03 6.5 20.73 8.7C21.58 9.81 22 10.36 22 12C22 13.64 21.58 14.19 20.73 15.3C19.03 17.5 16.18 20 12 20C7.82 20 4.97 17.5 3.27 15.3Z" stroke="currentColor" stroke-width="1.5"/>
+                      <path d="M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12Z" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                  </span>
+                                </div>
+                                <!-- Strength bar -->
+                                <div class="strength-bar">
+                                    <div class="strength-fill" id="strengthFill"></div>
+                                </div>
+                                <span class="field-msg" id="strengthMsg"></span>
+                            </div>
+
+                        </div>
+
+                        <!-- Password hints -->
+                        <div class="mt-4 p-3 rounded-xl" style="background:#4361ee08;border:1px solid #4361ee20;">
+                            <p class="text-xs font-bold mb-2" style="color:#4361ee;">Create Strong Password:</p>
+                            <div class="grid grid-cols-2 gap-1">
+                                <span class="text-xs" id="req-len" style="color:#aaa;">• Min 8 characters</span>
+                                <span class="text-xs" id="req-upper" style="color:#aaa;">• Uppercase letter</span>
+                                <span class="text-xs" id="req-num" style="color:#aaa;">• At least 1 number</span>
+                                <span class="text-xs" id="req-special" style="color:#aaa;">• Special character</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── BUTTONS ── -->
+                    <div class="flex gap-3 fade-up d3">
+                        <button type="submit" class="btn btn-primary px-8 gap-2">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                                <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            Create Admin
+                        </button>
+                        <a th:href="@{/admin/list}" class="btn btn-outline-secondary px-6">Cancel</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark">
+            © <span id="fy">2026</span>. Mohd Sakib. All rights reserved.
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('fy').textContent = new Date().getFullYear();
+
+    // Avatar preview
+    function previewAvatar(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          document.getElementById('avatarPreview').src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    // Password eye toggle
+    function togglePass(fieldId, btn) {
+      const input = document.getElementById(fieldId);
+      const isText = input.type === 'text';
+      input.type = isText ? 'password' : 'text';
+      btn.style.color = isText ? '#888' : '#4361ee';
+    }
+
+    // Password strength
+    function checkStrength(val) {
+      const fill = document.getElementById('strengthFill');
+      const msg  = document.getElementById('strengthMsg');
+      const reqs = {
+        len:     val.length >= 8,
+        upper:   /[A-Z]/.test(val),
+        num:     /\d/.test(val),
+        special: /[!@#$%^&*(),.?":{}|<>]/.test(val)
+      };
+
+      // Update requirement dots
+      document.getElementById('req-len').style.color     = reqs.len     ? '#00ab55' : '#aaa';
+      document.getElementById('req-upper').style.color   = reqs.upper   ? '#00ab55' : '#aaa';
+      document.getElementById('req-num').style.color     = reqs.num     ? '#00ab55' : '#aaa';
+      document.getElementById('req-special').style.color = reqs.special ? '#00ab55' : '#aaa';
+
+      const score = Object.values(reqs).filter(Boolean).length;
+      const levels = [
+        { w: '0%',   bg: '#e0e6ed', text: '' },
+        { w: '25%',  bg: '#e7515a', text: 'Weak' },
+        { w: '50%',  bg: '#e2a03f', text: 'Fair' },
+        { w: '75%',  bg: '#4361ee', text: 'Good' },
+        { w: '100%', bg: '#00ab55', text: 'Strong 💪' },
+      ];
+      const l = levels[score];
+      fill.style.width = l.w;
+      fill.style.background = l.bg;
+      msg.textContent  = l.text;
+      msg.style.color  = l.bg;
+      checkMatch();
+    }
+
+    // Password match
+    function checkMatch() {
+      const p1 = document.getElementById('password').value;
+      const p2 = document.getElementById('confirmPassword').value;
+      const msg = document.getElementById('matchMsg');
+      if (!p2) { msg.textContent = ''; return; }
+      if (p1 === p2) {
+        msg.textContent = '✔ Passwords match';
+        msg.className = 'field-msg field-ok';
+      } else {
+        msg.textContent = '✘ Passwords do not match';
+        msg.className = 'field-msg field-err';
+      }
+    }
+
+    // Username + Email AJAX check
+    $(document).ready(function () {
+      $('#username').on('keyup', function () {
+        const val = $(this).val().trim();
+        const msg = $('#usernameMsg');
+        if (val.length < 3) {
+          msg.text('Too short (min 3 chars)').attr('class', 'field-msg field-warn'); return;
+        }
+        $.get('/check-username', { username: val }, function (res) {
+          if (res === 'AVAILABLE') {
+            msg.text('✔ Username available').attr('class', 'field-msg field-ok');
+          } else {
+            msg.text('✘ Already taken').attr('class', 'field-msg field-err');
+          }
+        });
+      });
+
+      $('#email').on('keyup', function () {
+        const val = $(this).val().trim();
+        const msg = $('#emailMsg');
+        if (!val.includes('@')) {
+          msg.text('Invalid email').attr('class', 'field-msg field-warn'); return;
+        }
+        $.get('/check-email', { email: val }, function (res) {
+          if (res === 'AVAILABLE') {
+            msg.text('✔ Email available').attr('class', 'field-msg field-ok');
+          } else {
+            msg.text('✘ Already registered').attr('class', 'field-msg field-err');
+          }
+        });
+      });
+    });
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

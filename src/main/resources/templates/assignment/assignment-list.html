@@ -1,0 +1,770 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Assignment List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+    <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+    <script src="/js/perfect-scrollbar.min.js"></script>
+    <script defer="" src="/js/popper.min.js"></script>
+    <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+    <script defer="" src="/js/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        /* ── Progress slider popup ── */
+        .progress-wrap { position: relative; cursor: pointer; }
+        .progress-wrap:hover .progress-edit-hint { opacity: 1; }
+        .progress-edit-hint {
+            opacity: 0;
+            position: absolute;
+            top: -22px; left: 50%; transform: translateX(-50%);
+            background: #333; color: #fff;
+            font-size: 10px; padding: 2px 8px; border-radius: 6px;
+            white-space: nowrap; pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        /* Progress modal */
+        .progress-modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.55); z-index: 9999;
+            align-items: center; justify-content: center;
+        }
+        .progress-modal-overlay.open { display: flex; }
+        .progress-modal {
+            background: #fff; border-radius: 16px;
+            padding: 28px 32px; min-width: 320px; max-width: 400px; width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            animation: fadeInUp 0.25s ease;
+        }
+        .dark .progress-modal { background: #1b2e4b; }
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+        /* Custom slider */
+        .prog-slider {
+            -webkit-appearance: none; appearance: none;
+            width: 100%; height: 8px; border-radius: 8px;
+            background: #e0e6ed; outline: none; cursor: pointer;
+        }
+        .prog-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #4361ee; cursor: pointer;
+            box-shadow: 0 2px 8px rgba(67,97,238,0.4);
+            transition: background 0.2s;
+        }
+        .prog-slider::-webkit-slider-thumb:hover { background: #3651d4; }
+
+        /* isAccepted select */
+        .accepted-select {
+            border-radius: 6px; padding: 3px 8px;
+            font-size: 12px; font-weight: 600;
+            cursor: pointer; outline: none;
+            background: transparent;
+        }
+    </style>
+
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar ? 'toggle-sidebar' : '', $store.app.theme === 'dark' || $store.app.isDarkMode ? 'dark' : '', $store.app.menu, $store.app.layout, $store.app.rtlClass]">
+
+<div x-cloak="" class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden' : !$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+
+<!-- screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+    <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+        </path>
+        <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+        </path>
+    </svg>
+</div>
+
+<!-- ── Progress Edit Modal ── -->
+<div class="progress-modal-overlay" id="progressModalOverlay">
+    <div class="progress-modal">
+        <div class="flex items-center justify-between mb-4">
+            <h6 style="font-weight:800; font-size:16px;" class="dark:text-white">Update Progress</h6>
+            <button onclick="closeProgressModal()"
+                    style="background:none;border:none;cursor:pointer;font-size:20px;color:#888;">✕</button>
+        </div>
+
+        <!-- Big % display -->
+        <div class="text-center mb-4">
+            <span id="modalPercDisplay"
+                  style="font-size:48px; font-weight:900; color:#4361ee; line-height:1;">0%</span>
+        </div>
+
+        <!-- Slider -->
+        <input type="range" id="modalSlider" class="prog-slider mb-3"
+               min="0" max="100" step="1" value="0"
+               oninput="onSliderInput(this.value)">
+
+        <!-- Tick marks -->
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:#888; margin-bottom:20px;">
+            <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+        </div>
+
+        <!-- Quick presets -->
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px;">
+            <button onclick="setPreset(0)"   class="btn btn-xs btn-outline-secondary" style="font-size:11px;">0%</button>
+            <button onclick="setPreset(25)"  class="btn btn-xs btn-outline-secondary" style="font-size:11px;">25%</button>
+            <button onclick="setPreset(50)"  class="btn btn-xs btn-outline-secondary" style="font-size:11px;">50%</button>
+            <button onclick="setPreset(75)"  class="btn btn-xs btn-outline-secondary" style="font-size:11px;">75%</button>
+            <button onclick="setPreset(100)" class="btn btn-xs btn-outline-success"   style="font-size:11px;">100% ✓</button>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+            <button onclick="saveProgress()" class="btn btn-primary" style="flex:1;">Save</button>
+            <button onclick="closeProgressModal()" class="btn btn-outline-secondary" style="flex:1;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+
+    <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+    <div class="main-content flex flex-col min-h-screen">
+
+        <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+        <div class="animate__animated p-6" :class="[$store.app.animation]">
+
+            <div class="panel mt-6">
+                <div class="flex items-center justify-between mb-5">
+                    <h5 class="font-semibold text-lg dark:text-white-light">Assignment List</h5>
+
+                    <div class="flex items-center gap-2">
+                        <!-- All Employee Notes — ADMIN only -->
+<!--                        <a th:if="${admin.role.name() == 'ADMIN'}"-->
+<!--                           th:href="@{/assignment/all-employee-notes}"-->
+<!--                           class="btn btn-outline-info gap-2">-->
+<!--                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">-->
+<!--                                <path d="M3 5H21M3 10H21M3 15H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>-->
+<!--                            </svg>-->
+<!--                            All Notes-->
+<!--                        </a>-->
+                        <!-- Add Assignment — ADMIN only -->
+                        <a th:if="${admin.role.name() == 'ADMIN'}"
+                           th:href="@{/assignment/add}" class="btn btn-primary gap-2">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M15 12H12M12 12H9M12 12V9M12 12V15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            Add Assignment
+                        </a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="assignmentTable" class="display" style="width:100%">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee</th>
+                            <th>Project</th>
+                            <th>Priority</th>
+                            <th>Progress</th>
+                            <th>StartFrom</th>
+                            <th>Deadline </th>
+                            <th>Acceptance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+            © <span id="footer-year">2026</span>. Mohd Sakib. All rights reserved.
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    var isAdmin = [[${#authorization.expression('hasRole(''ADMIN'')')}]];
+</script>
+
+<script>
+    var table;
+    var currentProgressId = null;
+
+    $(document).ready(function () {
+
+        var columns = [
+            // #
+            {
+                data: null,
+                render: function (data, type, row, meta) { return meta.row + 1; }
+            },
+
+            // Employee
+            {
+                data: 'employeeName',
+                render: function (data) {
+                    return `<div class="font-semibold" style="white-space:nowrap;">${data || '—'}</div>`;
+                }
+            },
+
+            // Project
+            {
+                data: 'projectName',
+                render: function (data) {
+                    return `<div class="font-semibold" style="white-space:nowrap;">${data || '—'}</div>`;
+                }
+            },
+
+            // Priority
+            {
+                data: 'priority',
+                render: function (data) {
+                    const map = {
+                        HIGH:   { bg:'#e7515a20', color:'#e7515a', border:'#e7515a' },
+                        MEDIUM: { bg:'#e2a03f20', color:'#e2a03f', border:'#e2a03f' },
+                        LOW:    { bg:'#00ab5520', color:'#00ab55', border:'#00ab55' }
+                    };
+                    const c = map[data];
+                    if (!c) return `<span class="text-white-dark text-xs">—</span>`;
+                    return `<span style="background:${c.bg}; color:${c.color}; border:1px solid ${c.border};
+                                        padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700;">
+                                ${data}
+                            </span>`;
+                }
+            },
+
+            // Progress — clickable for employee, readonly bar for admin
+            {
+                data: 'progress',
+                render: function (data, type, row) {
+                    const pct   = data || 0;
+                    let color;
+                    if      (pct < 30) color = '#e7515a';
+                    else if (pct < 60) color = '#e2a03f';
+                    else if (pct < 90) color = '#4361ee';
+                    else               color = '#00ab55';
+
+                    const bar = `
+                        <div style="background:#e0e6ed; border-radius:20px; height:16px; overflow:hidden; min-width:110px;">
+                            <div style="width:${pct}%; height:100%; background:${color}; border-radius:20px;
+                                        display:flex; align-items:center; justify-content:center;
+                                        min-width:${pct > 0 ? '32px' : '0'};">
+                                <span style="color:#fff; font-size:10px; font-weight:800;">${pct}%</span>
+                            </div>
+                        </div>`;
+
+                    // Employee — clickable to edit
+                    if (!isAdmin) {
+                        return `
+                            <div class="progress-wrap" onclick="openProgressModal(${row.id}, ${pct})"
+                                 title="Click to update progress" style="min-width:120px;">
+                                <div class="progress-edit-hint">✏ Edit</div>
+                                ${bar}
+                            </div>`;
+                    }
+                    // Admin — readonly
+                    return `<div style="min-width:120px;">${bar}</div>`;
+                }
+            },
+
+            // Start From
+            {
+            data: 'startFrom',
+            render: function (data) {
+              return data
+                ? `<span style="font-size:12px;">${formatDatePretty(data)}</span>`
+                : '<span class="text-white-dark">—</span>';
+            }
+          },
+
+            // Deadline
+           {
+    data: 'deadline',
+    render: function (data) {
+        if (!data) {
+            return '<span class="text-white-dark">—</span>';
+        }
+
+        const isOverdue = new Date(data) < new Date();
+
+        return `
+            <span style="
+                font-size:12px;
+                color:${isOverdue ? '#e7515a' : 'inherit'};
+                font-weight:${isOverdue ? '700' : 'normal'};
+            ">
+                ${formatDatePretty(data)}
+                ${isOverdue ? ' ⚠' : ''}
+            </span>
+        `;
+    }
+},
+
+            // isAccepted — dropdown for employee, badge for admin
+            {
+                data: 'isAccepted',
+                render: function (data, type, row) {
+                    const colorMap = {
+                        PENDING:  '#e2a03f',
+                        ACCEPTED: '#00ab55',
+                        CANCELED: '#e7515a'
+                    };
+                    const color = colorMap[data] || '#888';
+
+                    // Employee — editable dropdown
+                    if (!isAdmin) {
+                        const isAccepted = data === 'ACCEPTED';
+                        const disabled   = isAccepted ? 'disabled' : '';
+                        return `
+                            <select ${disabled}
+                                    class="accepted-select"
+                                    onchange="updateAccepted(${row.id}, this.value, '${data}')"
+                                    style="border:1px solid ${color}; color:${color};">
+                                <option value="PENDING"  ${data==='PENDING'  ? 'selected':''} style="color:#000;">Pending</option>
+                                <option value="ACCEPTED" ${data==='ACCEPTED' ? 'selected':''} style="color:#000;">Accepted</option>
+                                <option value="CANCELED" ${data==='CANCELED' ? 'selected':''} style="color:#000;">Canceled</option>
+                            </select>`;
+                    }
+
+                    // Admin — badge only
+                    const icons = {
+                        PENDING:  `<path d="M12 8v4l3 3" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
+                                   <circle cx="12" cy="12" r="9" stroke="${color}" stroke-width="2"/>`,
+                        ACCEPTED: `<path d="M5 13l4 4L19 7" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+                        CANCELED: `<path d="M6 18L18 6M6 6l12 12" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>`
+                    };
+                    const labels = { PENDING:'Pending', ACCEPTED:'Accepted', CANCELED:'Canceled' };
+                    return `
+                        <span style="background:${color}20; color:${color}; border:1px solid ${color};
+                                     padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700;
+                                     display:inline-flex; align-items:center; gap:5px;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                                ${icons[data] || icons['PENDING']}
+                            </svg>
+                            ${labels[data] || data}
+                        </span>`;
+                }
+            },
+
+
+
+            {
+    data: 'status',
+    render: function (data, type, row) {
+
+        const colorMap = {
+            'PENDING': '#f59f00',      // orange
+            'IN PROGRESS': '#0dcaf0',  // blue
+            'COMPLETED': '#00ab55',    // green
+            'ON HOLD': '#6c757d',      // gray
+            'CANCELLED': '#e7515a'     // red
+        };
+
+        const color = colorMap[data] || '#000';
+
+        return `
+            <select onchange="updateStatus(${row.id}, this.value)"
+                style="
+                    border: 1px solid ${color};
+                    color: ${color};
+                    border-radius: 6px;
+                    padding: 4px 8px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    outline: none;
+                    background: transparent;
+                    cursor: pointer;
+                ">
+
+                <option value="PENDING" ${data === 'PENDING' ? 'selected' : ''} style="color:black;">PENDING</option>
+                <option value="IN PROGRESS" ${data === 'IN PROGRESS' ? 'selected' : ''} style="color:black;">IN PROGRESS</option>
+                <option value="COMPLETED" ${data === 'COMPLETED' ? 'selected' : ''} style="color:black;">COMPLETED</option>
+                <option value="ON HOLD" ${data === 'ON HOLD' ? 'selected' : ''} style="color:black;">ON HOLD</option>
+                <option value="CANCELLED" ${data === 'CANCELLED' ? 'selected' : ''} style="color:black;">CANCELLED</option>
+            </select>
+        `;
+    }
+},
+
+
+
+
+            // Actions
+            {
+                data: 'id',
+                className: 'text-center',
+                width: '150px',
+                render: function (data, type, row) {
+                    let html = `<div class="flex items-center justify-center gap-1">`;
+
+                    // View (everyone)
+                    html += `
+                        <a href="/assignment/view/${data}" class="btn btn-sm btn-outline-info gap-1" title="View">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                                <path d="M3.27 15.3C2.42 14.19 2 13.64 2 12C2 10.36 2.42 9.81 3.27 8.7C4.97 6.5 7.82 4 12 4C16.18 4 19.03 6.5 20.73 8.7C21.58 9.81 22 10.36 22 12C22 13.64 21.58 14.19 20.73 15.3C19.03 17.5 16.18 20 12 20C7.82 20 4.97 17.5 3.27 15.3Z" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12Z" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                        </a>`;
+
+                         // Edit
+                        html += `
+                            <a href="/assignment/edit/${data}" class="btn btn-sm btn-outline-warning gap-1" title="Edit">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                                    <path d="M15.29 3.15L14.36 4.08L5.84 12.6L4.17 18.8C4.1 19.09 4.36 19.36 4.65 19.28L10.85 17.62L19.38 9.09L20.3 8.17C21.23 7.24 21.23 5.74 20.3 4.82L19.64 4.15C18.71 3.22 17.21 3.22 16.29 4.15L15.29 3.15Z" stroke="currentColor" stroke-width="1.5"/>
+                                </svg>
+                            </a>`;
+
+
+                                                    // Actions column ke render function mein ye add karein:
+html += `
+    <a href="/assignment/conversation/${data}" class="btn btn-sm btn-outline-primary gap-1" title="Conversation">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+Chat
+    </a>`;
+
+                    if (isAdmin) {
+
+
+                        // Admin notes
+<!--                        html += `-->
+<!--                            <a href="/assignment/add-notes/${data}" class="btn btn-sm btn-outline-secondary gap-1" title="Admin Notes">-->
+<!--                                <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">-->
+<!--                                        <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>-->
+<!--                                    </svg>-->
+<!--                            </a>`;-->
+
+                        // View employee notes
+<!--                        html += `-->
+<!--                            <a href="/assignment/view-employee-notes/${data}" class="btn btn-sm btn-outline-primary gap-1" title="Employee Notes">-->
+<!--                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">-->
+<!--                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>-->
+<!--                                    <polyline points="14 2 14 8 20 8"/>-->
+<!--                                    <line x1="8" y1="13" x2="16" y2="13"/>-->
+<!--                                    <line x1="8" y1="16" x2="16" y2="16"/>-->
+<!--                                    <line x1="8" y1="19" x2="13" y2="19"/>-->
+<!--                                </svg>-->
+<!--                            </a>`;-->
+
+                        // Delete
+                        html += `
+                            <button onclick="confirmDeleteAssignment(${data})" class="btn btn-sm btn-outline-danger gap-1" title="Delete">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                                    <path d="M20.5 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path d="M18.83 8.5L18.37 15.4C18.2 18.05 18.11 19.38 17.24 20.19C16.38 21 15.05 21 12.39 21H11.61C8.95 21 7.62 21 6.76 20.19C5.89 19.38 5.8 18.05 5.63 15.4L5.17 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path opacity="0.5" d="M9.5 11L10 16M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </button>`;
+                    } else {
+                        // Employee — add own notes
+
+                        html += `
+                            <a href="/assignment/add-employee-notes/${data}" class="btn btn-sm btn-outline-primary gap-1" title="Add Note">
+                                <svg width="16" height="16" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                    </svg>
+                            </a>`;
+
+                        // Employee — view admin notes
+                        html += `
+                            <a href="/assignment/view-admin-notes/${data}" class="btn btn-sm btn-outline-secondary gap-1" title="Admin Notes">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="8" y1="13" x2="16" y2="13"/>
+                                    <line x1="8" y1="16" x2="16" y2="16"/>
+                                    <line x1="8" y1="19" x2="13" y2="19"/>
+                                </svg>
+                            </a>`;
+                    }
+
+                    html += `</div>`;
+                    return html;
+                }
+            }
+        ];
+
+        table = $('#assignmentTable').DataTable({
+            ajax: { url: '/assignment/list-data', dataSrc: '' },
+            columns: columns,
+           
+        });
+    });
+
+    // ══════════════════════════════════════════
+    //  PROGRESS MODAL
+    // ══════════════════════════════════════════
+    function openProgressModal(id, currentPct) {
+        currentProgressId = id;
+        document.getElementById('modalSlider').value        = currentPct;
+        document.getElementById('modalPercDisplay').textContent = currentPct + '%';
+        updateSliderColor(currentPct);
+        document.getElementById('progressModalOverlay').classList.add('open');
+    }
+
+    function closeProgressModal() {
+        document.getElementById('progressModalOverlay').classList.remove('open');
+        currentProgressId = null;
+    }
+
+    function onSliderInput(val) {
+        document.getElementById('modalPercDisplay').textContent = val + '%';
+        updateSliderColor(parseInt(val));
+    }
+
+    function updateSliderColor(val) {
+        let color;
+        if      (val < 30) color = '#e7515a';
+        else if (val < 60) color = '#e2a03f';
+        else if (val < 90) color = '#4361ee';
+        else               color = '#00ab55';
+
+        const slider = document.getElementById('modalSlider');
+        slider.style.accentColor = color;
+        document.getElementById('modalPercDisplay').style.color = color;
+    }
+
+    function setPreset(val) {
+        document.getElementById('modalSlider').value = val;
+        onSliderInput(val);
+    }
+
+    function saveProgress() {
+        const progress = parseInt(document.getElementById('modalSlider').value);
+        $.ajax({
+            url: '/assignment/update-progress',
+            type: 'POST',
+            data: { id: currentProgressId, progress: progress },
+            success: function () {
+                window.Swal.fire({
+                    toast: true, position: 'top-end', icon: 'success',
+                    title: 'Progress updated to ' + progress + '%!',
+                    showConfirmButton: false, timer: 2000, timerProgressBar: true, padding: '1em',
+                });
+                closeProgressModal();
+                table.ajax.reload(null, false);
+            },
+            error: function () {
+                window.Swal.fire({
+                    toast: true, position: 'top-end', icon: 'error',
+                    title: 'Error updating progress!',
+                    showConfirmButton: false, timer: 2500, timerProgressBar: true, padding: '1em',
+                });
+            }
+        });
+    }
+
+    // Close modal on overlay click
+    document.getElementById('progressModalOverlay').addEventListener('click', function (e) {
+        if (e.target === this) closeProgressModal();
+    });
+
+    // ══════════════════════════════════════════
+    //  isACCEPTED UPDATE
+    // ══════════════════════════════════════════
+    window.updateAccepted = function (id, newVal, currentVal) {
+        if (currentVal === 'ACCEPTED') {
+            window.Swal.fire({
+                toast: true, position: 'top-end', icon: 'error',
+                title: 'Already accepted! Cannot be changed.',
+                showConfirmButton: false, timer: 2500, timerProgressBar: true, padding: '1em',
+            });
+            table.ajax.reload(null, false);
+            return;
+        }
+
+        if (newVal === 'ACCEPTED') {
+            window.Swal.fire({
+                title: 'Accept this assignment?',
+                text: 'Cannot be changed after acceptance!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, accept!',
+                cancelButtonText: 'Cancel',
+                padding: '2em',
+            }).then(result => {
+                if (result.isConfirmed) doUpdateAccepted(id, newVal);
+                else table.ajax.reload(null, false);
+            });
+            return;
+        }
+
+        doUpdateAccepted(id, newVal);
+    };
+
+    function doUpdateAccepted(id, val) {
+        $.ajax({
+            url: '/assignment/update-accepted',
+            type: 'POST',
+            data: { id: id, accepted: val },
+            success: function () {
+                window.Swal.fire({
+                    toast: true, position: 'top-end', icon: 'success',
+                    title: 'Updated to ' + val + '!',
+                    showConfirmButton: false, timer: 2000, timerProgressBar: true, padding: '1em',
+                });
+                table.ajax.reload(null, false);
+            },
+            error: function () {
+                window.Swal.fire({
+                    toast: true, position: 'top-end', icon: 'error',
+                    title: 'Error updating!',
+                    showConfirmButton: false, timer: 2500, timerProgressBar: true, padding: '1em',
+                });
+            }
+        });
+    }
+
+    // ══════════════════════════════════════════
+    //  DELETE
+    // ══════════════════════════════════════════
+    function confirmDeleteAssignment(id) {
+        const swal = window.Swal.mixin({
+            confirmButtonClass: 'btn btn-secondary',
+            cancelButtonClass: 'btn btn-dark ltr:mr-3 rtl:ml-3',
+            buttonsStyling: false,
+        });
+        swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'No, cancel!',
+            reverseButtons: true,
+            padding: '2em',
+        }).then(result => {
+            if (result.value) {
+                $.ajax({
+                    url: '/assignment/delete/' + id,
+                    type: 'DELETE',
+                    success: function () {
+                        window.Swal.fire({
+                            toast: true, position: 'top-end', icon: 'success',
+                            title: 'Assignment deleted!',
+                            showConfirmButton: false, timer: 3000, timerProgressBar: true, padding: '1em',
+                        });
+                        table.ajax.reload(null, false);
+                    },
+                    error: function () {
+                        window.Swal.fire({
+                            toast: true, position: 'top-end', icon: 'error',
+                            title: 'Cannot delete this assignment!',
+                            showConfirmButton: false, timer: 2500, timerProgressBar: true, padding: '1em',
+                        });
+                    }
+                });
+            } else if (result.dismiss === window.Swal.DismissReason.cancel) {
+                swal.fire('Cancelled', 'Assignment is safe!', 'error');
+            }
+        });
+    }
+
+    // ══════════════════════════════════════════
+    //  TOASTS on page load
+    // ══════════════════════════════════════════
+    window.addEventListener('load', function () {
+        const p = new URLSearchParams(window.location.search);
+        if (p.get('success') === 'saved') {
+            window.Swal.fire({ toast:true, position:'top-end', icon:'success', title:'Assignment saved!', showConfirmButton:false, timer:3000, timerProgressBar:true, padding:'1em' });
+        }
+        if (p.get('success') === 'updated') {
+            window.Swal.fire({ toast:true, position:'top-end', icon:'success', title:'Assignment updated!', showConfirmButton:false, timer:3000, timerProgressBar:true, padding:'1em' });
+        }
+    });
+
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+</script>
+<script>
+    function updateStatus(id, newStatus) {
+        fetch(`/assignment/update-status/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                status: newStatus
+            })
+        })
+        .then(response => {
+            if (response.ok) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Status updated successfully',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true
+                });
+            } else {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'error',
+                    title: 'Failed to update status',
+                    showConfirmButton: false,
+                    timer: 2000
+                });
+            }
+        })
+        .catch(error => {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: 'Something went wrong',
+                showConfirmButton: false,
+                timer: 2000
+            });
+
+            console.error("Error:", error);
+        });
+    }
+</script>
+
+
+<!--Changle date format-->
+<script>
+    function formatDatePretty(dateStr) {
+   if (!dateStr) return '';
+
+   const date = new Date(dateStr);
+
+   return date.toLocaleDateString('en-GB', {
+       day: '2-digit',
+       month: 'long',
+       year: 'numeric'
+   });
+}
+</script>
+
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer="" src="/js/alpine-ui.min.js"></script>
+<script defer="" src="/js/alpine-focus.min.js"></script>
+<script defer="" src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+
+</body>
+</html>

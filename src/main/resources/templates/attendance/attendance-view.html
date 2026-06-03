@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Attendance Detail</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" href="/css/style.css">
+  <link defer rel="stylesheet" type="text/css" href="/css/animate.css">
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer src="/js/popper.min.js"></script>
+  <script defer src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer src="/js/sweetalert.min.js"></script>
+
+  <style>
+    body { font-family: 'Nunito', sans-serif; }
+
+    /* Fade Up Animation */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up   { animation: fadeUp .45s ease both; }
+    .d-1{animation-delay:.05s}.d-2{animation-delay:.12s}.d-3{animation-delay:.18s}.d-4{animation-delay:.24s}
+
+    /* Hero Card Gradients */
+    .hero-card-present { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color: #86efac; }
+    .hero-card-late    { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #fcd34d; }
+    .hero-card-absent  { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-color: #fca5a5; }
+    .hero-card-half    { background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%); border-color: #67e8f9; }
+
+    .dark .hero-card-present { background: linear-gradient(135deg, #052e16 0%, #14532d 100%); border-color: #166534; }
+    .dark .hero-card-late    { background: linear-gradient(135deg, #422006 0%, #713f12 100%); border-color: #a16207; }
+    .dark .hero-card-absent  { background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%); border-color: #b91c1c; }
+    .dark .hero-card-half    { background: linear-gradient(135deg, #083344 0%, #155e75 100%); border-color: #0891b2; }
+
+    /* Info Card Styles */
+    .info-card {
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      overflow: hidden;
+    }
+    .dark .info-card { border-color: #1e293b; background: #0f172a; }
+
+    .detail-row {
+      display: flex; align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid #f3f4f6;
+      transition: background 0.2s;
+    }
+    .dark .detail-row { border-color: #1e293b; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row:hover { background: #f9fafb; }
+    .dark .detail-row:hover { background: #1e293b; }
+
+    /* Icons */
+    .icon-box {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      margin-right: 14px; flex-shrink: 0;
+    }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 24px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 8px; top: 4px; bottom: 0;
+      width: 2px; background: #e5e7eb;
+    }
+    .dark .timeline::before { background: #334155; }
+    .tl-item { position: relative; padding-bottom: 20px; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot {
+      position: absolute; left: -20px; top: 2px;
+      width: 12px; height: 12px; border-radius: 50%;
+      border: 2px solid #fff;
+    }
+    .dark .tl-dot { border-color: #0f172a; }
+  </style>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <!-- SVG Loader -->
+  <svg width="64" height="64" viewBox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animateTransform attributeName="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatCount="indefinite"/>
+    </path>
+  </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+  <div class="main-content flex flex-col min-h-screen">
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+    <div class="animate__animated p-4 md:p-6" :class="[$store.app.animation]">
+      <div class="max-w-4xl mx-auto">
+
+        <!-- Back Button -->
+        <div class="mb-5 fade-up d-1">
+          <a th:href="@{/attendance/list}" class="btn btn-outline-secondary gap-2 hover:bg-gray-100 dark:hover:bg-gray-800">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Back to List
+          </a>
+        </div>
+
+        <!-- ── HERO STATUS CARD ── -->
+        <div class="panel mb-5 fade-up d-2 overflow-hidden"
+             th:classappend="${attendance.status == 'PRESENT'} ? 'hero-card-present' : (${attendance.status == 'LATE'} ? 'hero-card-late' : (${attendance.status == 'ABSENT'} ? 'hero-card-absent' : 'hero-card-half'))">
+          <div class="flex flex-col md:flex-row justify-between gap-6 p-6">
+
+            <!-- Left: User Info -->
+            <div class="flex items-center gap-4">
+              <!-- Avatar Placeholder -->
+              <div class="w-14 h-14 rounded-full flex items-center justify-center text-white text-xl font-black shadow-lg"
+                   th:style="${'background: linear-gradient(135deg, #4361ee, #805dca)'}">
+                <span th:text="${#strings.substring(attendance.employeeName, 0, 1)}">N</span>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider opacity-70 mb-1">Attendance Record</p>
+                <h3 class="text-lg font-black dark:text-white" th:text="${attendance.employeeName}">Employee Name</h3>
+                <p class="text-sm font-semibold opacity-80" th:text="${#temporals.format(attendance.attendanceDate, 'EEEE, dd MMMM yyyy')}">Date</p>
+              </div>
+            </div>
+
+            <!-- Right: Status & Time -->
+            <div class="flex flex-col items-start md:items-end gap-2">
+              <div th:switch="${attendance.status}">
+                <span th:case="'PRESENT'" class="px-4 py-1.5 rounded-full text-sm font-bold bg-green-100 text-green-700 border border-green-300 shadow-sm">✓ PRESENT</span>
+                <span th:case="'LATE'" class="px-4 py-1.5 rounded-full text-sm font-bold bg-yellow-100 text-yellow-700 border border-yellow-300 shadow-sm">⚠ LATE</span>
+                <span th:case="'ABSENT'" class="px-4 py-1.5 rounded-full text-sm font-bold bg-red-100 text-red-700 border border-red-300 shadow-sm">✗ ABSENT</span>
+                <span th:case="'HALF_DAY'" class="px-4 py-1.5 rounded-full text-sm font-bold bg-cyan-100 text-cyan-700 border border-cyan-300 shadow-sm">½ HALF DAY</span>
+              </div>
+
+              <!-- Working Hours Badge -->
+              <div class="text-xs font-semibold opacity-80" th:if="${attendance.totalWorkingMinutes != null and attendance.totalWorkingMinutes > 0}">
+                Working Time: <span class="font-mono text-sm" th:text="${attendance.workingTimeFormatted}">0h 0m</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── DETAILED INFO GRID ── -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+          <!-- Card 1: Time Details -->
+          <div class="info-card fade-up d-3">
+            <div class="bg-gray-50 dark:bg-[#1e293b] px-5 py-3 border-b dark:border-gray-700">
+              <h4 class="font-bold text-xs uppercase tracking-wider text-gray-600 dark:text-gray-400">Time Logs</h4>
+            </div>
+
+            <!-- Check In -->
+            <div class="detail-row">
+              <div class="icon-box bg-green-100 text-green-600 dark:bg-green-900/50 dark:text-green-300">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              </div>
+              <div class="flex-1">
+                <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Check-In</p>
+                <p class="text-base font-extrabold dark:text-white" th:text="${attendance.checkInTime != null ? #temporals.format(attendance.checkInTime, 'hh:mm a') : '—'}">—</p>
+              </div>
+              <span class="text-xs text-gray-400" th:text="${attendance.checkInTime != null ? 'On Time' : ''}"></span>
+            </div>
+
+            <!-- Check Out -->
+            <div class="detail-row">
+              <div class="icon-box bg-blue-100 text-blue-600 dark:bg-blue-900/50 dark:text-blue-300">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 3"/></svg>
+              </div>
+              <div class="flex-1">
+                <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Check-Out</p>
+                <p class="text-base font-extrabold dark:text-white" th:text="${attendance.checkOutTime != null ? #temporals.format(attendance.checkOutTime, 'hh:mm a') : 'Pending'}">—</p>
+              </div>
+            </div>
+
+            <!-- Duration -->
+            <div class="detail-row">
+              <div class="icon-box bg-purple-100 text-purple-600 dark:bg-purple-900/50 dark:text-purple-300">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              </div>
+              <div class="flex-1">
+                <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Total Duration</p>
+                <p class="text-base font-extrabold dark:text-white"
+                   th:text="${attendance.workingTimeFormatted != null ? attendance.workingTimeFormatted : (attendance.totalWorkingMinutes != null ? attendance.totalWorkingMinutes + ' mins' : '—')}">—</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Other Info -->
+          <div class="space-y-5 fade-up d-4">
+
+            <!-- Admin Only: Employee Info -->
+            <div class="info-card" th:if="${isAdmin}">
+              <div class="detail-row">
+                <div class="icon-box bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="flex-1">
+                  <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Employee Name</p>
+                  <p class="text-base font-bold dark:text-white" th:text="${attendance.employeeName}">—</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Location Info -->
+            <div class="info-card">
+              <div class="bg-gray-50 dark:bg-[#1e293b] px-5 py-3 border-b dark:border-gray-700">
+                <h4 class="font-bold text-xs uppercase tracking-wider text-gray-600 dark:text-gray-400">Location & Device</h4>
+              </div>
+
+              <!-- IP Address -->
+              <div class="detail-row" th:if="${attendance.ipAddress != null}">
+                <div class="icon-box bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+                </div>
+                <div class="flex-1">
+                  <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">IP Address</p>
+                  <p class="text-sm font-semibold font-mono dark:text-white" th:text="${attendance.ipAddress}">—</p>
+                </div>
+              </div>
+
+              <!-- Location -->
+              <div class="detail-row">
+                <div class="icon-box bg-red-100 text-red-600 dark:bg-red-900/50 dark:text-red-300">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div class="flex-1">
+                  <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Location</p>
+                  <p class="text-sm font-semibold dark:text-white" th:text="${attendance.location != null ? attendance.location : 'Not Captured'}">—</p>
+                </div>
+                <!-- Map Button -->
+                <a th:if="${attendance.latitude != null and attendance.longitude != null}"
+                   th:href="@{'https://www.google.com/maps?q=' + ${attendance.latitude} + ',' + ${attendance.longitude}}"
+                   target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2 text-xs">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="mr-1"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  Map
+                </a>
+              </div>
+            </div>
+
+            <!-- Remarks -->
+            <div class="info-card" th:if="${attendance.remarks != null and !#strings.isEmpty(attendance.remarks)}">
+              <div class="detail-row">
+                <div class="icon-box bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                </div>
+                <div class="flex-1">
+                  <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Remarks</p>
+                  <p class="text-sm dark:text-white mt-1 leading-relaxed" th:text="${attendance.remarks}">—</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+      © <span id="footer-year">2026</span>. Mohd Sakib. All rights reserved.
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+</script>
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

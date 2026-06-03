@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>View User</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation: fadeUp .45s ease both; }
+    .d1{animation-delay:.05s} .d2{animation-delay:.12s} .d3{animation-delay:.18s}
+
+    /* ── Profile hero card ── */
+    .profile-hero {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    /* Cover strip */
+    .cover-strip {
+      height: 110px;
+      background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 60%, #7209b7 100%);
+      position: relative;
+    }
+    .cover-strip::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.07'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Avatar on cover */
+    .avatar-wrap {
+      position: absolute;
+      bottom: -44px; left: 28px;
+    }
+    .profile-avatar {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,.12);
+      display: block;
+    }
+    .dark .profile-avatar { border-color: #0e1726; }
+
+    /* Active badge on avatar */
+    .avatar-status {
+      position: absolute; bottom: 4px; right: 4px;
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid #fff;
+    }
+    .dark .avatar-status { border-color: #0e1726; }
+
+    /* Content below cover */
+    .hero-body {
+      padding: 54px 28px 24px;
+      background: #fff;
+    }
+    .dark .hero-body { background: #0e1726; }
+
+    .hero-name {
+      font-size: 20px; font-weight: 900;
+      color: #24292f; margin-bottom: 4px;
+    }
+    .dark .hero-name { color: #fff; }
+
+    .hero-meta {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    /* Role badge */
+    .role-badge {
+      padding: 3px 12px; border-radius: 20px;
+      font-size: 11px; font-weight: 800;
+      letter-spacing: .3px;
+    }
+
+    /* Active toggle */
+    .status-toggle-wrap {
+      display: flex; align-items: center; gap: 8px;
+      margin-left: auto;
+    }
+    .status-label {
+      font-size: 12px; font-weight: 700;
+    }
+    /* iOS-style toggle */
+    .toggle-switch {
+      position: relative; width: 42px; height: 24px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: #e0e6ed; border-radius: 24px;
+      cursor: pointer; transition: background .25s;
+    }
+    .dark .toggle-slider { background: #1b2e4b; }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      border-radius: 50%; background: #fff;
+      top: 3px; left: 3px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.2);
+      transition: transform .25s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: #00ab55; }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+    /* ── Info cards ── */
+    .info-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .info-card {
+      background: #f8f9ff;
+      border: 1.5px solid #e0e6ed;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+      transition: border-color .2s;
+    }
+    .dark .info-card { background: #111827; border-color: #1b2e4b; }
+    .info-card:hover { border-color: #4361ee; }
+
+    .info-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .info-label {
+      font-size: 10px; font-weight: 700; color: #888;
+      text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px;
+    }
+    .info-val {
+      font-size: 14px; font-weight: 700;
+      color: #24292f; word-break: break-all;
+    }
+    .dark .info-val { color: #fff; }
+
+    /* ── Action buttons row ── */
+    .action-row {
+      display: flex; align-items: center;
+      gap: 10px; flex-wrap: wrap;
+      padding-top: 18px;
+      border-top: 1px solid #e0e6ed;
+      margin-top: 4px;
+    }
+    .dark .action-row { border-color: #1b2e4b; }
+
+    @media(max-width:540px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .status-toggle-wrap { margin-left: 0; }
+    }
+
+
+
+    /* Naya code: First letter avatar ke liye */
+.profile-initials {
+  background: #4361ee; /* Aapka theme blue color */
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: default;
+}
+
+/* Dark mode ke liye background color change agar chahiye toh */
+.dark .profile-initials {
+  background: #3a0ca3;
+}
+
+  </style>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<!-- screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+    <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+  <div class="main-content flex flex-col min-h-screen">
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+      <div class="max-w-2xl mx-auto">
+
+        <!-- Back button -->
+        <div class="flex items-center justify-between mb-5 fade-up d1">
+          <div>
+            <h5 class="font-bold text-lg dark:text-white-light">User Profile</h5>
+            <p class="text-white-dark text-xs mt-0.5">Account details and Manage Status</p>
+          </div>
+          <a th:href="@{/admin/list}" class="btn btn-outline-secondary gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back
+          </a>
+        </div>
+
+        <!-- ── PROFILE HERO CARD ── -->
+        <div class="panel p-0 fade-up d1 mb-5" style="overflow:hidden;">
+
+<!--          &lt;!&ndash; Cover &ndash;&gt;-->
+<!--          <div class="cover-strip" style="position:relative;">-->
+<!--            <div class="avatar-wrap">-->
+<!--              <img th:src="${viewUser.imageUrl != null ? viewUser.imageUrl : '/images/default.png'}"-->
+<!--                   alt="Profile" class="profile-avatar"-->
+<!--                   onerror="this.src='/images/default.png'">-->
+<!--              &lt;!&ndash; Green = active, Red = inactive &ndash;&gt;-->
+<!--              <div class="avatar-status"-->
+<!--                   th:style="${viewUser.active} ? 'background:#00ab55;' : 'background:#e7515a;'">-->
+<!--              </div>-->
+<!--            </div>-->
+<!--          </div>-->
+
+
+
+          <!-- Cover -->
+          <div class="cover-strip" style="position:relative;">
+            <div class="avatar-wrap">
+
+              <!-- Agar image hai toh ye dikhega -->
+              <img th:if="${viewUser.imageUrl != null}"
+                   th:src="${viewUser.imageUrl}"
+                   alt="Profile" class="profile-avatar">
+
+              <!-- Agar image nahi hai toh ye circle dikhega jisme Name ka first letter hoga -->
+              <div th:unless="${viewUser.imageUrl != null}"
+                   class="profile-avatar profile-initials">
+                <span th:text="${#strings.substring(viewUser.name, 0, 1).toUpperCase()}">U</span>
+              </div>
+
+              <!-- Green = active, Red = inactive -->
+              <div class="avatar-status"
+                   th:style="${viewUser.active} ? 'background:#00ab55;' : 'background:#e7515a;'">
+              </div>
+            </div>
+          </div>
+
+
+
+
+
+
+          <!-- Body -->
+          <div class="hero-body">
+            <div class="hero-name" th:text="${viewUser.name}">User Name</div>
+
+            <div class="hero-meta">
+              <!-- Role badge -->
+              <span class="role-badge"
+                    th:classappend="${viewUser.role == 'ADMIN'} ? '' : ''"
+                    th:style="${viewUser.role == 'ADMIN'}
+                        ? 'background:#4361ee20;color:#4361ee;border:1px solid #4361ee;'
+                        : 'background:#00ab5520;color:#00ab55;border:1px solid #00ab55;'"
+                    th:text="${viewUser.role}">
+                ROLE
+              </span>
+
+              <!-- Account status pill (read-only display) -->
+              <span th:if="${viewUser.active}"
+                    style="background:#00ab5515;color:#00ab55;border:1px solid #00ab5530;
+                           padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;">
+                🟢 Active
+              </span>
+              <span th:unless="${viewUser.active}"
+                    style="background:#e7515a15;color:#e7515a;border:1px solid #e7515a30;
+                           padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;">
+                🔴 Inactive
+              </span>
+
+              <!-- Active / Inactive toggle (admin action) -->
+              <div class="status-toggle-wrap">
+                <span class="status-label text-white-dark">Status</span>
+                <label class="toggle-switch">
+                  <input type="checkbox"
+                         th:checked="${viewUser.active}"
+                         th:onchange="|toggleStatus(${viewUser.id}, this.checked, this)|">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span class="status-label" id="statusText"
+                      th:text="${viewUser.active} ? 'Active' : 'Inactive'"
+                      th:style="${viewUser.active} ? 'color:#00ab55;' : 'color:#e7515a;'">
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ── INFO GRID ── -->
+        <div class="panel fade-up d2 mb-5">
+          <p class="text-xs font-bold text-white-dark uppercase tracking-wider mb-4">Account Information</p>
+
+          <div class="info-grid">
+
+            <!-- Username -->
+            <div class="info-card">
+              <div class="info-icon" style="background:#4361ee15;color:#4361ee;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5"/>
+                  <path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <p class="info-label">Username</p>
+                <p class="info-val" style="font-family:'JetBrains Mono',monospace;font-size:13px;"
+                   th:text="'@' + ${viewUser.username}">@username</p>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="info-card">
+              <div class="info-icon" style="background:#00ab5515;color:#00ab55;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="1.5"/>
+                  <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <div>
+                <p class="info-label">Email</p>
+                <p class="info-val" th:text="${viewUser.email}">email</p>
+              </div>
+            </div>
+
+            <!-- DOB -->
+            <div class="info-card">
+              <div class="info-icon" style="background:#e2a03f15;color:#e2a03f;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                  <path opacity="0.5" d="M8 2v4M16 2v4M3 10h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <p class="info-label">Date of Birth</p>
+                <p class="info-val" th:text="${viewUser.dob != null ? #dates.format(viewUser.dob, 'dd MMM yyyy') : '—'}">—</p>
+              </div>
+            </div>
+
+            <!-- Gender -->
+            <div class="info-card">
+              <div class="info-icon" style="background:#7209b715;color:#7209b7;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/>
+                  <path opacity="0.5" d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <p class="info-label">Gender</p>
+                <p class="info-val"
+                   th:text="${viewUser.gender}">
+                  —
+                </p>
+              </div>
+            </div>
+
+            <!-- Role -->
+            <div class="info-card">
+              <div class="info-icon" style="background:#0dcaf015;color:#0dcaf0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path opacity="0.5" d="M12 2L3 7l9 5 9-5-9-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path opacity="0.3" d="M3 12l9 5 9-5M3 17l9 5 9-5" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <div>
+                <p class="info-label">Role</p>
+                <p class="info-val" th:text="${viewUser.role}">ROLE</p>
+              </div>
+            </div>
+
+            <!-- Account Status -->
+            <div class="info-card">
+              <div class="info-icon"
+                   th:style="${viewUser.active} ? 'background:#00ab5515;color:#00ab55;' : 'background:#e7515a15;color:#e7515a;'">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                  <path th:if="${viewUser.active}" d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path th:unless="${viewUser.active}" d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <p class="info-label">Account Status</p>
+                <p class="info-val"
+                   th:text="${viewUser.active} ? 'Active' : 'Inactive'"
+                   th:style="${viewUser.active} ? 'color:#00ab55;' : 'color:#e7515a;'">
+                  —
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── ACTION BUTTONS ── -->
+        <div class="panel fade-up d3">
+          <div class="action-row">
+            <!-- Edit -->
+            <a th:href="@{/admin/edit/{id}(id=${viewUser.id})}"
+               class="btn btn-warning gap-2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <path d="M15.29 3.15L14.36 4.08L5.84 12.6L4.17 18.8C4.1 19.09 4.36 19.36 4.65 19.28L10.85 17.62L19.38 9.09L20.3 8.17C21.23 7.24 21.23 5.74 20.3 4.82L19.64 4.15C18.71 3.22 17.21 3.22 16.29 4.15L15.29 3.15Z" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              Edit Profile
+            </a>
+
+            <!-- Toggle active/inactive (button version) -->
+            <button th:id="${viewUser.active} ? 'btnDeactivate' : 'btnActivate'"
+                    th:onclick="${viewUser.active}
+                        ? 'toggleStatus(' + ${viewUser.id} + ', false)'
+                        : 'toggleStatus(' + ${viewUser.id} + ', true)'"
+                    th:class="${viewUser.active} ? 'btn btn-outline-danger gap-2' : 'btn btn-outline-success gap-2'">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                <path th:if="${viewUser.active}" d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path th:unless="${viewUser.active}" d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span th:text="${viewUser.active} ? 'Deactivate' : 'Activate'">Toggle</span>
+            </button>
+
+            <!-- Delete -->
+            <button onclick="confirmDelete([[${viewUser.id}]])"
+                    class="btn btn-outline-danger gap-2" style="margin-left:auto;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <path d="M20.5 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M18.83 8.5L18.37 15.4C18.2 18.05 18.11 19.38 17.24 20.19C16.38 21 15.05 21 12.39 21H11.61C8.95 21 7.62 21 6.76 20.19C5.89 19.38 5.8 18.05 5.63 15.4L5.17 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path opacity="0.5" d="M9.5 11L10 16M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              Delete
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="p-6 pt-0 mt-auto text-left dark:text-white-dark">
+      © <span id="fy">2026</span>. Mohd Sakib. All rights reserved.
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  var userId = [[${viewUser.id}]];
+</script>
+
+<script>
+  document.getElementById('fy').textContent = new Date().getFullYear();
+
+  // ── Toggle Active/Inactive ──
+ function toggleStatus(id, isActive, toggleElement) {
+    $.ajax({
+        url: '/admin/toggle-status/' + id,
+        type: 'POST',
+        data: {
+            isActive: isActive
+        },
+        success: function () {
+            location.reload();
+        },
+        error: function () {
+            toggleElement.checked = !isActive;
+        }
+    });
+}
+
+  // ── Delete ──
+  function confirmDelete(id) {
+    window.Swal.mixin({
+      confirmButtonClass: 'btn btn-secondary',
+      cancelButtonClass:  'btn btn-dark ltr:mr-3 rtl:ml-3',
+      buttonsStyling: false,
+    }).fire({
+      title: 'Are you sure?',
+      text: "This user will be permanently deleted!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete!',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true,
+      padding: '2em',
+    }).then(result => {
+      if (result.isConfirmed) {
+        window.location.href = '/admin/delete/' + id;
+      }
+    });
+  }
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

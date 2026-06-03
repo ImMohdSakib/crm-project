@@ -1,0 +1,1567 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>My Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+    <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+    <script src="/js/perfect-scrollbar.min.js"></script>
+    <script defer="" src="/js/popper.min.js"></script>
+    <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+    <script defer="" src="/js/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+
+    <style>
+        /* ── Base ── */
+        body { font-family: 'Nunito', sans-serif; }
+        h1,h2,h3,h4,h5,h6 { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        @keyframes fadeUp    { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes scaleIn   { from{opacity:0;transform:scale(.92)}       to{opacity:1;transform:scale(1)} }
+        @keyframes countUp   { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes shimmer   { 0%{left:-100%} 100%{left:200%} }
+        @keyframes pulse-ring{ 0%,100%{box-shadow:0 0 0 0 rgba(67,97,238,.35)} 60%{box-shadow:0 0 0 10px rgba(67,97,238,0)} }
+
+        .fade-up  { animation: fadeUp .55s ease both; }
+        .scale-in { animation: scaleIn .45s ease both; }
+        .d-1  { animation-delay:.05s } .d-2 { animation-delay:.10s }
+        .d-3  { animation-delay:.15s } .d-4 { animation-delay:.20s }
+        .d-5  { animation-delay:.25s } .d-6 { animation-delay:.30s }
+        .d-7  { animation-delay:.35s } .d-8 { animation-delay:.40s }
+
+        /* ── Hero gradient header ── */
+        .dash-hero {
+          background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 60%, #7209b7 100%);
+          border-radius: 20px;
+          padding: 28px 32px;
+          position: relative;
+          overflow: hidden;
+          color: #fff;
+        }
+        .dash-hero::before {
+          content: '';
+          position: absolute; inset: 0;
+          background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .dash-hero::after {
+          content: '';
+          position: absolute;
+          right: -60px; top: -60px;
+          width: 280px; height: 280px;
+          border-radius: 50%;
+          background: rgba(255,255,255,.06);
+        }
+
+        /* ── KPI Cards ── */
+        .kpi-card {
+          border-radius: 18px;
+          padding: 20px 22px;
+          border: 1.5px solid #e0e6ed;
+          position: relative;
+          overflow: hidden;
+          transition: all .25s;
+          cursor: default;
+        }
+        .dark .kpi-card { border-color: #1b2e4b; }
+        .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(0,0,0,.10); }
+        .kpi-card::after {
+          content: '';
+          position: absolute;
+          right: -20px; bottom: -20px;
+          width: 80px; height: 80px;
+          border-radius: 50%;
+          opacity: .08;
+        }
+        .kpi-card.blue   { background: linear-gradient(135deg,#4361ee12,#4361ee04); }
+        .kpi-card.blue::after   { background:#4361ee; }
+        .kpi-card.green  { background: linear-gradient(135deg,#00ab5512,#00ab5504); }
+        .kpi-card.green::after  { background:#00ab55; }
+        .kpi-card.orange { background: linear-gradient(135deg,#e2a03f12,#e2a03f04); }
+        .kpi-card.orange::after { background:#e2a03f; }
+        .kpi-card.red    { background: linear-gradient(135deg,#e7515a12,#e7515a04); }
+        .kpi-card.red::after    { background:#e7515a; }
+        .kpi-card.purple { background: linear-gradient(135deg,#805dca12,#805dca04); }
+        .kpi-card.purple::after { background:#805dca; }
+        .kpi-card.teal   { background: linear-gradient(135deg,#0dcaf012,#0dcaf004); }
+        .kpi-card.teal::after   { background:#0dcaf0; }
+
+        .kpi-icon {
+          width: 48px; height: 48px; border-radius: 14px;
+          display: flex; align-items: center; justify-content: center;
+          margin-bottom: 14px;
+        }
+        .kpi-num { font-size: 32px; font-weight: 900; line-height: 1; margin-bottom: 4px; font-family:'Plus Jakarta Sans',sans-serif; }
+        .kpi-label { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: .5px; }
+        .kpi-trend { font-size: 11px; font-weight: 700; margin-top: 8px; display: flex; align-items: center; gap: 3px; }
+        .trend-up   { color: #00ab55; }
+        .trend-down { color: #e7515a; }
+        .trend-flat { color: #888; }
+
+        /* ── Panel ── */
+        .dash-panel {
+          border-radius: 18px;
+          border: 1.5px solid #e0e6ed;
+          background: #fff;
+          overflow: hidden;
+        }
+        .dark .dash-panel { border-color: #1b2e4b; background: #111827; }
+        .panel-header {
+          padding: 18px 22px 14px;
+          border-bottom: 1px solid #e0e6ed;
+          display: flex; align-items: center; justify-content: space-between;
+        }
+        .dark .panel-header { border-color: #1b2e4b; }
+        .panel-body { padding: 18px 22px; }
+
+        /* ── Activity feed ── */
+        .activity-item {
+          display: flex; align-items: flex-start; gap: 12px;
+          padding: 12px 0;
+          border-bottom: 1px solid #f1f2f3;
+          transition: background .18s;
+        }
+        .dark .activity-item { border-color: #1b2e4b; }
+        .activity-item:last-child { border-bottom: none; }
+        .act-dot {
+          width: 10px; height: 10px; border-radius: 50%;
+          margin-top: 5px; flex-shrink: 0;
+        }
+
+        /* ── Status badge ── */
+        .sbadge { padding:3px 10px; border-radius:20px; font-size:10px; font-weight:800; }
+        .s-pending   { background:#e2a03f20;color:#e2a03f;border:1px solid #e2a03f; }
+        .s-progress  { background:#4361ee20;color:#4361ee;border:1px solid #4361ee; }
+        .s-completed { background:#00ab5520;color:#00ab55;border:1px solid #00ab55; }
+        .s-rejected  { background:#e7515a20;color:#e7515a;border:1px solid #e7515a; }
+
+        /* ── Progress mini bar ── */
+        .mini-bar { height:6px; background:#e0e6ed; border-radius:10px; overflow:hidden; }
+        .dark .mini-bar { background:#1b2e4b; }
+        .mini-fill { height:100%; border-radius:10px; transition:width .6s ease; }
+
+        /* ── Quick action btn ── */
+        .quick-btn {
+          display: flex; flex-direction: column; align-items: center; gap: 8px;
+          padding: 18px 14px; border-radius: 16px;
+          border: 1.5px solid #e0e6ed; transition: all .2s;
+          cursor: pointer; text-decoration: none; color: inherit;
+        }
+        .dark .quick-btn { border-color: #1b2e4b; }
+        .quick-btn:hover { border-color: #4361ee; background: #4361ee08; transform: translateY(-2px); color: inherit; }
+        .quick-btn:hover .q-icon { background: #4361ee; color: #fff; }
+        .q-icon {
+          width: 44px; height: 44px; border-radius: 12px;
+          display: flex; align-items: center; justify-content: center;
+          background: #f1f2f3; transition: all .2s;
+        }
+        .dark .q-icon { background: #1b2e4b; }
+
+        /* ── Donut legend ── */
+        .legend-dot { width:10px;height:10px;border-radius:50%;flex-shrink:0; }
+
+        /* ── Table ── */
+        .dash-table { width:100%; border-collapse:collapse; }
+        .dash-table th { padding:10px 14px; font-size:11px; font-weight:700; color:#888; text-transform:uppercase; letter-spacing:.4px; text-align:left; border-bottom:1px solid #e0e6ed; }
+        .dark .dash-table th { border-color:#1b2e4b; }
+        .dash-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid #f1f2f3; vertical-align:middle; }
+        .dark .dash-table td { border-color:#1b2e4b; }
+        .dash-table tr:last-child td { border-bottom:none; }
+        .dash-table tr:hover td { background:#f8f9ff; }
+        .dark .dash-table tr:hover td { background:#ffffff08; }
+    </style>
+
+<!--Hero heder with skeleton-->
+    <style>
+        @keyframes cms-shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .cms-skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.1) 25%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.1) 75%);
+            background-size: 200% 100%;
+            animation: cms-shimmer 1.5s infinite;
+            border-radius: 6px;
+        }
+    </style>
+
+    <!-- KPI SECTION WRAPPER with Skeleton...-->
+    <style>
+        /* Shimmer Animation (Re-using the previous one) */
+        @keyframes cms-shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Skeleton class for Light Backgrounds (Cards usually have white bg) */
+        .cms-skeleton-card-item {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: cms-shimmer 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        /* Skeleton class for Icons (Circle shape) */
+        .cms-skeleton-icon {
+            background: linear-gradient(90deg, rgba(128,128,128,0.1) 25%, rgba(128,128,128,0.2) 50%, rgba(128,128,128,0.1) 75%);
+            background-size: 200% 100%;
+            animation: cms-shimmer 1.5s infinite;
+            border-radius: 50%;
+        }
+    </style>
+
+    <!-- ══ ROW 2: Charts + Activity  with skeleton ══ -->
+    <style>
+        @keyframes cms-shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Ye Light Gray skeleton hai - White Cards ke liye Perfect hai */
+        .cms-skeleton-light {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: cms-shimmer 1.5s infinite;
+            border-radius: 4px;
+            display: inline-block; /* Important for width/height */
+        }
+
+        /* Agar Dark mode hai to border thoda dark karo (Optional) */
+        .dark .cms-skeleton-light {
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: cms-shimmer 1.5s infinite;
+        }
+    </style>
+
+</head>
+
+<body x-data="main" class="relative overflow-xx-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<!--<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">-->
+<!--    <svg width="64" height="64" viewBox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">-->
+<!--        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">-->
+<!--            <animateTransform attributeName="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatCount="indefinite"/>-->
+<!--        </path>-->
+<!--    </svg>-->
+<!--</div>-->
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+    <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+    <div class="main-content flex flex-col min-h-screen">
+        <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+        <div class="animate__animated p-6" :class="[$store.app.animation]">
+
+            <!-- ══ HERO HEADER ══ -->
+<!--            <div class="dash-hero mb-6 fade-up d-1">-->
+<!--                <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">-->
+<!--                    <div>-->
+<!--                        <p class="text-white/70 text-sm font-semibold mb-1" id="dashDate">Loading...</p>-->
+<!--                        <h2 class="text-2xl font-bold mb-1">-->
+<!--                            Welcome back, <span th:text="${admin.name}">Admin</span>! 👋-->
+<!--                        </h2>-->
+<!--                        <p class="text-white/70 text-sm">Here is the complete overview of today’s business.</p>-->
+<!--                    </div>-->
+<!--                    <div class="flex gap-3">-->
+<!--                        <a th:href="@{/leads/add}" class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);">-->
+<!--                            + Add Lead-->
+<!--                        </a>-->
+<!--                        <a th:href="@{/assignment/add}" class="btn" style="background:#fff;color:#4361ee;font-weight:700;">-->
+<!--                            + Assignment-->
+<!--                        </a>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+
+
+
+
+
+            <!-- ══ HERO HEADER with Skeleton══ -->
+            <div class="dash-hero mb-6 fade-up d-1">
+                <div class="relative z-10 flex flex-wrap items-center justify-between gap-4 w-full">
+
+                    <!-- === 1. SKELETON PART === -->
+                    <!-- ID: skeletonBox -->
+                    <div id="skeletonBox" class="flex flex-wrap items-center justify-between gap-4 w-full">
+
+                        <!-- Left Side: Avatar + Text Skeleton -->
+                        <div class="flex items-center gap-4">
+                            <!-- Avatar Skeleton (Circle) -->
+                            <div class="cms-skeleton" style="width:60px;height:60px;border-radius:50%;flex-shrink:0;"></div>
+
+                            <!-- Text Skeleton -->
+                            <div class="space-y-2">
+                                <div class="cms-skeleton h-4 w-28 mb-1"></div> <!-- Date -->
+                                <div class="cms-skeleton h-7 w-64 mb-1"></div> <!-- Title -->
+                                <div class="cms-skeleton h-4 w-52"></div>    <!-- Desc -->
+                            </div>
+                        </div>
+
+                        <!-- Right Side Skeleton (Buttons) -->
+                        <div class="flex gap-3">
+                            <div class="cms-skeleton h-10 w-24 rounded-md"></div> <!-- Add Lead -->
+                            <div class="cms-skeleton h-10 w-28 rounded-md"></div>  <!-- Assignment -->
+                        </div>
+                    </div>
+
+                    <!-- === 2. ACTUAL CONTENT === -->
+                    <!-- ID: contentBox | Initially Hidden -->
+                    <div id="contentBox" style="display: none;" class="flex flex-wrap items-center justify-between gap-4 w-full">
+
+                        <!-- Left Side: Avatar + Text Content -->
+                        <div class="flex items-center gap-4">
+
+                            <!-- Avatar Container -->
+                            <div style="width:60px;height:60px;border-radius:50%;border:3px solid rgba(255,255,255,.4);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+
+                                <!-- ✅ If image exists -->
+                                <img th:if="${admin.imageUrl != null and !#strings.isEmpty(admin.imageUrl)}"
+                                     th:src="${admin.imageUrl}"
+                                     alt="avatar"
+                                     style="width:100%;height:100%;object-fit:cover;">
+
+                                <!-- ❌ If no image → show first letter -->
+                                <div th:unless="${admin.imageUrl != null and !#strings.isEmpty(admin.imageUrl)}"
+                                     style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;"
+                                     class="bg-danger text-white">
+
+                                    <span th:text="${admin.name != null ? #strings.substring(#strings.trim(admin.name),0,1).toUpperCase() : 'A'}">A</span>
+
+                                </div>
+                            </div>
+
+                            <!-- Text Content -->
+                            <div>
+                                <p class="text-white/70 text-sm font-semibold mb-1" id="dashDate">Loading...</p>
+                                <h2 class="text-2xl font-bold mb-1">
+                                    Welcome back, <span th:text="${admin.name}">Admin</span>! 👋
+                                </h2>
+                                <p class="text-white/70 text-sm">Here is the complete overview of today’s business.</p>
+                            </div>
+                        </div>
+
+                        <!-- Right Side Content (Buttons) -->
+                        <div class="flex gap-3">
+                            <a th:href="@{/leads/add}" class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);">
+                                + Add Lead
+                            </a>
+                            <a th:href="@{/assignment/add}" class="btn" style="background:#fff;color:#4361ee;font-weight:700;">
+                                + Assignment
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- JAVASCRIPT (IDs ko sahi se target kar raha hai) -->
+            <script>
+                window.addEventListener('load', () => {
+                    // 1.5 second delay (Demo ke liye, tum ise hata sakte ho)
+                    setTimeout(() => {
+                        // Skeleton ko hide karo
+                        document.getElementById('skeletonBox').style.display = 'none';
+
+                        // Content ko show karo (Flex property taaki layout bane)
+                        document.getElementById('contentBox').style.display = 'flex';
+                    }, 1500);
+                });
+            </script>
+
+
+
+
+
+
+
+            <!-- ══ KPI CARDS ══ -->
+<!--            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">-->
+
+<!--                &lt;!&ndash; Leads &ndash;&gt;-->
+<!--                <div class="kpi-card blue fade-up d-2">-->
+<!--                    <div class="kpi-icon" style="background:#4361ee20;color:#4361ee;">-->
+<!--                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>-->
+<!--                    </div>-->
+<!--                    <div class="kpi-num text-primary" th:text="${totalLeads ?: 0}">0</div>-->
+<!--                    <div class="kpi-label">Total Leads</div>-->
+<!--                    <div class="kpi-trend trend-up">↑ Active pipeline</div>-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; Clients &ndash;&gt;-->
+<!--                <div class="kpi-card green fade-up d-2">-->
+<!--                    <div class="kpi-icon" style="background:#00ab5520;color:#00ab55;">-->
+<!--                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>-->
+<!--                    </div>-->
+<!--                    <div class="kpi-num text-success" th:text="${totalClients ?: 0}">0</div>-->
+<!--                    <div class="kpi-label">Clients</div>-->
+<!--                    <div class="kpi-trend trend-up">↑ Converted</div>-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; Projects &ndash;&gt;-->
+<!--                <div class="kpi-card orange fade-up d-3">-->
+<!--                    <div class="kpi-icon" style="background:#e2a03f20;color:#e2a03f;">-->
+<!--                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.343 4.343 4 6 4H18C19.657 4 21 5.343 21 7V17C21 18.657 19.657 20 18 20H6C4.343 20 3 18.657 3 17V7Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 8H21" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M8 12H16M8 16H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>-->
+<!--                    </div>-->
+<!--                    <div class="kpi-num text-warning" th:text="${totalProjects ?: 0}">0</div>-->
+<!--                    <div class="kpi-label">Projects</div>-->
+<!--                    <div class="kpi-trend trend-flat">→ Running</div>-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; Assignments &ndash;&gt;-->
+<!--                <div class="kpi-card purple fade-up d-4">-->
+<!--                    <div class="kpi-icon" style="background:#805dca20;color:#805dca;">-->
+<!--                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path opacity="0.5" d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>-->
+<!--                    </div>-->
+<!--                    <div class="kpi-num" style="color:#805dca;" th:text="${totalAssignments ?: 0}">0</div>-->
+<!--                    <div class="kpi-label">Assignments</div>-->
+<!--                    <div class="kpi-trend trend-up">↑ Assigned</div>-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; Employees &ndash;&gt;-->
+<!--                <div class="kpi-card teal fade-up d-5">-->
+<!--                    <div class="kpi-icon" style="background:#0dcaf020;color:#0dcaf0;">-->
+<!--                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>-->
+<!--                    </div>-->
+<!--                    <div class="kpi-num" style="color:#0dcaf0;" th:text="${totalEmployees ?: 0}">0</div>-->
+<!--                    <div class="kpi-label">Employees</div>-->
+<!--                    <div class="kpi-trend trend-flat">→ Active</div>-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; Complaints &ndash;&gt;-->
+<!--                <div class="kpi-card red fade-up d-6">-->
+<!--                    <div class="kpi-icon" style="background:#e7515a20;color:#e7515a;">-->
+<!--                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5"/></svg>-->
+<!--                    </div>-->
+<!--                    <div class="kpi-num text-danger" th:text="${pendingComplaints ?: 0}">0</div>-->
+<!--                    <div class="kpi-label">Complaints</div>-->
+<!--                    <div class="kpi-trend trend-down">⚠ Pending review</div>-->
+<!--                </div>-->
+
+<!--            </div>-->
+
+
+
+
+            <!-- KPI SECTION WRAPPER with Skeleton...-->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+
+                <!-- === 1. SKELETON GRID (Initially Visible) === -->
+                <!-- ID: kpiSkeletonBox -->
+                <div id="kpiSkeletonBox" class="contents">
+                    <!-- Loop for 6 Cards -->
+                    <!-- Card 1 -->
+                    <div class="kpi-card blue fade-up d-2">
+                        <div class="flex flex-col items-center justify-center h-full space-y-3 pt-2">
+                            <div class="cms-skeleton-icon h-11 w-11"></div>
+                            <div class="cms-skeleton-card-item h-7 w-16"></div>
+                            <div class="cms-skeleton-card-item h-3 w-20"></div>
+                            <div class="cms-skeleton-card-item h-3 w-16 mt-1"></div>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="kpi-card green fade-up d-2">
+                        <div class="flex flex-col items-center justify-center h-full space-y-3 pt-2">
+                            <div class="cms-skeleton-icon h-11 w-11"></div>
+                            <div class="cms-skeleton-card-item h-7 w-16"></div>
+                            <div class="cms-skeleton-card-item h-3 w-20"></div>
+                            <div class="cms-skeleton-card-item h-3 w-16 mt-1"></div>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="kpi-card orange fade-up d-3">
+                        <div class="flex flex-col items-center justify-center h-full space-y-3 pt-2">
+                            <div class="cms-skeleton-icon h-11 w-11"></div>
+                            <div class="cms-skeleton-card-item h-7 w-16"></div>
+                            <div class="cms-skeleton-card-item h-3 w-20"></div>
+                            <div class="cms-skeleton-card-item h-3 w-16 mt-1"></div>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="kpi-card purple fade-up d-4">
+                        <div class="flex flex-col items-center justify-center h-full space-y-3 pt-2">
+                            <div class="cms-skeleton-icon h-11 w-11"></div>
+                            <div class="cms-skeleton-card-item h-7 w-16"></div>
+                            <div class="cms-skeleton-card-item h-3 w-20"></div>
+                            <div class="cms-skeleton-card-item h-3 w-16 mt-1"></div>
+                        </div>
+                    </div>
+                    <!-- Card 5 -->
+                    <div class="kpi-card teal fade-up d-5">
+                        <div class="flex flex-col items-center justify-center h-full space-y-3 pt-2">
+                            <div class="cms-skeleton-icon h-11 w-11"></div>
+                            <div class="cms-skeleton-card-item h-7 w-16"></div>
+                            <div class="cms-skeleton-card-item h-3 w-20"></div>
+                            <div class="cms-skeleton-card-item h-3 w-16 mt-1"></div>
+                        </div>
+                    </div>
+                    <!-- Card 6 -->
+                    <div class="kpi-card red fade-up d-6">
+                        <div class="flex flex-col items-center justify-center h-full space-y-3 pt-2">
+                            <div class="cms-skeleton-icon h-11 w-11"></div>
+                            <div class="cms-skeleton-card-item h-7 w-16"></div>
+                            <div class="cms-skeleton-card-item h-3 w-20"></div>
+                            <div class="cms-skeleton-card-item h-3 w-16 mt-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- === 2. ACTUAL CONTENT (Initially Hidden) === -->
+                <!-- ID: kpiContentBox -->
+                <div id="kpiContentBox" class="contents" style="display: none;">
+
+                    <!-- Leads -->
+                    <div class="kpi-card blue fade-up d-2">
+                        <div class="kpi-icon" style="background:#4361ee20;color:#4361ee;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </div>
+                        <div class="kpi-num text-primary" th:text="${totalLeads ?: 0}">0</div>
+                        <div class="kpi-label">Total Leads</div>
+                        <div class="kpi-trend trend-up">↑ Active pipeline</div>
+                    </div>
+
+                    <!-- Clients -->
+                    <div class="kpi-card green fade-up d-2">
+                        <div class="kpi-icon" style="background:#00ab5520;color:#00ab55;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </div>
+                        <div class="kpi-num text-success" th:text="${totalClients ?: 0}">0</div>
+                        <div class="kpi-label">Clients</div>
+                        <div class="kpi-trend trend-up">↑ Converted</div>
+                    </div>
+
+                    <!-- Projects -->
+                    <div class="kpi-card orange fade-up d-3">
+                        <div class="kpi-icon" style="background:#e2a03f20;color:#e2a03f;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.343 4.343 4 6 4H18C19.657 4 21 5.343 21 7V17C21 18.657 19.657 20 18 20H6C4.343 20 3 18.657 3 17V7Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 8H21" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M8 12H16M8 16H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </div>
+                        <div class="kpi-num text-warning" th:text="${totalProjects ?: 0}">0</div>
+                        <div class="kpi-label">Projects</div>
+                        <div class="kpi-trend trend-flat">→ Running</div>
+                    </div>
+
+                    <!-- Assignments -->
+                    <div class="kpi-card purple fade-up d-4">
+                        <div class="kpi-icon" style="background:#805dca20;color:#805dca;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path opacity="0.5" d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </div>
+                        <div class="kpi-num" style="color:#805dca;" th:text="${totalAssignments ?: 0}">0</div>
+                        <div class="kpi-label">Assignments</div>
+                        <div class="kpi-trend trend-up">↑ Assigned</div>
+                    </div>
+
+                    <!-- Employees -->
+                    <div class="kpi-card teal fade-up d-5">
+                        <div class="kpi-icon" style="background:#0dcaf020;color:#0dcaf0;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </div>
+                        <div class="kpi-num" style="color:#0dcaf0;" th:text="${totalEmployees ?: 0}">0</div>
+                        <div class="kpi-label">Employees</div>
+                        <div class="kpi-trend trend-flat">→ Active</div>
+                    </div>
+
+                    <!-- Complaints -->
+                    <div class="kpi-card red fade-up d-6">
+                        <div class="kpi-icon" style="background:#e7515a20;color:#e7515a;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </div>
+                        <div class="kpi-num text-danger" th:text="${pendingComplaints ?: 0}">0</div>
+                        <div class="kpi-label">Complaints</div>
+                        <div class="kpi-trend trend-down">⚠ Pending review</div>
+                    </div>
+
+                </div>
+
+            </div>
+            <script>
+                window.addEventListener('load', () => {
+                    setTimeout(() => {
+                        // 1. Hero Section Toggle (From previous code)
+                        // Agar pichla code use kar rahe ho to ye lines uncomment karo:
+                        /*
+                        const heroSkeleton = document.getElementById('skeletonBox');
+                        const heroContent = document.getElementById('contentBox');
+                        if(heroSkeleton) heroSkeleton.style.display = 'none';
+                        if(heroContent) heroContent.style.display = 'flex';
+                        */
+
+                        // 2. KPI Cards Section Toggle
+                        const kpiSkeleton = document.getElementById('kpiSkeletonBox');
+                        const kpiContent = document.getElementById('kpiContentBox');
+
+                        if(kpiSkeleton) kpiSkeleton.style.display = 'none';
+                        if(kpiContent) kpiContent.style.display = 'contents'; // 'contents' keeps grid layout intact
+
+                    }, 1500); // 1.5 Second delay
+                });
+            </script>
+
+
+
+            <!-- ══ ROW 2: Charts + Activity with skeleton ══ -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+
+                <!-- === 1. SKELETON GRID (Initially Visible) === -->
+                <!-- ID: dashSkeletonGrid -->
+                <div id="dashSkeletonGrid" class="contents">
+
+                    <!-- Skeleton Card 1: Lead Status -->
+                    <div class="dash-panel fade-up d-3">
+                        <div class="panel-header flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <!-- Icon Placeholder -->
+                                <div class="cms-skeleton-light h-7 w-7 rounded-lg"></div>
+                                <!-- Title Placeholder -->
+                                <div class="cms-skeleton-light h-4 w-24 rounded"></div>
+                            </div>
+                        </div>
+                        <div class="panel-body text-center">
+                            <!-- Donut Placeholder -->
+                            <div class="cms-skeleton-light h-36 w-36 rounded-full mx-auto mb-5"></div>
+                            <!-- Legend Placeholders -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2"><div class="h-2 w-2 rounded-full bg-gray-300"></div><div class="cms-skeleton-light h-3 w-16 rounded"></div></div>
+                                    <div class="cms-skeleton-light h-3 w-8 rounded"></div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2"><div class="h-2 w-2 rounded-full bg-gray-300"></div><div class="cms-skeleton-light h-3 w-20 rounded"></div></div>
+                                    <div class="cms-skeleton-light h-3 w-6 rounded"></div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2"><div class="h-2 w-2 rounded-full bg-gray-300"></div><div class="cms-skeleton-light h-3 w-14 rounded"></div></div>
+                                    <div class="cms-skeleton-light h-3 w-10 rounded"></div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2"><div class="h-2 w-2 rounded-full bg-gray-300"></div><div class="cms-skeleton-light h-3 w-20 rounded"></div></div>
+                                    <div class="cms-skeleton-light h-3 w-8 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skeleton Card 2: Recent Activity -->
+                    <div class="dash-panel fade-up d-5">
+                        <div class="panel-header flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="cms-skeleton-light h-7 w-7 rounded-lg"></div>
+                                <div class="cms-skeleton-light h-4 w-28 rounded"></div>
+                            </div>
+                            <div class="cms-skeleton-light h-3 w-16 rounded"></div>
+                        </div>
+                        <div class="panel-body space-y-4 pt-4">
+                            <!-- Activity Items -->
+                            <div class="flex items-start gap-3">
+                                <div class="cms-skeleton-light h-2 w-2 rounded-full mt-1.5"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="cms-skeleton-light h-4 w-full rounded"></div>
+                                    <div class="cms-skeleton-light h-3 w-20 rounded"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="cms-skeleton-light h-2 w-2 rounded-full mt-1.5"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="cms-skeleton-light h-4 w-4/5 rounded"></div>
+                                    <div class="cms-skeleton-light h-3 w-16 rounded"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="cms-skeleton-light h-2 w-2 rounded-full mt-1.5"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="cms-skeleton-light h-4 w-full rounded"></div>
+                                    <div class="cms-skeleton-light h-3 w-24 rounded"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="cms-skeleton-light h-2 w-2 rounded-full mt-1.5"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="cms-skeleton-light h-4 w-3/4 rounded"></div>
+                                    <div class="cms-skeleton-light h-3 w-12 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skeleton Card 3: Birthdays -->
+                    <div class="dash-panel fade-up d-4">
+                        <div class="panel-header">
+                            <div class="flex items-center gap-2">
+                                <div class="cms-skeleton-light h-7 w-7 rounded-lg"></div>
+                                <div class="cms-skeleton-light h-4 w-20 rounded"></div>
+                            </div>
+                        </div>
+                        <div class="panel-body space-y-3">
+                            <!-- Today Birthday Highlight -->
+                            <div class="p-3 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center gap-3">
+                                <div class="cms-skeleton-light h-10 w-10 rounded-full"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="cms-skeleton-light h-4 w-24 rounded"></div>
+                                    <div class="cms-skeleton-light h-3 w-20 rounded"></div>
+                                </div>
+                            </div>
+                            <!-- Upcoming -->
+                            <div class="flex items-center gap-3 p-2">
+                                <div class="cms-skeleton-light h-8 w-8 rounded-full"></div>
+                                <div class="flex-1 space-y-1">
+                                    <div class="cms-skeleton-light h-3 w-28 rounded"></div>
+                                    <div class="cms-skeleton-light h-2 w-16 rounded"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-2">
+                                <div class="cms-skeleton-light h-8 w-8 rounded-full"></div>
+                                <div class="flex-1 space-y-1">
+                                    <div class="cms-skeleton-light h-3 w-24 rounded"></div>
+                                    <div class="cms-skeleton-light h-2 w-12 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- === 2. ACTUAL CONTENT (Initially Hidden) === -->
+                <!-- ID: dashContentGrid -->
+                <div id="dashContentGrid" class="contents" style="display: none;">
+
+                    <!-- Lead Status Donut -->
+                    <div class="dash-panel fade-up d-3">
+                        <div class="panel-header">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:#4361ee20;color:#4361ee;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                </div>
+                                <h6 class="font-bold text-sm dark:text-white-light">Lead Status</h6>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div style="position:relative;height:200px;display:flex;align-items:center;justify-content:center;">
+                                <canvas id="leadChart"></canvas>
+                            </div>
+                            <div class="space-y-2 mt-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2"><div class="legend-dot" style="background:#4361ee;"></div><span class="text-xs text-white-dark">New</span></div>
+                                    <span class="text-xs font-bold dark:text-white-light" th:text="${leadsNew ?: 0}">0</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2"><div class="legend-dot" style="background:#0dcaf0;"></div><span class="text-xs text-white-dark">Contacted</span></div>
+                                    <span class="text-xs font-bold dark:text-white-light" th:text="${leadsContacted ?: 0}">0</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2"><div class="legend-dot" style="background:#e2a03f;"></div><span class="text-xs text-white-dark">Follow Up</span></div>
+                                    <span class="text-xs font-bold dark:text-white-light" th:text="${leadsFollowUp ?: 0}">0</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2"><div class="legend-dot" style="background:#00ab55;"></div><span class="text-xs text-white-dark">Converted</span></div>
+                                    <span class="text-xs font-bold dark:text-white-light" th:text="${leadsConverted ?: 0}">0</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2"><div class="legend-dot" style="background:#e7515a;"></div><span class="text-xs text-white-dark">Rejected</span></div>
+                                    <span class="text-xs font-bold dark:text-white-light" th:text="${leadsRejected ?: 0}">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Feed -->
+                    <div class="dash-panel fade-up d-5">
+                        <div class="panel-header">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:#00ab5520;color:#00ab55;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 7V12L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                </div>
+                                <h6 class="font-bold text-sm dark:text-white-light">Recent Activity</h6>
+                            </div>
+                            <a href="/notification/all" class="text-xs text-primary font-semibold hover:underline">View all</a>
+                        </div>
+                        <div class="panel-body" style="padding:10px 18px;">
+                            <div th:if="${recentActivities != null and !recentActivities.isEmpty()}">
+                                <div class="activity-item" th:each="act : ${recentActivities}">
+                                    <div class="act-dot"
+                                         th:style="${act.type=='LEAD'}?'background:#4361ee':
+                           (${act.type=='COMPLAINT'}?'background:#e7515a':
+                           (${act.type=='ASSIGNMENT'}?'background:#805dca':
+                           'background:#00ab55'))"></div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-semibold dark:text-white-light truncate" th:text="${act.title}">Activity</p>
+                                        <p class="text-xs text-white-dark" th:text="${act.timeAgo}">time</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div th:unless="${recentActivities != null and !recentActivities.isEmpty()}"
+                                 class="text-center py-8 text-white-dark">
+                                <p class="text-xs">No recent activity</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Birthday Card Advanced -->
+<!--                    <div class="dash-panel fade-up d-4">-->
+<!--                        <div class="panel-header">-->
+<!--                            <div class="flex items-center gap-2">-->
+<!--                                <div class="w-7 h-7 rounded-lg flex items-center justify-center"-->
+<!--                                     style="background:#ff9f4320;color:#ff9f43;">-->
+<!--                                    🎂-->
+<!--                                </div>-->
+<!--                                <h6 class="font-bold text-sm dark:text-white-light">Birthdays</h6>-->
+<!--                            </div>-->
+<!--                        </div>-->
+
+<!--                        <div class="panel-body" style="padding:10px 18px; max-height:260px; overflow-y:auto;">-->
+
+<!--                            &lt;!&ndash; TODAY BIRTHDAY &ndash;&gt;-->
+<!--                            <div th:if="${todayBirthday != null and !todayBirthday.isEmpty()}">-->
+<!--                                <div class="p-3 mb-3 rounded-xl bg-warning/10 border border-warning flex items-center gap-3"-->
+<!--                                     th:each="user : ${todayBirthday}">-->
+<!--                                    <div>-->
+<!--                                        <img th:if="${user.imageUrl != null and !#strings.isEmpty(user.imageUrl)}"-->
+<!--                                             th:src="${user.imageUrl}"-->
+<!--                                             class="w-10 h-10 rounded-full border object-cover"/>-->
+<!--                                        <div th:unless="${user.imageUrl != null and !#strings.isEmpty(user.imageUrl)}"-->
+<!--                                             class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold">-->
+<!--                                            <span th:text="${user.name != null ? user.name.substring(0,1).toUpperCase() : 'U'}">U</span>-->
+<!--                                        </div>-->
+<!--                                    </div>-->
+<!--                                    <div>-->
+<!--                                        <p class="text-sm font-bold text-warning" th:text="${user.name}">Name</p>-->
+<!--                                        <p class="text-xs text-warning">🎉 Birthday Today</p>-->
+<!--                                    </div>-->
+<!--                                    <div class="ml-auto text-lg">🎂</div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+
+<!--                            &lt;!&ndash; UPCOMING THIS MONTH &ndash;&gt;-->
+<!--                            <div th:if="${upcomingBirthday != null and !upcomingBirthday.isEmpty()}">-->
+<!--                                <p class="text-xs font-semibold text-white-dark mb-2">This Month</p>-->
+<!--                                <div class="flex items-center gap-3 mb-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition"-->
+<!--                                     th:each="user : ${upcomingBirthday}">-->
+<!--                                    <div>-->
+<!--                                        <img th:if="${user.imageUrl != null and !#strings.isEmpty(user.imageUrl)}"-->
+<!--                                             th:src="${user.imageUrl}"-->
+<!--                                             class="w-10 h-10 rounded-full border object-cover"/>-->
+<!--                                        <div th:unless="${user.imageUrl != null and !#strings.isEmpty(user.imageUrl)}"-->
+<!--                                             class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold">-->
+<!--                                            <span th:text="${user.name != null ? user.name.substring(0,1).toUpperCase() : 'U'}">U</span>-->
+<!--                                        </div>-->
+<!--                                    </div>-->
+<!--                                    <div class="flex-1">-->
+<!--                                        <p class="text-sm font-semibold dark:text-white-light" th:text="${user.name}">Name</p>-->
+<!--                                        <p class="text-xs text-white-dark">Birthday this month</p>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+
+<!--                            &lt;!&ndash; Empty State &ndash;&gt;-->
+<!--                            <div th:if="${(todayBirthday == null or todayBirthday.isEmpty()) and (upcomingBirthday == null or upcomingBirthday.isEmpty())}"-->
+<!--                                 class="text-center py-8 text-white-dark">-->
+<!--                                <p class="text-xs">No birthdays.</p>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+
+
+
+
+
+                    <div class="dash-panel fade-up d-4">
+                        <div class="panel-header">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center"
+                                     style="background:#7209b720;color:#7209b7;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+                                              stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                                <h6 class="font-bold text-sm dark:text-white-light">Payroll Status</h6>
+                            </div>
+                            <a href="/payroll/all" class="text-xs text-primary font-semibold hover:underline">View all →</a>
+                        </div>
+
+                        <div class="panel-body" style="padding:10px 18px;">
+
+                            <!-- Paid vs Pending stats -->
+                            <div class="grid grid-cols-2 gap-3 mb-4">
+                                <div class="text-center p-3 rounded-xl" style="background:#00ab5510;border:1px solid #00ab5525;">
+                                    <p class="text-2xl font-black text-success" th:text="${payrollPaid ?: 0}">0</p>
+                                    <p class="text-xs text-white-dark font-semibold mt-0.5">✓ Paid</p>
+                                </div>
+                                <div class="text-center p-3 rounded-xl" style="background:#e2a03f10;border:1px solid #e2a03f25;">
+                                    <p class="text-2xl font-black text-warning" th:text="${payrollPending ?: 0}">0</p>
+                                    <p class="text-xs text-white-dark font-semibold mt-0.5">⏱ Pending</p>
+                                </div>
+                            </div>
+
+                            <!-- Recent payslips list -->
+                            <p class="text-xs font-bold text-white-dark uppercase tracking-wider mb-2">Recent</p>
+
+                            <!-- Empty state -->
+                            <div th:if="${recentPayrolls == null or recentPayrolls.isEmpty()}"
+                                 class="text-center py-5 text-white-dark">
+                                <p class="text-xs">No payroll record found .</p>
+                            </div>
+
+                            <div th:each="p : ${recentPayrolls}"
+                                 class="flex items-center justify-between gap-2 py-2"
+                                 style="border-bottom:1px solid #f1f2f3;">
+
+                                <!-- Employee initials + name -->
+                                <div class="flex items-center gap-2">
+                                    <div style="width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;
+                    justify-content:center;font-size:11px;font-weight:800;color:#fff;
+                    background:linear-gradient(135deg,#7209b7,#4361ee);">
+                                        <span th:text="${p.employeeName != null ? #strings.substring(#strings.trim(p.employeeName),0,1).toUpperCase() : 'E'}">E</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold dark:text-white-light truncate" style="max-width:90px;"
+                                           th:text="${p.employeeName}">Name</p>
+                                        <p class="text-xs text-white-dark"
+                                           th:text="${p.month} + ' ' + ${p.year}">Month Year</p>
+                                    </div>
+                                </div>
+
+                                <!-- Net salary + status -->
+                                <div class="text-right">
+                                    <p class="text-xs font-black dark:text-white-light"
+                                       th:text="'₹' + ${p.netSalary}">₹0</p>
+                                    <span th:if="${p.paymentStatus == 'PAID'}"
+                                          style="background:#00ab5520;color:#00ab55;border:1px solid #00ab55;
+                     padding:1px 7px;border-radius:20px;font-size:9px;font-weight:800;">PAID</span>
+                                    <span th:unless="${p.paymentStatus == 'PAID'}"
+                                          style="background:#e2a03f20;color:#e2a03f;border:1px solid #e2a03f;
+                     padding:1px 7px;border-radius:20px;font-size:9px;font-weight:800;">PENDING</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+                </div>
+            </div>
+            <script>
+                window.addEventListener('load', () => {
+                    setTimeout(() => {
+
+                        // 1. Toggle Hero Section (if using)
+                        const heroSkeleton = document.getElementById('skeletonBox');
+                        const heroContent = document.getElementById('contentBox');
+                        if(heroSkeleton) heroSkeleton.style.display = 'none';
+                        if(heroContent) heroContent.style.display = 'flex';
+
+                        // 2. Toggle KPI Section (if using)
+                        const kpiSkeleton = document.getElementById('kpiSkeletonBox');
+                        const kpiContent = document.getElementById('kpiContentBox');
+                        if(kpiSkeleton) kpiSkeleton.style.display = 'none';
+                        if(kpiContent) kpiContent.style.display = 'contents';
+
+                        // 3. Toggle Dashboard Panels (New Section)
+                        const dashSkeleton = document.getElementById('dashSkeletonGrid');
+                        const dashContent = document.getElementById('dashContentGrid');
+                        if(dashSkeleton) dashSkeleton.style.display = 'none';
+                        if(dashContent) dashContent.style.display = 'contents';
+
+                    }, 1500); // 1.5 seconds delay
+                });
+            </script>
+
+
+
+
+
+
+
+
+            <!-- ══ ROW 3: Recent Leads + Complaints with Skeleton ══ -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+
+                <!-- === 1. SKELETON GRID (Initially Visible) === -->
+                <div id="row3SkeletonBox" class="contents">
+
+                    <!-- Skeleton Card 1: Recent Leads -->
+                    <div class="dash-panel fade-up d-6">
+                        <div class="panel-header flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="cms-skeleton-light h-7 w-7 rounded-lg"></div>
+                                <div class="cms-skeleton-light h-4 w-28 rounded"></div>
+                            </div>
+                            <div class="cms-skeleton-light h-3 w-20 rounded"></div>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="dash-table">
+                                <thead>
+                                <tr>
+                                    <th><div class="cms-skeleton-light h-3 w-12 rounded"></div></th>
+                                    <th><div class="cms-skeleton-light h-3 w-16 rounded"></div></th>
+                                    <th><div class="cms-skeleton-light h-3 w-14 rounded"></div></th>
+                                    <th><div class="cms-skeleton-light h-3 w-14 rounded"></div></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <!-- Row 1 -->
+                                <tr>
+                                    <td><div class="flex items-center gap-2"><div class="cms-skeleton-light h-7 w-7 rounded-full"></div><div class="cms-skeleton-light h-3 w-20 rounded"></div></div></td>
+                                    <td><div class="cms-skeleton-light h-3 w-16 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-14 rounded-full"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-16 rounded-full"></div></td>
+                                </tr>
+                                <!-- Row 2 -->
+                                <tr>
+                                    <td><div class="flex items-center gap-2"><div class="cms-skeleton-light h-7 w-7 rounded-full"></div><div class="cms-skeleton-light h-3 w-24 rounded"></div></div></td>
+                                    <td><div class="cms-skeleton-light h-3 w-20 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-12 rounded-full"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-14 rounded-full"></div></td>
+                                </tr>
+                                <!-- Row 3 -->
+                                <tr>
+                                    <td><div class="flex items-center gap-2"><div class="cms-skeleton-light h-7 w-7 rounded-full"></div><div class="cms-skeleton-light h-3 w-16 rounded"></div></div></td>
+                                    <td><div class="cms-skeleton-light h-3 w-12 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-14 rounded-full"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-16 rounded-full"></div></td>
+                                </tr>
+                                <!-- Row 4 -->
+                                <tr>
+                                    <td><div class="flex items-center gap-2"><div class="cms-skeleton-light h-7 w-7 rounded-full"></div><div class="cms-skeleton-light h-3 w-20 rounded"></div></div></td>
+                                    <td><div class="cms-skeleton-light h-3 w-14 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-12 rounded-full"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-14 rounded-full"></div></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Skeleton Card 2: Recent Complaints -->
+                    <div class="dash-panel fade-up d-7">
+                        <div class="panel-header flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="cms-skeleton-light h-7 w-7 rounded-lg"></div>
+                                <div class="cms-skeleton-light h-4 w-32 rounded"></div>
+                            </div>
+                            <div class="cms-skeleton-light h-3 w-20 rounded"></div>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="dash-table">
+                                <thead>
+                                <tr>
+                                    <th><div class="cms-skeleton-light h-3 w-14 rounded"></div></th>
+                                    <th><div class="cms-skeleton-light h-3 w-12 rounded"></div></th>
+                                    <th><div class="cms-skeleton-light h-3 w-14 rounded"></div></th>
+                                    <th><div class="cms-skeleton-light h-3 w-14 rounded"></div></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <!-- Row 1 -->
+                                <tr>
+                                    <td><div class="cms-skeleton-light h-3 w-20 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-3 w-24 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-14 rounded-full"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-16 rounded-full"></div></td>
+                                </tr>
+                                <!-- Row 2 -->
+                                <tr>
+                                    <td><div class="cms-skeleton-light h-3 w-16 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-3 w-20 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-12 rounded-full"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-14 rounded-full"></div></td>
+                                </tr>
+                                <!-- Row 3 -->
+                                <tr>
+                                    <td><div class="cms-skeleton-light h-3 w-24 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-3 w-16 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-14 rounded-full"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-16 rounded-full"></div></td>
+                                </tr>
+                                <!-- Row 4 -->
+                                <tr>
+                                    <td><div class="cms-skeleton-light h-3 w-16 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-3 w-20 rounded"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-12 rounded-full"></div></td>
+                                    <td><div class="cms-skeleton-light h-5 w-14 rounded-full"></div></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- === 2. ACTUAL CONTENT (Initially Hidden) === -->
+                <div id="row3ContentBox" class="contents" style="display: none;">
+
+                    <!-- Recent Leads -->
+                    <div class="dash-panel fade-up d-6">
+                        <div class="panel-header">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:#4361ee20;color:#4361ee;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+                                </div>
+                                <h6 class="font-bold text-sm dark:text-white-light">Recent Leads</h6>
+                            </div>
+                            <a th:href="@{/leads/list}" class="text-xs text-primary font-semibold hover:underline">View all →</a>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="dash-table">
+                                <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Company</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${recentLeads == null or recentLeads.isEmpty()}">
+                                    <td colspan="4" class="text-center text-white-dark py-6">No leads yet</td>
+                                </tr>
+                                <tr th:each="l : ${recentLeads}">
+                                    <td>
+                                        <div class="flex items-center gap-2">
+                                            <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#805dca);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;flex-shrink:0;"
+                                                 th:text="${l.name != null ? l.name.substring(0,1).toUpperCase() : 'L'}">L</div>
+                                            <span class="font-semibold dark:text-white-light text-xs" th:text="${l.name}">Name</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-xs text-white-dark" th:text="${l.company ?: '—'}">Company</td>
+                                    <td>
+                                        <span th:if="${l.priority=='HIGH'}"   class="sbadge s-rejected">HIGH</span>
+                                        <span th:if="${l.priority=='MEDIUM'}" class="sbadge s-pending">MED</span>
+                                        <span th:if="${l.priority=='LOW'}"    class="sbadge s-completed">LOW</span>
+                                    </td>
+                                    <td>
+                                        <span class="sbadge s-progress" th:text="${l.followupStatus ?: 'NEW'}">NEW</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Recent Complaints -->
+                    <div class="dash-panel fade-up d-7">
+                        <div class="panel-header">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:#e7515a20;color:#e7515a;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5"/></svg>
+                                </div>
+                                <h6 class="font-bold text-sm dark:text-white-light">Recent Complaints</h6>
+                            </div>
+                            <a th:href="@{/complaint/all}" class="text-xs text-primary font-semibold hover:underline">View all →</a>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="dash-table">
+                                <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Title</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${recentComplaints == null or recentComplaints.isEmpty()}">
+                                    <td colspan="4" class="text-center text-white-dark py-6">No complaints</td>
+                                </tr>
+                                <tr th:each="c : ${recentComplaints}">
+                                    <td class="text-xs font-semibold dark:text-white-light" th:text="${c.anonymous ? 'Anonymous' : (c.employee?.name ?: 'Anonymous')}">Name</td>
+                                    <td class="text-xs text-white-dark" style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" th:text="${c.title}">Title</td>
+                                    <td>
+                                        <span th:if="${c.priority=='HIGH'}"   class="sbadge s-rejected">HIGH</span>
+                                        <span th:if="${c.priority=='MEDIUM'}" class="sbadge s-pending">MED</span>
+                                        <span th:if="${c.priority=='LOW'}"    class="sbadge s-completed">LOW</span>
+                                    </td>
+                                    <td>
+                            <span th:classappend="${c.status=='PENDING'}?'s-pending':(${c.status=='IN_REVIEW'}?'s-progress':(${c.status=='RESOLVED'}?'s-completed':'s-rejected'))"
+                                  class="sbadge" th:text="${c.status}">Status</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+            <!-- JAVASCRIPT (Updated) -->
+            <script>
+                window.addEventListener('load', () => {
+                    setTimeout(() => {
+
+                        // 1. Hero Section
+                        const heroSkeleton = document.getElementById('skeletonBox');
+                        const heroContent = document.getElementById('contentBox');
+                        if(heroSkeleton) heroSkeleton.style.display = 'none';
+                        if(heroContent) heroContent.style.display = 'flex';
+
+                        // 2. KPI Section
+                        const kpiSkeleton = document.getElementById('kpiSkeletonBox');
+                        const kpiContent = document.getElementById('kpiContentBox');
+                        if(kpiSkeleton) kpiSkeleton.style.display = 'none';
+                        if(kpiContent) kpiContent.style.display = 'contents';
+
+                        // 3. Dashboard Panels (Row 2)
+                        const dashSkeleton = document.getElementById('dashSkeletonGrid');
+                        const dashContent = document.getElementById('dashContentGrid');
+                        if(dashSkeleton) dashSkeleton.style.display = 'none';
+                        if(dashContent) dashContent.style.display = 'contents';
+
+                        // 4. Row 3 Section (New)
+                        const row3Skeleton = document.getElementById('row3SkeletonBox');
+                        const row3Content = document.getElementById('row3ContentBox');
+                        if(row3Skeleton) row3Skeleton.style.display = 'none';
+                        if(row3Content) row3Content.style.display = 'contents';
+
+                    }, 1500); // 1.5 seconds delay
+                });
+            </script>
+
+
+
+
+            <!-- ══ ROW 4: Recent Assignments + Quick Actions with Skeleton ══ -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+
+                <!-- === 1. SKELETON WRAPPER (Initially Visible) === -->
+                <div id="row4SkeletonBox" class="contents">
+
+                    <!-- Skeleton Card 1: Recent Assignments (Takes 2 columns) -->
+                    <div class="dash-panel lg:col-span-2 fade-up d-7">
+                        <div class="panel-header flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="cms-skeleton-light h-7 w-7 rounded-lg"></div>
+                                <div class="cms-skeleton-light h-4 w-32 rounded"></div>
+                            </div>
+                            <div class="cms-skeleton-light h-3 w-20 rounded"></div>
+                        </div>
+                        <div class="panel-body" style="padding:0;">
+                            <!-- Assignment Item 1 -->
+                            <div style="padding:14px 22px;border-bottom:1px solid #f1f2f3;">
+                                <div class="flex items-center justify-between gap-3 mb-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <div class="cms-skeleton-light h-7 w-7 rounded-full"></div>
+                                        <div class="min-w-0 space-y-1">
+                                            <div class="cms-skeleton-light h-3 w-40 rounded"></div>
+                                            <div class="cms-skeleton-light h-2 w-20 rounded"></div>
+                                        </div>
+                                    </div>
+                                    <div class="cms-skeleton-light h-4 w-12 rounded-full"></div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="cms-skeleton-light h-1.5 w-full rounded"></div>
+                                    <div class="cms-skeleton-light h-3 w-8 rounded"></div>
+                                </div>
+                            </div>
+                            <!-- Assignment Item 2 -->
+                            <div style="padding:14px 22px;border-bottom:1px solid #f1f2f3;">
+                                <div class="flex items-center justify-between gap-3 mb-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <div class="cms-skeleton-light h-7 w-7 rounded-full"></div>
+                                        <div class="min-w-0 space-y-1">
+                                            <div class="cms-skeleton-light h-3 w-28 rounded"></div>
+                                            <div class="cms-skeleton-light h-2 w-24 rounded"></div>
+                                        </div>
+                                    </div>
+                                    <div class="cms-skeleton-light h-4 w-10 rounded-full"></div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="cms-skeleton-light h-1.5 w-3/4 rounded"></div>
+                                    <div class="cms-skeleton-light h-3 w-8 rounded"></div>
+                                </div>
+                            </div>
+                            <!-- Assignment Item 3 -->
+                            <div style="padding:14px 22px;">
+                                <div class="flex items-center justify-between gap-3 mb-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <div class="cms-skeleton-light h-7 w-7 rounded-full"></div>
+                                        <div class="min-w-0 space-y-1">
+                                            <div class="cms-skeleton-light h-3 w-36 rounded"></div>
+                                            <div class="cms-skeleton-light h-2 w-16 rounded"></div>
+                                        </div>
+                                    </div>
+                                    <div class="cms-skeleton-light h-4 w-14 rounded-full"></div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="cms-skeleton-light h-1.5 w-1/2 rounded"></div>
+                                    <div class="cms-skeleton-light h-3 w-8 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skeleton Card 2: Quick Actions -->
+                    <div class="dash-panel fade-up d-8">
+                        <div class="panel-header">
+                            <div class="cms-skeleton-light h-4 w-28 rounded"></div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="grid grid-cols-2 gap-3">
+                                <!-- Repeat 6 Placeholder Buttons -->
+                                <div class="flex flex-col items-center gap-2 p-3">
+                                    <div class="cms-skeleton-light h-10 w-10 rounded-full"></div>
+                                    <div class="cms-skeleton-light h-3 w-16 rounded"></div>
+                                </div>
+                                <div class="flex flex-col items-center gap-2 p-3">
+                                    <div class="cms-skeleton-light h-10 w-10 rounded-full"></div>
+                                    <div class="cms-skeleton-light h-3 w-14 rounded"></div>
+                                </div>
+                                <div class="flex flex-col items-center gap-2 p-3">
+                                    <div class="cms-skeleton-light h-10 w-10 rounded-full"></div>
+                                    <div class="cms-skeleton-light h-3 w-16 rounded"></div>
+                                </div>
+                                <div class="flex flex-col items-center gap-2 p-3">
+                                    <div class="cms-skeleton-light h-10 w-10 rounded-full"></div>
+                                    <div class="cms-skeleton-light h-3 w-18 rounded"></div>
+                                </div>
+                                <div class="flex flex-col items-center gap-2 p-3">
+                                    <div class="cms-skeleton-light h-10 w-10 rounded-full"></div>
+                                    <div class="cms-skeleton-light h-3 w-14 rounded"></div>
+                                </div>
+                                <div class="flex flex-col items-center gap-2 p-3">
+                                    <div class="cms-skeleton-light h-10 w-10 rounded-full"></div>
+                                    <div class="cms-skeleton-light h-3 w-12 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- === 2. ACTUAL CONTENT (Initially Hidden) === -->
+                <div id="row4ContentBox" class="contents" style="display: none;">
+
+                    <!-- Recent Assignments -->
+                    <div class="dash-panel lg:col-span-2 fade-up d-7">
+                        <div class="panel-header">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:#805dca20;color:#805dca;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                </div>
+                                <h6 class="font-bold text-sm dark:text-white-light">Recent Assignments</h6>
+                            </div>
+                            <a th:href="@{/assignment/list}" class="text-xs text-primary font-semibold hover:underline">View all →</a>
+                        </div>
+                        <div class="panel-body" style="padding:0;">
+                            <div th:if="${recentAssignments == null or recentAssignments.isEmpty()}" class="text-center py-8 text-white-dark">No assignments yet</div>
+                            <div th:each="a, stat : ${recentAssignments}"
+                                 style="padding:14px 22px;border-bottom:1px solid #f1f2f3;"
+                                 th:style="${stat.last}?'border-bottom:none;padding:14px 22px;':'padding:14px 22px;border-bottom:1px solid #f1f2f3;'">
+                                <div class="flex items-center justify-between gap-3 mb-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#805dca,#4361ee);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;flex-shrink:0;"
+                                             th:text="${a.ProjectName != null ? a.ProjectName.substring(0,1).toUpperCase() : 'E'}">E</div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold dark:text-white-light truncate"
+                                               th:text="${a.ProjectName != null ? #strings.abbreviate(a.ProjectName, 40) : 'Task'}">Task</p>
+                                            <p class="text-xs text-white-dark" th:text="${a.employeeName ?: 'Unassigned'}">Employee</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span th:if="${a.priority=='HIGH'}"   class="sbadge s-rejected" style="font-size:9px;">HIGH</span>
+                                        <span th:if="${a.priority=='MEDIUM'}" class="sbadge s-pending"  style="font-size:9px;">MED</span>
+                                        <span th:if="${a.priority=='LOW'}"    class="sbadge s-completed" style="font-size:9px;">LOW</span>
+                                    </div>
+                                </div>
+                                <!-- Progress bar -->
+                                <div class="flex items-center gap-2">
+                                    <div class="mini-bar flex-1">
+                                        <div class="mini-fill"
+                                             th:style="'width:' + ${a.progress ?: 0} + '%;background:' + (${(a.progress ?: 0) < 30}?'#e7515a':(${(a.progress ?: 0) < 60}?'#e2a03f':(${(a.progress ?: 0) < 90}?'#4361ee':'#00ab55'))) + ';'"></div>
+                                    </div>
+                                    <span class="text-xs font-bold text-white-dark" th:text="${a.progress ?: 0} + '%'">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="dash-panel fade-up d-8">
+                        <div class="panel-header">
+                            <h6 class="font-bold text-sm dark:text-white-light">Quick Actions</h6>
+                        </div>
+                        <div class="panel-body">
+                            <div class="grid grid-cols-2 gap-3">
+                                <a th:href="@{/leads/add}" class="quick-btn">
+                                    <div class="q-icon" style="color:#4361ee;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    </div>
+                                    <span class="text-xs font-bold dark:text-white-light text-center">Add Lead</span>
+                                </a>
+                                <a th:href="@{/assignment/add}" class="quick-btn">
+                                    <div class="q-icon" style="color:#805dca;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path opacity="0.5" d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    </div>
+                                    <span class="text-xs font-bold dark:text-white-light text-center">New Assignment</span>
+                                </a>
+                                <a th:href="@{/project/add}" class="quick-btn">
+                                    <div class="q-icon" style="color:#e2a03f;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.343 4.343 4 6 4H18C19.657 4 21 5.343 21 7V17C21 18.657 19.657 20 18 20H6C4.343 20 3 18.657 3 17V7Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 8H21" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M8 12H16M8 16H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    </div>
+                                    <span class="text-xs font-bold dark:text-white-light text-center">New Project</span>
+                                </a>
+                                <a th:href="@{/complaint/all}" class="quick-btn">
+                                    <div class="q-icon" style="color:#e7515a;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5"/></svg>
+                                    </div>
+                                    <span class="text-xs font-bold dark:text-white-light text-center">Complaints</span>
+                                </a>
+                                <a th:href="@{/notification/all}" class="quick-btn">
+                                    <div class="q-icon" style="color:#0dcaf0;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M19 9.7V9C19 5.134 15.866 2 12 2C8.134 2 5 5.134 5 9v.704C5 10.549 4.75 11.375 4.281 12.078L3.133 13.801C2.083 15.375 2.884 17.514 4.709 18.012C9.483 19.313 14.517 19.313 19.291 18.012C21.116 17.514 21.917 15.375 20.868 13.801L19.719 12.078C19.25 11.375 19 10.549 19 9.704Z" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 19C8.155 20.748 9.922 22 12 22C14.078 22 15.845 20.748 16.5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    </div>
+                                    <span class="text-xs font-bold dark:text-white-light text-center">Notifications</span>
+                                </a>
+                                <a th:href="@{/admin/users}" class="quick-btn">
+                                    <div class="q-icon" style="color:#00ab55;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/><path opacity="0.5" d="M20 17.5C20 19.985 20 22 12 22C4 22 4 19.985 4 17.5C4 15.015 7.582 13 12 13C16.418 13 20 15.015 20 17.5Z" stroke="currentColor" stroke-width="1.5"/></svg>
+                                    </div>
+                                    <span class="text-xs font-bold dark:text-white-light text-center">All Users</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- JAVASCRIPT (Final Update) -->
+            <script>
+                window.addEventListener('load', () => {
+                    setTimeout(() => {
+
+                        // 1. Hero Section
+                        const heroSkeleton = document.getElementById('skeletonBox');
+                        const heroContent = document.getElementById('contentBox');
+                        if(heroSkeleton) heroSkeleton.style.display = 'none';
+                        if(heroContent) heroContent.style.display = 'flex';
+
+                        // 2. KPI Section
+                        const kpiSkeleton = document.getElementById('kpiSkeletonBox');
+                        const kpiContent = document.getElementById('kpiContentBox');
+                        if(kpiSkeleton) kpiSkeleton.style.display = 'none';
+                        if(kpiContent) kpiContent.style.display = 'contents';
+
+                        // 3. Dashboard Panels (Row 2)
+                        const dashSkeleton = document.getElementById('dashSkeletonGrid');
+                        const dashContent = document.getElementById('dashContentGrid');
+                        if(dashSkeleton) dashSkeleton.style.display = 'none';
+                        if(dashContent) dashContent.style.display = 'contents';
+
+                        // 4. Row 3 (Leads/Complaints)
+                        const row3Skeleton = document.getElementById('row3SkeletonBox');
+                        const row3Content = document.getElementById('row3ContentBox');
+                        if(row3Skeleton) row3Skeleton.style.display = 'none';
+                        if(row3Content) row3Content.style.display = 'contents';
+
+                        // 5. Row 4 (Assignments/Actions)
+                        const row4Skeleton = document.getElementById('row4SkeletonBox');
+                        const row4Content = document.getElementById('row4ContentBox');
+                        if(row4Skeleton) row4Skeleton.style.display = 'none';
+                        if(row4Content) row4Content.style.display = 'contents';
+
+                    }, 1500); // 1.5 seconds delay
+                });
+            </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </div><!-- /p-6 -->
+
+        <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+            © <span id="footer-year">2026</span>. Mohd Sakib. All rights reserved.
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    // Pass data from backend to JS
+    var chartData = {
+      leads:       { new: [[${leadsNew ?: 0}]],   contacted: [[${leadsContacted ?: 0}]], followUp: [[${leadsFollowUp ?: 0}]], converted: [[${leadsConverted ?: 0}]], rejected: [[${leadsRejected ?: 0}]] },
+      assignments: { pending: [[${assignPending ?: 0}]], inProgress: [[${assignInProgress ?: 0}]], completed: [[${assignCompleted ?: 0}]], cancelled: [[${assignCancelled ?: 0}]] }
+    };
+</script>
+<!--Chart.js library script-->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    // Date display
+    const now = new Date();
+    document.getElementById('dashDate').textContent =
+      now.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    // ── Lead Donut Chart ──
+    const leadCtx = document.getElementById('leadChart');
+    if (leadCtx) {
+      new Chart(leadCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['New','Contacted','Follow Up','Converted','Rejected'],
+          datasets: [{
+            data: [
+              chartData.leads.new, chartData.leads.contacted,
+              chartData.leads.followUp, chartData.leads.converted, chartData.leads.rejected
+            ],
+            backgroundColor: ['#4361ee','#0dcaf0','#e2a03f','#00ab55','#e7515a'],
+            borderWidth: 3,
+            borderColor: '#fff',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.raw } } }
+        }
+      });
+    }
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

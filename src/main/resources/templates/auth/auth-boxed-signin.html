@@ -1,0 +1,368 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Sign In — CRM</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+
+    <style>
+        /* ── Animated background ── */
+        .login-bg {
+            position: fixed;
+            inset: 0;
+            background: #060818;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .login-bg::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(67,97,238,0.18) 0%, transparent 70%);
+            top: -150px; left: -150px;
+            animation: drift1 12s ease-in-out infinite alternate;
+        }
+        .login-bg::after {
+            content: '';
+            position: absolute;
+            width: 500px; height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(128,93,202,0.15) 0%, transparent 70%);
+            bottom: -100px; right: -100px;
+            animation: drift2 15s ease-in-out infinite alternate;
+        }
+        .blob-mid {
+            position: absolute;
+            width: 400px; height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,171,85,0.08) 0%, transparent 70%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: drift3 10s ease-in-out infinite alternate;
+        }
+        @keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(60px, 80px) scale(1.1); } }
+        @keyframes drift2 { from { transform: translate(0,0) scale(1); } to { transform: translate(-50px, -60px) scale(1.15); } }
+        @keyframes drift3 { from { transform: translate(-50%,-50%) scale(1); } to { transform: translate(-45%,-55%) scale(1.2); } }
+
+        /* Grid pattern overlay */
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(67,97,238,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(67,97,238,0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* ── Card ── */
+        .login-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 440px;
+            background: rgba(14, 23, 38, 0.85);
+            border: 1px solid rgba(67,97,238,0.2);
+            border-radius: 20px;
+            padding: 48px 40px;
+            backdrop-filter: blur(24px);
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,0.04),
+                0 32px 64px rgba(0,0,0,0.5),
+                0 0 80px rgba(67,97,238,0.08);
+            animation: cardIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Logo mark */
+        .logo-mark {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #4361ee, #805dca);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 24px rgba(67,97,238,0.35);
+        }
+
+        /* ── Input fields ── */
+        .input-wrapper {
+            position: relative;
+            margin-top: 6px;
+        }
+        .input-wrapper .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4361ee;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+        .input-wrapper input {
+            width: 100%;
+            background: rgba(255,255,255,0.04) !important;
+            border: 1.5px solid rgba(67,97,238,0.25) !important;
+            border-radius: 10px !important;
+            padding: 11px 14px 11px 42px !important;
+            color: #e0e6f0 !important;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            outline: none;
+        }
+        .input-wrapper input::placeholder { color: #4a5568 !important; }
+        .input-wrapper input:focus {
+            border-color: #4361ee !important;
+            background: rgba(67,97,238,0.06) !important;
+            box-shadow: 0 0 0 3px rgba(67,97,238,0.12) !important;
+        }
+        .input-wrapper input:focus + .input-icon,
+        .input-wrapper:focus-within .input-icon { color: #4361ee; }
+
+        /* Password toggle button */
+        .pwd-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #4a5568;
+            padding: 4px;
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            transition: color 0.2s, background 0.2s;
+        }
+        .pwd-toggle:hover { color: #4361ee; background: rgba(67,97,238,0.1); }
+
+        /* Password input with toggle — extra right padding */
+        .input-wrapper.has-toggle input { padding-right: 42px !important; }
+
+        /* Label */
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #8892a4;
+            margin-bottom: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        /* ── Submit button ── */
+        .btn-signin {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4361ee, #805dca);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 8px 24px rgba(67,97,238,0.35);
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-signin::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .btn-signin:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(67,97,238,0.45); }
+        .btn-signin:hover::after { opacity: 1; }
+        .btn-signin:active { transform: translateY(0); box-shadow: 0 4px 12px rgba(67,97,238,0.3); }
+
+        /* Error alert */
+        .error-alert {
+            background: rgba(231,81,90,0.12);
+            border: 1px solid rgba(231,81,90,0.35);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: #e7515a;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideDown 0.3s ease both;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Divider line */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(67,97,238,0.2), transparent);
+            margin: 28px 0;
+        }
+
+        /* Field spacing */
+        .field-group { margin-bottom: 20px; }
+
+        /* Staggered field animation */
+        .field-group:nth-child(1) { animation: fadeUp 0.5s 0.2s both; }
+        .field-group:nth-child(2) { animation: fadeUp 0.5s 0.3s both; }
+        .field-group:nth-child(3) { animation: fadeUp 0.5s 0.35s both; }
+        .btn-signin { animation: fadeUp 0.5s 0.4s both; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body style="margin:0; font-family: 'Nunito', sans-serif;">
+
+<!-- Animated background -->
+<div class="login-bg">
+    <div class="grid-overlay"></div>
+    <div class="blob-mid"></div>
+</div>
+
+<!-- Screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+    <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+        </path>
+        <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+        </path>
+    </svg>
+</div>
+
+<!-- Main container -->
+<div style="position:relative; z-index:10; min-height:100vh; display:flex; align-items:center; justify-content:center; padding: 24px 16px;">
+
+    <div class="login-card">
+
+        <!-- Logo -->
+        <div class="logo-mark">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 9.5L12 4L21 9.5V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V9.5Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M9 21V13H15V21" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+        </div>
+
+        <!-- Heading -->
+        <div style="margin-bottom: 32px;">
+            <h1 style="font-size: 28px; font-weight: 800; color: #e0e6f0; margin: 0 0 6px 0; letter-spacing: -0.02em;">Welcome back</h1>
+            <p style="font-size: 14px; color: #4a5568; margin: 0; font-weight: 500;">Sign in to your CRM dashboard</p>
+        </div>
+
+        <!-- Error message (Thymeleaf) -->
+        <div th:if="${param.error}" class="error-alert" style="margin-bottom: 20px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-7v2h2v-2h-2zm0-8v6h2V7h-2z" fill="currentColor"/>
+            </svg>
+            Invalid username or password. Please try again.
+        </div>
+
+        <!-- Form -->
+        <form th:action="@{/login}" method="post">
+
+            <!-- Username -->
+            <div class="field-group">
+                <label class="field-label" for="username">Username</label>
+                <div class="input-wrapper">
+                    <input id="username" type="text" name="username" placeholder="Enter your username" autocomplete="username">
+                    <span class="input-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C11.96 11.48 12.04 11.48 12.1 11.49C14.72 11.4 16.73 9.32 16.73 6.75C16.74 4.13 14.61 2 12 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                <path opacity="0.5" d="M4.41 22C4.41 18.13 7.76 15 12 15C16.24 15 19.59 18.13 19.59 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="field-group">
+                <label class="field-label" for="password">Password</label>
+                <div class="input-wrapper has-toggle">
+                    <input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password">
+                    <span class="input-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path opacity="0.5" d="M1.5 12C1.5 9.87868 1.5 8.81802 2.15901 8.15901C2.81802 7.5 3.87868 7.5 6 7.5H12C14.1213 7.5 15.182 7.5 15.841 8.15901C16.5 8.81802 16.5 9.87868 16.5 12C16.5 14.1213 16.5 15.182 15.841 15.841C15.182 16.5 14.1213 16.5 12 16.5H6C3.87868 16.5 2.81802 16.5 2.15901 15.841C1.5 15.182 1.5 14.1213 1.5 12Z" fill="currentColor"/>
+                                <path d="M6 12.75C6.41421 12.75 6.75 12.4142 6.75 12C6.75 11.5858 6.41421 11.25 6 11.25C5.58579 11.25 5.25 11.5858 5.25 12C5.25 12.4142 5.58579 12.75 6 12.75Z" fill="currentColor"/>
+                                <path d="M9 12.75C9.41421 12.75 9.75 12.4142 9.75 12C9.75 11.5858 9.41421 11.25 9 11.25C8.58579 11.25 8.25 11.5858 8.25 12C8.25 12.4142 8.58579 12.75 9 12.75Z" fill="currentColor"/>
+                                <path d="M12.75 12C12.75 12.4142 12.4142 12.75 12 12.75C11.5858 12.75 11.25 12.4142 11.25 12C11.25 11.5858 11.5858 11.25 12 11.25C12.4142 11.25 12.75 11.5858 12.75 12Z" fill="currentColor"/>
+                                <path d="M5.0625 6C5.0625 3.82538 6.82538 2.0625 9 2.0625C11.1746 2.0625 12.9375 3.82538 12.9375 6V7.50268C13.363 7.50665 13.7351 7.51651 14.0625 7.54096V6C14.0625 3.20406 11.7959 0.9375 9 0.9375C6.20406 0.9375 3.9375 3.20406 3.9375 6V7.54096C4.26488 7.51651 4.63698 7.50665 5.0625 7.50268V6Z" fill="currentColor"/>
+                            </svg>
+                        </span>
+                    <!-- Show/Hide toggle -->
+                    <button type="button" class="pwd-toggle" id="pwdToggle" onclick="togglePassword()" title="Show/Hide Password">
+                        <!-- Eye icon (show) -->
+                        <svg id="eyeShow" width="17" height="17" viewBox="0 0 24 24" fill="none">
+                            <path d="M3.27489 15.2957C2.42496 14.1915 2 13.6394 2 12C2 10.3606 2.42496 9.80853 3.27489 8.70433C4.97196 6.49956 7.81811 4 12 4C16.1819 4 19.028 6.49956 20.7251 8.70433C21.575 9.80853 22 10.3606 22 12C22 13.6394 21.575 14.1915 20.7251 15.2957C19.028 17.5004 16.1819 20 12 20C7.81811 20 4.97196 17.5004 3.27489 15.2957Z" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        <!-- Eye-off icon (hide) -->
+                        <svg id="eyeHide" width="17" height="17" viewBox="0 0 24 24" fill="none" style="display:none;">
+                            <path d="M10.7302 5.07319C11.1448 5.02485 11.5684 5 12.0004 5C16.1822 5 19.0284 7.49956 20.7254 9.70433C21.5754 10.8085 22.0004 11.3606 22.0004 13C22.0004 13.8417 21.7507 14.4537 21.3684 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M5.6 5.6C4.2 6.7 3 8.2 2 10C2 10 4 16 12 16M12 16C13.4 16 14.6 15.8 15.7 15.4M12 16L12 19M19 5L5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-signin">Sign In</button>
+
+        </form>
+
+        <!-- Footer note -->
+        <p style="text-align:center; margin-top: 24px; font-size: 12px; color: #2d3748;">
+            Having trouble? Contact your
+            <span style="color: #4361ee; font-weight: 600;">system administrator</span>
+        </p>
+
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const input = document.getElementById('password');
+        const eyeShow = document.getElementById('eyeShow');
+        const eyeHide = document.getElementById('eyeHide');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            eyeShow.style.display = 'none';
+            eyeHide.style.display = 'block';
+        } else {
+            input.type = 'password';
+            eyeShow.style.display = 'block';
+            eyeHide.style.display = 'none';
+        }
+    }
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+
+</body>
+</html>

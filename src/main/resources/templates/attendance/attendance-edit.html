@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Edit Attendance</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+    <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+    <script src="/js/perfect-scrollbar.min.js"></script>
+    <script defer="" src="/js/popper.min.js"></script>
+    <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+    <script defer="" src="/js/sweetalert.min.js"></script>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar ? 'toggle-sidebar' : '', $store.app.theme === 'dark' || $store.app.isDarkMode ? 'dark' : '', $store.app.menu, $store.app.layout, $store.app.rtlClass]">
+
+<!-- sidebar overlay -->
+<div x-cloak="" class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden' : !$store.app.sidebar}"
+     @click="$store.app.toggleSidebar()"></div>
+
+<!-- screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+    <!-- Loader SVG -->
+    <svg width="64" height="64" viewBox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+            <animateTransform attributeName="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatCount="indefinite"/>
+        </path>
+    </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+
+    <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+    <div class="main-content flex flex-col min-h-screen">
+
+        <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+        <div class="animate__animated p-6" :class="[$store.app.animation]">
+
+            <div class="w-full">
+
+                <!-- Top Bar -->
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h5 class="font-bold text-xl dark:text-white-light">Edit Attendance</h5>
+                        <a th:href="@{/employee/view-user/{id}(id=${attendance.userId})}">
+                        <p class="text-white-dark text-xs mt-1">
+
+<!--                            Employee: <span class="font-semibold text-black dark:text-white">Name</span>-->
+                            Employee: <span class="font-semibold text-black dark:text-white" th:text="${attendance.employeeName}">Name</span>
+                        </p>
+                        </a>
+                    </div>
+                    <a th:href="@{/attendance/list}" class="btn btn-outline-primary gap-2">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Back to List
+                    </a>
+                </div>
+
+                <form th:action="@{/attendance/update/{id}(id=${attendance.id})}" th:object="${attendance}" method="post">
+
+                    <!-- Hidden ID just in case, though URL has it -->
+                    <input type="hidden" th:field="*{id}"/>
+
+                    <!-- Section 1: Time Details -->
+                    <div sec:authorize="hasRole('ADMIN')" class="panel mb-5">
+                        <div class="flex items-center gap-2 mb-5">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-primary" style="background: rgba(67,97,238,0.15);">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M12 7V12L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h6 class="font-semibold text-base dark:text-white-light">Time Management</h6>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+                            <!-- Date: Read Only -->
+                            <div>
+                                <label class="text-sm font-semibold text-white-dark mb-1 block">Attendance Date</label>
+                                <input type="text" th:value="${#temporals.format(attendance.attendanceDate, 'dd MMMM yyyy')}" class="form-input bg-gray-100 dark:bg-gray-800 cursor-not-allowed" readonly>
+                            </div>
+
+                            <!-- Status: Read Only (Calculated by System) -->
+                            <div>
+                                <label class="text-sm font-semibold text-white-dark mb-1 block">Current Status</label>
+                                <input type="text" th:value="${attendance.status}" class="form-input font-bold"
+                                       th:style="${attendance.status == 'PRESENT' ? 'color:#00ab55' : (attendance.status == 'LATE' ? 'color:#e2a03f' : 'color:#e7515a')}" readonly>
+                                <p class="text-xs text-white-dark mt-1 italic">* Auto-calculated based on Check-in</p>
+                            </div>
+
+                            <!-- Check-In Time -->
+                            <div>
+                                <label class="text-sm font-semibold text-white-dark mb-1 block">
+                                    Check-In Time <span class="text-danger">*</span>
+                                </label>
+                                <!-- Step=1 allows seconds selection if needed, else just time -->
+                                <input type="datetime-local"
+                                       th:value="${#temporals.format(attendance.checkInTime, 'yyyy-MM-dd''T''HH:mm')}"
+                                       name="checkInTime"
+                                       class="form-input">
+                            </div>
+
+                            <!-- Check-Out Time -->
+                            <div>
+                                <label class="text-sm font-semibold text-white-dark mb-1 block">
+                                    Check-Out Time
+                                </label>
+                                <input type="datetime-local"
+                                       th:value="${#temporals.format(attendance.checkOutTime, 'yyyy-MM-dd''T''HH:mm')}"
+                                       name="checkOutTime"
+                                       class="form-input">
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                    <!-- Section 3: Remarks -->
+                    <div class="panel mb-5" sec:authorize="hasRole('EMPLOYEE')">
+                        <div class="flex items-center gap-2 mb-5">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-secondary" style="background: rgba(128,93,202,0.15);">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                    <path opacity="0.5" d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h6 class="font-semibold text-base dark:text-white-light">Remarks / Notes</h6>
+                        </div>
+
+                        <textarea th:field="*{remarks}"
+                                  placeholder="Add manual notes or reason for correction..."
+                                  class="form-input min-h-[120px]"></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="panel">
+                        <div class="flex items-center gap-3">
+                            <button type="submit" class="btn btn-primary gap-2">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <path d="M3 15C3 17.828 3 19.243 3.879 20.121C4.757 21 6.172 21 9 21H15C17.828 21 19.243 21 20.121 20.121C21 19.243 21 17.828 21 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M12 3V16M12 16L8 12M12 16L16 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Save Changes
+                            </button>
+                            <a th:href="@{/attendance/list}" class="btn btn-outline-secondary gap-2">
+                                Cancel
+                            </a>
+                        </div>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+            © <span id="footer-year">2024</span>. StarCode Kh All rights reserved.
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer="" src="/js/alpine-ui.min.js"></script>
+<script defer="" src="/js/alpine-focus.min.js"></script>
+<script defer="" src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+
+</body>
+</html>

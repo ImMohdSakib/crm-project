@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Attendance List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+    <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+    <script src="/js/perfect-scrollbar.min.js"></script>
+    <script defer="" src="/js/popper.min.js"></script>
+    <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+    <script defer="" src="/js/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<!-- screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+    <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+        </path>
+        <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+        </path>
+    </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+    <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+    <div class="main-content flex flex-col min-h-screen">
+        <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+        <div class="animate__animated p-6" :class="[$store.app.animation]">
+
+
+            <div class="panel mt-0">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h5 class="font-semibold text-lg dark:text-white-light"
+                            th:text="${isAdmin} ? 'All Attendance Records' : 'My Attendance'">
+                            Attendance List
+                        </h5>
+                        <p class="text-white-dark text-xs mt-0.5"
+                           th:text="${isAdmin} ? 'All employees attendance history' : 'Your attendance history'">
+                        </p>
+                    </div>
+                    <!-- Employee: mark button -->
+                    <a th:unless="${isAdmin}" th:href="@{/attendance/mark}"
+                       class="btn btn-primary gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                            <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        Mark Today
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="attTable" class="display" style="width:100%">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <!-- Admin only: employee name column -->
+                            <th th:if="${isAdmin}">Employee</th>
+                            <th>Date</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Working Time</th>
+                            <th>Status</th>
+<!--                            <th>Remarks</th>-->
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+            © <span id="footer-year">2026</span>. Mohd Sakib. All rights reserved.
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    var isAdmin = [[${isAdmin}]];
+</script>
+
+<!--Helper Functions-->
+<script>
+    function fmtDT(dt) {
+        if (!dt) return '—';
+        return new Date(dt).toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        });
+    }
+
+    function fmtDate(d) {
+        if (!d) return '—';
+        const dt = new Date(d);
+        return dt.toLocaleDateString('en-IN');
+    }
+
+    function statusBadge(status) {
+        if (!status) return '—';
+
+        const colors = {
+            PRESENT: '#00ab55',
+            LATE: '#e2a03f',
+            ABSENT: '#e7515a',
+            HALF_DAY: '#0dcaf0'
+        };
+
+        const color = colors[status] || '#888';
+
+        return `<span style="
+            border:1px solid ${color};
+            color:${color};
+            padding:3px 8px;
+            border-radius:6px;
+            font-size:11px;
+            font-weight:600;
+        ">${status}</span>`;
+    }
+
+    function formatDatePretty(dateStr) {
+    if (!dateStr) return '';
+
+    const date = new Date(dateStr);
+
+    return date.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+    });
+}
+</script>
+
+<!--DataTable Script-->
+<script>
+    $(document).ready(function () {
+
+        var columns = [];
+
+        // Serial No
+        columns.push({
+            data: null,
+            render: (data, type, row, meta) => meta.row + 1
+        });
+
+        // Admin column
+        if (isAdmin) {
+            columns.push({
+                data: 'employeeName',
+                render: (data) => data || '—'
+            });
+        }
+
+        // Date
+        columns.push({
+        data: 'attendanceDate',
+        render: (data) => formatDatePretty(data)
+        });
+
+        // Check-in
+        columns.push({
+            data: 'checkInTime',
+            render: (data) => fmtDT(data)
+        });
+
+        // Check-out
+        columns.push({
+            data: 'checkOutTime',
+            render: (data) => fmtDT(data)
+        });
+
+        // Working Time
+        columns.push({
+            data: 'workingTimeFormatted',
+            render: (data) => data || '—'
+        });
+
+        // Status
+        columns.push({
+            data: 'status',
+            render: (data) => statusBadge(data)
+        });
+
+
+
+       columns.push({
+    data: 'id',
+    className: 'text-center',
+    width: '120px',
+    orderable: false,
+    render: function (data, type, row) {
+
+        let html = `<div class="flex items-center justify-center gap-2">`;
+
+        html += `
+            <a href="/attendance/view/${data}" class="btn btn-sm btn-outline-info gap-1">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M3.27489 15.2957C2.42496 14.1915 2 13.6394 2 12C2 10.3606 2.42496 9.80853 3.27489 8.70433C4.97196 6.49956 7.81811 4 12 4C16.1819 4 19.028 6.49956 20.7251 8.70433C21.575 9.80853 22 10.3606 22 12C22 13.6394 21.575 14.1915 20.7251 15.2957C19.028 17.5004 16.1819 20 12 20C7.81811 20 4.97196 17.5004 3.27489 15.2957Z" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </a>`;
+
+             // ✏️ Edit button
+            html += `
+                <a href="/attendance/edit/${data}" class="btn btn-sm btn-outline-warning gap-1">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L5.83881 12.6L4.17027 18.8019C4.09832 19.0949 4.36005 19.3566 4.65301 19.2847L10.8549 17.6161L10.855 17.6161L19.3763 9.09489L20.3032 8.16801C21.2323 7.23894 21.2323 5.74467 20.3032 4.81559L19.6381 4.15055C18.709 3.22147 17.2147 3.22147 16.2856 4.15055L15.2869 3.15178Z" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                </a>`;
+
+        html += `</div>`;
+        return html;
+    }
+});
+
+        // Sorting logic (FIXED)
+        var orderColumn = isAdmin ? 2 : 1;
+
+        $('#attTable').DataTable({
+            ajax: {
+                url: '/attendance/list-data',
+                dataSrc: ''
+            },
+            columns: columns,
+            pageLength: 10,
+            lengthMenu: [10, 20, 50],
+            order: [ [isAdmin ? 2 : 1, 'desc'] ],
+            scrollX: true,
+            autoWidth: false
+        });
+
+    });
+</script>
+
+<!--Sweet alert-->
+<script>
+    function confirmDeleteAttendance(id) {
+
+        const swalWithBootstrapButtons = window.Swal.mixin({
+            confirmButtonClass: 'btn btn-secondary',
+            cancelButtonClass: 'btn btn-dark ltr:mr-3 rtl:ml-3',
+            buttonsStyling: false,
+        });
+
+        swalWithBootstrapButtons.fire({
+            title: 'Are you sure?',
+            text: "This attendance record will be deleted permanently!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true,
+            padding: '2em',
+        }).then((result) => {
+
+            if (result.value) {
+
+                // AJAX DELETE CALL
+                $.ajax({
+                    url: '/attendance/delete/' + id,
+                    type: 'DELETE',
+
+                    success: function () {
+
+                        window.Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: 'Attendance deleted successfully!',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            timerProgressBar: true,
+                            padding: '1em',
+                        });
+
+                        // reload table
+                        $('#attTable').DataTable().ajax.reload(null, false);
+                    },
+
+                    error: function () {
+                        window.Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'error',
+                            title: 'Error deleting attendance!',
+                            showConfirmButton: false,
+                            timer: 2500,
+                            timerProgressBar: true,
+                            padding: '1em',
+                        });
+                    }
+                });
+
+            } else if (result.dismiss === window.Swal.DismissReason.cancel) {
+
+                swalWithBootstrapButtons.fire(
+                    'Cancelled',
+                    'Attendance record is safe 🙂',
+                    'error'
+                );
+            }
+        });
+    }
+</script>
+
+<script>
+    window.addEventListener('load', function () {
+        const success = "[[${success}]]";
+        const error = "[[${error}]]";
+
+        if (success === "updated") {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: 'Attendance updated successfully!',
+                showConfirmButton: false,
+                timer: 3000
+            });
+        }
+
+        if (error && error !== "null") {
+            Swal.fire({
+                icon: 'error',
+                title: error
+            });
+        }
+    });
+</script>
+
+
+
+
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

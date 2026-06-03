@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Generate Payroll</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+    @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation: fadeUp .45s ease both; }
+    .d1{animation-delay:.05s} .d2{animation-delay:.12s} .d3{animation-delay:.18s} .d4{animation-delay:.24s}
+
+    .calc-box { background:#f8f9ff; border:1.5px solid #e0e6ed; border-radius:14px; padding:16px 18px; }
+    .dark .calc-box { background:#1a2332; border-color:#1b2e4b; }
+    .calc-row { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #e0e6ed; }
+    .dark .calc-row { border-color:#1b2e4b; }
+    .calc-row:last-child { border-bottom:none; }
+    .calc-label { font-size:12px; color:#888; font-weight:600; }
+    .calc-val { font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; }
+    .dark .calc-val { color:#fff; }
+  </style>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<div x-cloak class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+    <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+  <div class="main-content flex flex-col min-h-screen">
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+      <div class="max-w-5xl mx-auto">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6 fade-up d1">
+          <div>
+            <h5 class="font-bold text-xl dark:text-white-light">Generate Payroll</h5>
+            <p class="text-white-dark text-xs mt-0.5">Salary will be automatically calculated based on attendance and leave data</p>
+          </div>
+          <a th:href="@{/payroll/all}" class="btn btn-outline-secondary gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back
+          </a>
+        </div>
+
+        <!-- Error banner -->
+        <div th:if="${error}" class="mb-4 p-3 rounded-xl fade-up"
+             style="background:#e7515a15;border:1px solid #e7515a30;color:#e7515a;">
+          ⚠ <span th:text="${error}">Error</span>
+        </div>
+
+        <!-- ── FORM ── -->
+        <form th:action="@{/payroll/generate}" th:object="${payrollDto}" method="post">
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+            <!-- Left: Steps -->
+            <div class="lg:col-span-2 space-y-5">
+
+              <!-- Step 1: Employee & Period -->
+              <div class="panel fade-up d1">
+                <h6 class="font-bold dark:text-white-light mb-4">Step 1 — Employee & Period</h6>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                  <div class="sm:col-span-2">
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                      Select Employee <span class="text-danger">*</span>
+                    </label>
+                    <select th:field="*{employeeId}" class="form-input" required
+                            onchange="updateCalc()">
+                      <option value="">-- Select Employee --</option>
+                      <option th:each="emp : ${employees}"
+                              th:value="${emp.id}"
+                              th:text="${emp.name} + ' (@' + ${emp.username} + ')'">
+                        Employee
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                      Month <span class="text-danger">*</span>
+                    </label>
+                    <select th:field="*{month}" class="form-input" required onchange="updateCalc()">
+                      <option value="">-- Month --</option>
+                      <option value="JANUARY">January</option>
+                      <option value="FEBRUARY">February</option>
+                      <option value="MARCH">March</option>
+                      <option value="APRIL">April</option>
+                      <option value="MAY">May</option>
+                      <option value="JUNE">June</option>
+                      <option value="JULY">July</option>
+                      <option value="AUGUST">August</option>
+                      <option value="SEPTEMBER">September</option>
+                      <option value="OCTOBER">October</option>
+                      <option value="NOVEMBER">November</option>
+                      <option value="DECEMBER">December</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                      Year <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" th:field="*{year}" class="form-input"
+                           min="2020" max="2030" required oninput="updateCalc()">
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                      Working Days in Month
+                    </label>
+                    <input type="number" th:field="*{totalWorkingDays}" class="form-input"
+                           min="1" max="31" oninput="updateCalc()">
+                    <p class="text-xs text-white-dark mt-1">Default 26 (Sunday off)</p>
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                      Department
+                    </label>
+                    <input type="text" th:field="*{department}" class="form-input"
+                           placeholder="e.g. Engineering">
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Step 2: Salary Structure -->
+              <div class="panel fade-up d2">
+                <h6 class="font-bold dark:text-white-light mb-4">Step 2 — Salary Structure</h6>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">
+                      Basic Salary <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" th:field="*{basicSalary}" class="form-input"
+                           placeholder="0" min="0" step="0.01" required oninput="updateCalc()">
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">HRA</label>
+                    <input type="number" th:field="*{hra}" class="form-input"
+                           placeholder="0" min="0" step="0.01" oninput="updateCalc()">
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">DA</label>
+                    <input type="number" th:field="*{da}" class="form-input"
+                           placeholder="0" min="0" step="0.01" oninput="updateCalc()">
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">Travel Allowance</label>
+                    <input type="number" th:field="*{ta}" class="form-input"
+                           placeholder="0" min="0" step="0.01" oninput="updateCalc()">
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">Bonus</label>
+                    <input type="number" th:field="*{bonus}" class="form-input"
+                           placeholder="0" min="0" step="0.01" oninput="updateCalc()">
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">Incentives</label>
+                    <input type="number" th:field="*{incentives}" class="form-input"
+                           placeholder="0" min="0" step="0.01" oninput="updateCalc()">
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Step 3: Deductions -->
+              <div class="panel fade-up d3">
+                <h6 class="font-bold dark:text-white-light mb-1">Step 3 — Additional Deductions</h6>
+                <p class="text-xs text-white-dark mb-4">
+                  PF (12%), ESI (0.75%), ESI deducted if Gross Salary is ₹21,000 or less.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">TDS / Income Tax</label>
+                    <input type="number" th:field="*{tax}" class="form-input"
+                           placeholder="0" min="0" step="0.01" oninput="updateCalc()">
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">Other Deductions</label>
+                    <input type="number" th:field="*{otherDeductions}" class="form-input"
+                           placeholder="0" min="0" step="0.01" oninput="updateCalc()">
+                  </div>
+                </div>
+                <div class="mt-4">
+                  <label class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1 block">Remarks</label>
+                  <textarea th:field="*{remarks}" class="form-input" rows="2"
+                            placeholder="Any Notes?"></textarea>
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <div class="flex gap-3 fade-up d4">
+                <button type="submit" class="btn btn-primary px-8 gap-2">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                  Generate Payroll
+                </button>
+                <button type="reset" class="btn px-8 gap-2">
+
+                  Reset
+                </button>
+                <a th:href="@{/payroll/all}" class="btn btn-outline-secondary px-6">Cancel</a>
+              </div>
+
+            </div>
+
+            <!-- Right: Live Preview -->
+            <div class="fade-up d2">
+              <div class="panel" style="position:sticky;top:80px;">
+                <h6 class="font-bold dark:text-white-light mb-4">💰 Live Preview</h6>
+
+                <!-- Earnings -->
+                <div class="calc-box mb-3">
+                  <p class="text-xs font-bold text-white-dark uppercase tracking-wider mb-3">+ Earnings</p>
+                  <div class="calc-row">
+                    <span class="calc-label">Basic</span>
+                    <span class="calc-val" id="c-basic">₹0</span>
+                  </div>
+                  <div class="calc-row">
+                    <span class="calc-label">HRA</span>
+                    <span class="calc-val" id="c-hra">₹0</span>
+                  </div>
+                  <div class="calc-row">
+                    <span class="calc-label">DA</span>
+                    <span class="calc-val" id="c-da">₹0</span>
+                  </div>
+                  <div class="calc-row">
+                    <span class="calc-label">TA</span>
+                    <span class="calc-val" id="c-ta">₹0</span>
+                  </div>
+                  <div class="calc-row">
+                    <span class="calc-label">Bonus</span>
+                    <span class="calc-val" id="c-bonus">₹0</span>
+                  </div>
+                  <div class="calc-row">
+                    <span class="calc-label">Incentives</span>
+                    <span class="calc-val" id="c-incentives">₹0</span>
+                  </div>
+                  <div class="calc-row" style="border-top:2px solid #4361ee;margin-top:6px;padding-top:8px;">
+                    <span class="calc-label" style="color:#4361ee;font-weight:800;">Gross</span>
+                    <span class="calc-val" id="c-gross" style="color:#4361ee;">₹0</span>
+                  </div>
+                </div>
+
+                <!-- Deductions -->
+                <div class="calc-box mb-3">
+                  <p class="text-xs font-bold text-white-dark uppercase tracking-wider mb-3">- Deductions</p>
+                  <div class="calc-row">
+                    <span class="calc-label">PF (12%)</span>
+                    <span class="calc-val" id="c-pf" style="color:#e7515a;">-₹0</span>
+                  </div>
+                  <div class="calc-row">
+                    <span class="calc-label">ESI (0.75%)</span>
+                    <span class="calc-val" id="c-esi" style="color:#e7515a;">-₹0</span>
+                  </div>
+                  <div class="calc-row">
+                    <span class="calc-label">TDS</span>
+                    <span class="calc-val" id="c-tax" style="color:#e7515a;">-₹0</span>
+                  </div>
+                  <div class="calc-row">
+                    <span class="calc-label">Other</span>
+                    <span class="calc-val" id="c-other" style="color:#e7515a;">-₹0</span>
+                  </div>
+                  <div class="calc-row" style="border-top:2px solid #e7515a;margin-top:6px;padding-top:8px;">
+                    <span class="calc-label" style="color:#e7515a;font-weight:800;">Total Ded.</span>
+                    <span class="calc-val" id="c-totalDed" style="color:#e7515a;">-₹0</span>
+                  </div>
+                </div>
+
+                <!-- Net Salary -->
+                <div class="text-center p-4 rounded-xl" style="background:#00ab5512;border:2px solid #00ab55;">
+                  <p class="text-xs font-bold text-white-dark uppercase tracking-wider mb-1">Net Take-Home</p>
+                  <p class="text-3xl font-black text-success" id="c-net">₹0</p>
+                </div>
+
+                <!-- Info -->
+                <div class="mt-3 p-3 rounded-xl" style="background:#4361ee08;border:1px solid #4361ee20;">
+                  <p class="text-xs" style="color:#4361ee;">
+                    ℹ️ Leave & Late deductions attendance will auto-calculate from the data.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark">
+      © <span id="fy">2026</span>. Mohd Sakib. All rights reserved.
+    </div>
+  </div>
+</div>
+
+<!-- Live Preview Script (same as before) -->
+<script>
+  document.getElementById('fy').textContent = new Date().getFullYear();
+
+  function num(id) {
+    return parseFloat(document.getElementById(id)?.value) || 0;
+  }
+
+<!--Formating the number. Like -> n = 5000 result -> ₹5,000.00-->
+  function fmt(n) {
+    return '₹' + Number(n || 0).toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+<!-- num() function, input field se value uthata hai-->
+  function updateCalc() {
+    const basic      = num('basicSalary');
+    const hra        = num('hra');
+    const da         = num('da');
+    const ta         = num('ta');
+    const bonus      = num('bonus');
+    const incentives = num('incentives');
+
+    const tax        = num('tax');
+    const other      = num('otherDeductions');
+
+    const gross    = basic + hra + da + ta + bonus + incentives;
+    const pf       = Math.round(basic * 0.12 * 100) / 100;
+
+    <!--    Agar salary 21000 se kam → ESI lagega-->
+    const esi      = gross <= 21000 ? Math.round(gross * 0.0075 * 100) / 100 : 0;
+    const totalDed = pf + esi + tax + other;
+
+    const net      = Math.max(0, gross - totalDed);
+
+
+    <!--UI me value show krta hai-->
+
+<!--    getElementById(c-basic) html se is id leta hai aur, textContent = fmt(basic) value set krta hai -->
+    document.getElementById('c-basic').textContent      = fmt(basic);
+    document.getElementById('c-hra').textContent        = fmt(hra);
+    document.getElementById('c-da').textContent         = fmt(da);
+    document.getElementById('c-ta').textContent         = fmt(ta);
+    document.getElementById('c-bonus').textContent      = fmt(bonus);
+    document.getElementById('c-incentives').textContent = fmt(incentives);
+    document.getElementById('c-gross').textContent      = fmt(gross);
+    document.getElementById('c-pf').textContent         = '-' + fmt(pf);
+    document.getElementById('c-esi').textContent        = '-' + fmt(esi);
+    document.getElementById('c-tax').textContent        = '-' + fmt(tax);
+    document.getElementById('c-other').textContent      = '-' + fmt(other);
+    document.getElementById('c-totalDed').textContent   = '-' + fmt(totalDed);
+    document.getElementById('c-net').textContent        = fmt(net);
+  }
+
+  // Toast on page load (success/error from redirect)
+  window.addEventListener('load', function () {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('success') === 'generated') {
+      window.Swal?.fire({
+        toast: true, position: 'top-end', icon: 'success',
+        title: 'Payroll generated successfully!',
+        showConfirmButton: false, timer: 3000, timerProgressBar: true, padding: '1em'
+      });
+    }
+  });
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+</body>
+</html>

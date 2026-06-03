@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Apply Leave</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+  <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+  <script src="/js/perfect-scrollbar.min.js"></script>
+  <script defer="" src="/js/popper.min.js"></script>
+  <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+  <script defer="" src="/js/sweetalert.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar ? 'toggle-sidebar' : '', $store.app.theme === 'dark' || $store.app.isDarkMode ? 'dark' : '', $store.app.menu, $store.app.layout, $store.app.rtlClass]">
+
+<!-- sidebar overlay -->
+<div x-cloak="" class="fixed inset-0 z-50 bg-[black]/60 lg:hidden"
+     :class="{'hidden' : !$store.app.sidebar}"
+     @click="$store.app.toggleSidebar()"></div>
+
+<!-- screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+  <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+    <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+    </path>
+    <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+      <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+    </path>
+  </svg>
+</div>
+
+
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+
+  <div th:replace="~{fragments/sidebar :: sidebar(${admin})}"></div>
+
+  <div class="main-content flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/header :: header(${admin})}"></div>
+
+    <div class="animate__animated p-6" :class="[$store.app.animation]">
+
+      <div class="w-full">
+
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between mb-6">
+          <h5 class="font-bold text-xl dark:text-white-light">Apply for Leave</h5>
+          <a th:href="@{/leave/list}" class="btn btn-outline-primary gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            My Leaves
+          </a>
+        </div>
+
+        <form th:action="@{/leave/save}" th:object="${leave}" method="post" enctype="multipart/form-data" id="leaveForm">
+
+          <!-- Error Summary -->
+          <div th:if="${#fields.hasErrors('*')}" class="text-danger mb-3 bg-red-100 p-3 rounded">
+            <p class="font-bold">Please fix the errors below:</p>
+            <ul>
+              <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+          </div>
+
+          <!-- Section 1: Leave Details -->
+          <div class="panel mb-5">
+            <div class="flex items-center gap-2 mb-5">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-primary"
+                   style="background: rgba(67,97,238,0.15);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M16 2V6M8 2V6M3 10H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h6 class="font-semibold text-base dark:text-white-light">Leave Information</h6>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+              <!-- Leave Type -->
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">
+                  Leave Type <span class="text-danger">*</span>
+                </label>
+                <select th:field="*{leaveType}" class="form-input" required>
+                  <option value="">-- Select Type --</option>
+                  <option value="PAID">Paid</option>
+                  <option value="UNPAID">Unpaid</option>
+<!--                  <option value="EARNED">Earned Leave</option>-->
+<!--                  <option value="LOSS_OF_PAY">Loss of Pay (LWP)</option>-->
+                </select>
+              </div>
+
+              <!-- Start Date -->
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">
+                  Start Date <span class="text-danger">*</span>
+                </label>
+                <input type="date" th:field="*{startDate}" class="form-input" required onchange="calculateDays()">
+              </div>
+
+              <!-- End Date -->
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">
+                  End Date <span class="text-danger">*</span>
+                </label>
+                <input type="date" th:field="*{endDate}" class="form-input" required onchange="calculateDays()">
+              </div>
+
+              <!-- Half Day Logic -->
+<!--              <div class="flex items-center gap-4 self-center mt-2">-->
+<!--                <label class="switch">-->
+<!--                  <input type="checkbox" th:field="*{isHalfDay}" id="halfDayCheck" onchange="toggleHalfDay()">-->
+<!--                  <span class="switch-shadow"></span>-->
+<!--                </label>-->
+<!--                <span class="text-sm font-semibold text-white-dark">Is Half Day?</span>-->
+<!--              </div>-->
+
+              <!-- Half Day Type (Conditional) -->
+<!--              <div id="halfDayTypeDiv" class="hidden">-->
+<!--                <label class="text-sm font-semibold text-white-dark mb-1 block">Half Day Type</label>-->
+<!--                <select th:field="*{halfDayType}" class="form-input">-->
+<!--                  <option value="FIRST_HALF">First Half</option>-->
+<!--                  <option value="SECOND_HALF">Second Half</option>-->
+<!--                </select>-->
+<!--              </div>-->
+
+              <!-- Calculated Days -->
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">Total Days</label>
+                <input type="text" th:field="*{totalDays}" class="form-input bg-gray-100" readonly placeholder="Auto Calculated">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Reason & Priority -->
+          <div class="panel mb-5">
+            <div class="flex items-center gap-2 mb-5">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-warning"
+                   style="background: rgba(246,153,17,0.15);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h6 class="font-semibold text-base dark:text-white-light">Reason & Priority</h6>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5">
+              <!-- Reason -->
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">
+                  Reason <span class="text-danger">*</span>
+                </label>
+                <textarea th:field="*{reason}" class="form-input min-h-[100px]" placeholder="Explain the reason for leave..." required></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <!-- Priority -->
+                <div>
+                  <label class="text-sm font-semibold text-white-dark mb-1 block">Priority</label>
+                  <select th:field="*{priority}" class="form-input">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM" selected>Medium</option>
+                    <option value="HIGH">High</option>
+                  </select>
+                </div>
+
+                <!-- Emergency -->
+                <div class="flex items-center gap-4 self-center">
+                  <label class="switch">
+                    <input type="checkbox" th:field="*{isEmergency}">
+                    <span class="switch-shadow"></span>
+                  </label>
+                  <span class="text-sm font-semibold text-white-dark">Emergency Leave</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Contact & Handover -->
+          <div class="panel mb-5">
+            <div class="flex items-center gap-2 mb-5">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-success"
+                   style="background: rgba(75, 222, 151, 0.15);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M22 16.92V19.92C22 20.48 21.56 20.93 21 20.98C20.62 21.01 20.23 21.03 19.84 21.03C10.28 21.03 2.5 13.25 2.5 3.69C2.5 3.3 2.52 2.91 2.55 2.53C2.6 1.97 3.05 1.53 3.61 1.53H6.61C7.11 1.53 7.54 1.89 7.63 2.38C7.75 3.03 7.93 3.66 8.17 4.26C8.3 4.58 8.21 4.94 7.95 5.18L6.55 6.58C8.07 9.6 10.53 12.06 13.55 13.58L14.95 12.18C15.19 11.92 15.55 11.83 15.87 11.96C16.47 12.2 17.1 12.38 17.75 12.5C18.25 12.59 18.61 13.02 18.61 13.53V16.92H22Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h6 class="font-semibold text-base dark:text-white-light">Contact & Work Handover</h6>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Contact Number -->
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">Contact During Leave</label>
+                <input type="text" th:field="*{contactNumber}" class="form-input" placeholder="Enter phone number">
+              </div>
+
+              <!-- Alternate Contact -->
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">Alternate Contact</label>
+                <input type="text" th:field="*{alternateContact}" class="form-input" placeholder="Alternate number/email">
+              </div>
+
+              <!-- Leave Location -->
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">Leave Location</label>
+                <input type="text" th:field="*{leaveLocation}" class="form-input" placeholder="e.g. Delhi, India">
+              </div>
+
+              <!-- Handover To -->
+<!--              <div>-->
+<!--                <label class="text-sm font-semibold text-white-dark mb-1 block">Handover To</label>-->
+<!--                <input type="text" th:field="*{handoverTo}" class="form-input" placeholder="Name of colleague">-->
+<!--              </div>-->
+
+              <!---->
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">
+                  Handover To
+                </label>
+
+                <select th:field="*{handoverEmployeeId}" class="form-input">
+                  <option value="">-- Select Employee --</option>
+
+                  <option th:each="emp : ${employees}"
+                          th:value="${emp.id}"
+                          th:text="${emp.name}">
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm font-semibold text-white-dark mb-1 block">
+                  Project
+                </label>
+
+                <select th:field="*{handoverProjectId}" class="form-input">
+                  <option value="">-- Select Project --</option>
+
+                  <option th:each="proj : ${projects}"
+                          th:value="${proj.id}"
+                          th:text="${proj.project_name}">
+                  </option>
+                </select>
+              </div>
+
+
+              <!-- Work Notes -->
+              <div class="sm:col-span-2">
+                <label class="text-sm font-semibold text-white-dark mb-1 block">Work Handover Notes</label>
+                <textarea th:field="*{workNotes}" class="form-input" rows="3" placeholder="Pending tasks details..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: Attachments -->
+          <div class="panel mb-5">
+            <div class="flex items-center gap-2 mb-5">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-secondary"
+                   style="background: rgba(128,93,202,0.15);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M16 2H8C4.687 2 3 3.687 3 7V21L6 19L9 21L12 19L15 21L18 19L21 21V7C21 3.687 19.313 2 16 2Z" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <h6 class="font-semibold text-base dark:text-white-light">Attachments (Medical Certificates etc.)</h6>
+            </div>
+
+            <div>
+              <!-- Drop Zone -->
+              <div id="dropZone"
+                   onclick="document.getElementById('fileInput').click()"
+                   ondragover="handleDragOver(event)"
+                   ondragleave="handleDragLeave(event)"
+                   ondrop="handleDrop(event)"
+                   style="border:2px dashed #e0e6ed; border-radius:12px; padding:28px 20px; text-align:center; cursor:pointer; transition:all 0.2s;">
+
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                     style="margin:0 auto 8px; opacity:0.4; display:block;">
+                  <path d="M4 12V20C4 20.5523 4.44772 21 5 21H19C19.5523 21 20 20.5523 20 20V12"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M12 3L12 15M12 15L9 12M12 15L15 12"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+
+                <p style="font-size:13px; color:#888; margin:0;">
+                  Click to upload or drag & drop
+                </p>
+                <p style="font-size:11px; color:#aaa; margin:4px 0 0;">
+                  PDF, PNG, JPG (Medical Proof)
+                </p>
+              </div>
+
+              <input type="file" id="fileInput" name="files" accept=".pdf,.png,.jpg,.jpeg" multiple style="display:none">
+
+              <!-- Display attachment path if exists (for edit mode) -->
+              <input type="hidden" th:field="*{attachmentUrl}" />
+
+              <!-- File List -->
+              <div id="fileList" class="mt-3 space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="panel">
+            <div class="flex items-center gap-3">
+              <button type="submit" class="btn btn-primary gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                Submit Leave Request
+              </button>
+              <a th:href="@{/leave/list}" class="btn btn-outline-secondary gap-2">
+                Cancel
+              </a>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <div class="p-6 pt-0 mt-auto text-center dark:text-white-dark ltr:sm:text-left rtl:sm:text-right">
+      © <span id="footer-year">2024</span>. StarCode Kh All rights reserved.
+    </div>
+
+  </div>
+</div>
+
+<!-- Custom Scripts for Logic -->
+<script th:inline="javascript">
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+
+  // --- File Upload Logic (Reuse) ---
+  let selectedFiles = [];
+  const fileInput = document.getElementById('fileInput');
+  const fileList = document.getElementById('fileList');
+
+  fileInput.addEventListener('change', function () {
+      addFiles(this.files);
+  });
+
+  function addFiles(files) {
+      Array.from(files).forEach(file => {
+          if (file.size > 10 * 1024 * 1024) {
+              alert(file.name + " is too large (Max 10MB)");
+              return;
+          }
+          if (selectedFiles.some(f => f.name === file.name)) return;
+          selectedFiles.push(file);
+      });
+      renderFiles();
+  }
+
+  function renderFiles() {
+      fileList.innerHTML = '';
+      selectedFiles.forEach((file, index) => {
+          const size = file.size > 1024*1024 ? (file.size/1024/1024).toFixed(1) + ' MB' : (file.size/1024).toFixed(1) + ' KB';
+          fileList.innerHTML += `
+              <div style="display:flex; align-items:center; gap:10px; background:#f1f2f3; border-radius:8px; padding:8px 12px;">
+                  <span style="font-size:18px;">📄</span>
+                  <div style="flex:1; overflow:hidden;">
+                      <p style="font-size:12px; font-weight:600; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${file.name}</p>
+                      <p style="font-size:11px; color:#888; margin:0;">${size}</p>
+                  </div>
+                  <button type="button" onclick="removeFile(${index})" style="background:none; border:none; cursor:pointer; font-size:14px;">❌</button>
+              </div>
+          `;
+      });
+      updateInputFiles();
+  }
+
+  function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      renderFiles();
+  }
+
+  function updateInputFiles() {
+      const dataTransfer = new DataTransfer();
+      selectedFiles.forEach(file => dataTransfer.items.add(file));
+      fileInput.files = dataTransfer.files;
+  }
+
+  function handleDragOver(e) {
+      e.preventDefault();
+      const zone = document.getElementById('dropZone');
+      zone.style.borderColor = '#4361ee';
+      zone.style.background = '#4361ee08';
+  }
+
+  function handleDragLeave(e) {
+      const zone = document.getElementById('dropZone');
+      zone.style.borderColor = '#e0e6ed';
+      zone.style.background = 'transparent';
+  }
+
+  function handleDrop(e) {
+      e.preventDefault();
+      handleDragLeave();
+      addFiles(e.dataTransfer.files);
+  }
+
+
+   // --- Auto Calculate Days ---
+    function calculateDays() {
+        // Input elements ko select karo
+        const startDateInput = document.querySelector('input[name="startDate"]');
+        const endDateInput = document.querySelector('input[name="endDate"]');
+
+        // Total Days input field (Maano tumhara field name 'totalDays' hai)
+        const totalDaysInput = document.querySelector('input[name="totalDays"]');
+
+        if (startDateInput && endDateInput && totalDaysInput) {
+            const start = new Date(startDateInput.value);
+            const end = new Date(endDateInput.value);
+
+            // Check karo ki dono dates valid hain
+            if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+
+                // Time ko 00:00:00 par set karo taaki calculation sahi ho
+                start.setHours(0, 0, 0, 0);
+                end.setHours(0, 0, 0, 0);
+
+                // Difference milliseconds mein nikalo
+                const diffTime = end - start;
+
+                // Milliseconds ko days mein convert karo (+1 isliye taaki same day ko 1 din gine)
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+                if (diffDays > 0) {
+                    totalDaysInput.value = diffDays;
+                } else {
+                    totalDaysInput.value = 0;
+                    // Optional: User ko alert de sakte ho ki End Date, Start Date se badi honi chahiye
+                }
+            } else {
+                totalDaysInput.value = ""; // Agar date invalid hai toh khali rakho
+            }
+        }
+    }
+</script>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+
+</body>
+</html>

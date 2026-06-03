@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Mark Attendance</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/perfect-scrollbar.min.css">
+    <link rel="stylesheet" type="text/css" media="screen" href="/css/style.css">
+    <link defer="" rel="stylesheet" type="text/css" media="screen" href="/css/animate.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"/>
+    <script src="/js/perfect-scrollbar.min.js"></script>
+    <script defer="" src="/js/popper.min.js"></script>
+    <script defer="" src="/js/tippy-bundle.umd.min.js"></script>
+    <script defer="" src="/js/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+
+        .att-hero {
+            background: linear-gradient(135deg, #00ab55 0%, #007a3d 100%);
+            border-radius: 20px; padding: 40px 30px; text-align: center;
+            color: #fff; position: relative; overflow: hidden; margin-bottom: 30px;
+        }
+        .att-hero::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: rotate 20s linear infinite;
+        }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .live-clock {
+            font-size: 60px; font-weight: 800; letter-spacing: 2px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .live-date { font-size: 18px; opacity: 0.9; margin-bottom: 20px; }
+
+        /* Action Buttons */
+        .action-btn {
+            font-size: 18px; font-weight: 800; padding: 16px 45px;
+            border-radius: 50px; border: none; cursor: pointer;
+            transition: all 0.3s ease; box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            text-transform: uppercase; letter-spacing: 1px; display: inline-block;
+            text-decoration: none;
+        }
+        .btn-checkin { background: #fff; color: #00ab55; }
+        .btn-checkin:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+
+        .btn-checkout { background: #fff; color: #e7515a; } /* Red color for checkout */
+        .btn-checkout:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+
+        .btn-done { background: #e0e0e0; color: #888; cursor: not-allowed; box-shadow: none; }
+
+        /* Status Card */
+        .status-panel {
+            background: #fff; border-radius: 18px; padding: 25px;
+            border: 1px solid #e0e6ed; text-align: center;
+            margin-top: -40px; position: relative; z-index: 10;
+            max-width: 600px; margin-left: auto; margin-right: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .dark .status-panel { background: #111827; border-color: #1b2e4b; }
+
+        .user-avatar-lg {
+            width: 100px; height: 100px; border-radius: 50%;
+            border: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: -70px; object-fit: cover; background: #f1f1f1;
+        }
+
+        /* Working Timer (Animation) */
+        .working-timer-box {
+            background: linear-gradient(135deg, #4361ee10, transparent);
+            border: 1px solid #4361ee30;
+            border-radius: 12px; padding: 15px; margin: 20px 0;
+        }
+        .wt-label { font-size: 12px; color: #888; font-weight: 700; text-transform: uppercase; }
+        .wt-time { font-size: 28px; font-weight: 800; color: #4361ee; font-family: monospace; }
+
+        /* Stats Grid */
+        .mini-stat { text-align: center; padding: 10px; }
+        .ms-num { font-size: 20px; font-weight: 800; }
+        .ms-lbl { font-size: 11px; color: #888; }
+    </style>
+</head>
+
+<body x-data="main" class="relative overflow-x-hidden font-nunito text-sm font-normal antialiased"
+      :class="[$store.app.sidebar?'toggle-sidebar':'',$store.app.theme==='dark'||$store.app.isDarkMode?'dark':'',$store.app.menu,$store.app.layout,$store.app.rtlClass]">
+
+<!-- screen loader -->
+<div class="screen_loader animate__animated fixed inset-0 z-[60] grid place-content-center bg-[#fafafa] dark:bg-[#060818]">
+    <svg width="64" height="64" viewbox="0 0 135 135" xmlns="http://www.w3.org/2000/svg" fill="#4361ee">
+        <path d="M67.447 58c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10zm9.448 9.447c0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10s-4.478-10-10-10c-5.523 0-10 4.477-10 10zm-9.448 9.448c-5.523 0-10 4.477-10 10 0 5.522 4.477 10 10 10s10-4.478 10-10c0-5.523-4.477-10-10-10zM58 67.447c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10 10-4.477 10-10z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="-360 67 67" dur="2.5s" repeatcount="indefinite"></animatetransform>
+        </path>
+        <path d="M28.19 40.31c6.627 0 12-5.374 12-12 0-6.628-5.373-12-12-12-6.628 0-12 5.372-12 12 0 6.626 5.372 12 12 12zm30.72-19.825c4.686 4.687 12.284 4.687 16.97 0 4.686-4.686 4.686-12.284 0-16.97-4.686-4.687-12.284-4.687-16.97 0-4.687 4.686-4.687 12.284 0 16.97zm35.74 7.705c0 6.627 5.37 12 12 12 6.626 0 12-5.373 12-12 0-6.628-5.374-12-12-12-6.63 0-12 5.372-12 12zm19.822 30.72c-4.686 4.686-4.686 12.284 0 16.97 4.687 4.686 12.285 4.686 16.97 0 4.687-4.686 4.687-12.284 0-16.97-4.685-4.687-12.283-4.687-16.97 0zm-7.704 35.74c-6.627 0-12 5.37-12 12 0 6.626 5.373 12 12 12s12-5.374 12-12c0-6.63-5.373-12-12-12zm-30.72 19.822c-4.686-4.686-12.284-4.686-16.97 0-4.686 4.687-4.686 12.285 0 16.97 4.686 4.687 12.284 4.687 16.97 0 4.687-4.685 4.687-12.283 0-16.97zm-35.74-7.704c0-6.627-5.372-12-12-12-6.626 0-12 5.373-12 12s5.374 12 12 12c6.628 0 12-5.373 12-12zm-19.823-30.72c4.687-4.686 4.687-12.284 0-16.97-4.686-4.686-12.284-4.686-16.97 0-4.687 4.686-4.687 12.284 0 16.97 4.686 4.687 12.284 4.687 16.97 0z">
+            <animatetransform attributename="transform" type="rotate" from="0 67 67" to="360 67 67" dur="8s" repeatcount="indefinite"></animatetransform>
+        </path>
+    </svg>
+</div>
+
+<div class="fixed inset-0 z-50 bg-[black]/60 lg:hidden" :class="{'hidden':!$store.app.sidebar}" @click="$store.app.toggleSidebar()"></div>
+<div class="main-container min-h-screen text-black dark:text-white-dark" :class="[$store.app.navbar]">
+    <div th:replace="~{fragments/sidebar :: sidebar(${user})}"></div>
+    <div class="main-content flex flex-col min-h-screen">
+        <div th:replace="~{fragments/header :: header(${user})}"></div>
+
+        <div class="animate__animated p-6" :class="[$store.app.animation]">
+
+            <!-- === HERO SECTION === -->
+            <div class="att-hero fade-up">
+                <div class="relative z-10">
+                    <div class="live-date" id="liveDate">Loading Date...</div>
+                    <!-- Updated Clock ID -->
+                    <div class="live-clock" id="liveClock">00:00:00 AM</div>
+                    <p class="mt-6 opacity-75 text-sm">Stay productive, track your time</p>
+                </div>
+            </div>
+
+            <!-- === STATUS & ACTION CARD === -->
+            <div class="status-panel scale-in">
+                <!-- User Avatar -->
+                <img th:if="${user.imageUrl != null}" th:src="${user.imageUrl}" class="user-avatar-lg" alt="User">
+                <div th:unless="${user.imageUrl != null}" class="user-avatar-lg flex items-center justify-center text-4xl font-bold text-primary bg-primary/10">
+                    <span th:text="${#strings.substring(user.name,0,1)}">U</span>
+                </div>
+
+                <h3 class="text-xl font-bold mt-4 dark:text-white-light" th:text="${user.name}">User Name</h3>
+                <p class="text-sm text-white-dark" th:text="${user.email}">email@example.com</p>
+
+                <!-- STATE 1: INITIAL / CHECK IN -->
+                <!-- Logic: Agar aaj ka record nahi hai, to ye dikhega -->
+                <div id="state-checkin" th:style="${todayRecord != null} ? 'display:none;' : ''">
+                    <p class="text-xs mt-4 text-white-dark">You haven't checked in yet today.</p>
+                    <div class="mt-6">
+                        <button class="action-btn btn-checkin" onclick="handleCheckIn()">
+                            <span id="ci-text">Check In Now</span>
+                            <span id="ci-load" class="hidden"><svg class="animate-spin h-5 w-5 inline" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STATE 2: WORKING / CHECK OUT -->
+                <!-- Logic: Agar record hai but checkout nahi hua, to ye dikhega -->
+                <div id="state-working" th:style="${todayRecord == null or todayRecord.checkOutTime != null} ? 'display:none;' : ''">
+                    <div class="working-timer-box">
+                        <p class="wt-label">Currently Working Since</p>
+                        <!-- Displaying Start Time -->
+                        <p class="wt-time" id="startTimeDisplay" th:text="${todayRecord != null ? #temporals.format(todayRecord.checkInTime, 'hh:mm a') : '--:--'}">--:--</p>
+                    </div>
+
+                    <!-- Live Working Timer -->
+                    <div class="mb-4">
+                        <p class="text-xs text-white-dark">Total Duration</p>
+                        <p class="text-3xl font-bold text-primary" id="workingTimer">00:00:00</p>
+                    </div>
+
+                    <div class="mt-4">
+                        <button class="action-btn btn-checkout" onclick="handleCheckOut()">
+                            <span id="co-text">Check Out</span>
+                            <span id="co-load" class="hidden"><svg class="animate-spin h-5 w-5 inline" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STATE 3: COMPLETED -->
+                <!-- Logic: Agar record hai aur checkout bhi ho chuka hai -->
+                <div id="state-done" th:style="${todayRecord == null or todayRecord.checkOutTime == null} ? 'display:none;' : ''">
+                    <div class="working-timer-box" style="background: #00ab5510; border-color: #00ab5550;">
+                        <p class="wt-label" style="color: #00ab55;">Day Completed</p>
+                        <p class="wt-time" style="color: #00ab55;" id="totalHoursDisplay" th:text="${todayRecord != null ? todayRecord.workingTimeFormatted : '0 hr 0 min'}">8.0 hrs</p>
+                    </div>
+                    <p class="text-xs mt-4 text-success font-bold">🎉 You have completed your shift for today.</p>
+                    <button class="action-btn btn-done mt-4" disabled>Shift Completed</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER ALIGNED RIGHT -->
+        <div class="p-6 pt-0 mt-auto text-left dark:text-white-dark">
+            © <span id="footer-year">2024</span>. Mohd Sakib. All rights reserved.
+        </div>
+    </div>
+</div>
+
+<script src="/js/alpine-collaspe.min.js"></script>
+<script src="/js/alpine-persist.min.js"></script>
+<script defer src="/js/alpine-ui.min.js"></script>
+<script defer src="/js/alpine-focus.min.js"></script>
+<script defer src="/js/alpine.min.js"></script>
+<script src="/js/custom.js"></script>
+
+<!-- Main Logic -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // 1. Initial Data from Server
+    let checkInTimeStr = /*[[${todayRecord != null ? #temporals.format(todayRecord.checkInTime, "yyyy-MM-dd'T'HH:mm:ss") : null}]]*/ null;
+    /*]]>*/
+
+    let checkInDate = checkInTimeStr ? new Date(checkInTimeStr) : null;
+    let timerInterval;
+
+    // 2. Live Clock (12 Hour Format)
+    function updateClock() {
+        const now = new Date();
+        // Formatting options for 12-hour clock with AM/PM
+        const timeOptions = { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true };
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+
+        document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US', timeOptions);
+        document.getElementById('liveDate').textContent = now.toLocaleDateString('en-US', dateOptions);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    // 3. Working Timer Logic
+    function startWorkingTimer() {
+        if (!checkInDate) return;
+
+        timerInterval = setInterval(() => {
+            const now = new Date();
+            const diff = now - checkInDate; // Difference in milliseconds
+
+            const hours = Math.floor(diff / 3600000);
+            const mins = Math.floor((diff % 3600000) / 60000);
+            const secs = Math.floor((diff % 60000) / 1000);
+
+            document.getElementById('workingTimer').textContent =
+                String(hours).padStart(2, '0') + ":" +
+                String(mins).padStart(2, '0') + ":" +
+                String(secs).padStart(2, '0');
+        }, 1000);
+    }
+
+    // Start timer on page load if already checked in
+    if (checkInDate) {
+        startWorkingTimer();
+    }
+
+
+<!--check in and location-->
+
+    let isCheckingIn = false;
+let locationFetched = false; // 🔥 new flag
+
+function handleCheckIn() {
+
+    if (isCheckingIn) return;
+
+    if (!navigator.geolocation) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Not Supported',
+            text: 'Geolocation is not supported by your browser'
+        });
+        return;
+    }
+
+    isCheckingIn = true;
+    locationFetched = false; // reset
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            // ✅ SUCCESS
+            locationFetched = true;
+
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+
+            sendCheckIn(latitude, longitude);
+        },
+        function(error) {
+            // ❌ ERROR — but ignore if already success happened
+<!--            if (locationFetched) return;-->
+
+<!--            isCheckingIn = false;-->
+
+<!--            let message = "Unable to fetch location";-->
+
+<!--            if (error.code === error.PERMISSION_DENIED) {-->
+<!--                message = "Location permission denied!";-->
+<!--            } else if (error.code === error.TIMEOUT) {-->
+<!--                message = "Location request timed out!";-->
+<!--            }-->
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Location Issue',
+                text: message
+            });
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,   // 🔥 increase timeout (important)
+            maximumAge: 0
+        }
+    );
+}
+
+
+function sendCheckIn(latitude, longitude) {
+
+    const $btn = $('#state-checkin button');
+
+    $btn.prop('disabled', true);
+    $('#ci-text').addClass('hidden');
+    $('#ci-load').removeClass('hidden');
+
+    $.ajax({
+        url: '/attendance/check-in',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            latitude: latitude,
+            longitude: longitude
+        }),
+
+        success: function(data) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Checked In!',
+                timer: 1500,
+                showConfirmButton: false
+            });
+
+            $('#state-checkin').hide();
+            $('#state-working').show();
+
+            checkInDate = new Date(data.checkInTime);
+
+            $('#startTimeDisplay').text(
+                checkInDate.toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                })
+            );
+
+            startWorkingTimer();
+        },
+
+        error: function(xhr) {
+            isCheckingIn = false;
+
+            const errorMsg = xhr.responseText || 'Server Error';
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: errorMsg
+            });
+
+            $btn.prop('disabled', false);
+            $('#ci-text').removeClass('hidden');
+            $('#ci-load').addClass('hidden');
+        }
+    });
+}
+
+
+
+
+
+
+
+    // 5. Check Out Action
+    function handleCheckOut() {
+    const btn = $('#state-working button');
+    btn.prop('disabled', true);
+
+    $('#co-text').addClass('hidden');
+    $('#co-load').removeClass('hidden');
+
+    $.ajax({
+        url: '/attendance/check-out',
+        type: 'POST',
+
+        success: function (data) {
+            clearInterval(timerInterval); // Stop timer
+
+            // UI Update
+            $('#state-working').hide();
+            $('#state-done').show();
+
+            // Show Total Hours
+            $('#totalHoursDisplay').text(data.workingTimeFormatted);
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Checked Out!',
+                html: `You worked for <b>${data.workingTimeFormatted}</b>.`
+            });
+        },
+
+        error: function (xhr) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: xhr.responseText
+            });
+
+            btn.prop('disabled', false);
+            $('#co-text').removeClass('hidden');
+            $('#co-load').addClass('hidden');
+        }
+    });
+}
+</script>
+</body>
+</html>
